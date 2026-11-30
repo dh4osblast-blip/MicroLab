@@ -52,6 +52,12 @@ import {
 type ConnectionState = 'disconnected' | 'connecting' | 'connected';
 
 const MAX_HISTORY_POINTS = 120;
+const TEMP_WINDOW_MS = 300_000;
+
+export interface TempLogSample {
+  timestamp: number;
+  temp: number;
+}
 
 const fmtComma = (n: number, dec: number) => n.toFixed(dec).replace('.', ',');
 const p2 = (n: number) => String(n).padStart(2, '0');
@@ -77,6 +83,72 @@ const niceScale = (x: number, min: number) => {
     if (m * exp >= v - 1e-9) return m * exp;
   }
   return 10 * exp;
+};
+
+const sampleTempInUnit = (s: ZkTelemetrySample, unit: 'C' | 'F'): number => {
+  const hwUnit: 'C' | 'F' = s.tempUnit ?? 'C';
+  if (hwUnit === unit) return s.tempC;
+  return unit === 'F' ? s.tempC * 1.8 + 32 : (s.tempC - 32) / 1.8;
+};
+
+const fmtElapsedAgo = (deltaMs: number): string => {
+  const sec = Math.max(0, Math.round(deltaMs / 1000));
+  if (sec === 0) return 'agora';
+  if (sec < 60) return `-${sec} s`;
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `-${m}m ${p2(s)}s`;
+};
+
+const computeThermalRange = (
+  points: TempLogSample[],
+  otpLimit: number | null,
+  unit: 'C' | 'F'
+): { yMin: number; yMax: number; divVal: number } => {
+  const minSpan = unit === 'F' ? 3.6 : 2.0;
+  const divs = 4;
+  if (points.length === 0) {
+    const baseMin = unit === 'F' ? 75 : 24;
+    const divVal = unit === 'F' ? 1.0 : 0.5;
+    return { yMin: baseMin, yMax: baseMin + divVal * divs, divVal };
+  }
+
+  let rawMin = points[0].temp;
+  let rawMax = points[0].temp;
+  for (let i = 1; i < points.length; i++) {
+    if (points[i].temp < rawMin) rawMin = points[i].temp;
+    if (points[i].temp > rawMax) rawMax = points[i].temp;
+  }
+
+  const rawSpread = rawMax - rawMin;
+  const targetSpan = Math.max(minSpan, rawSpread * 1.3 + (unit === 'F' ? 0.6 : 0.35));
+  const rawStep = targetSpan / divs;
+  const niceSteps = [0.5, 1, 2, 2.5, 5, 10, 20, 25, 50];
+  const divVal = niceSteps.find((s) => s >= rawStep - 1e-9) ?? Math.ceil(rawStep / 10) * 10;
+  const span = divVal * divs;
+  const mid = (rawMin + rawMax) / 2;
+
+  let yMin = Math.floor((mid - span / 2) / (divVal * 0.5)) * (divVal * 0.5);
+  let yMax = yMin + span;
+
+  const padEdge = divVal * 0.18;
+  if (rawMax > yMax - padEdge) {
+    yMax = Math.ceil((rawMax + padEdge) / (divVal * 0.5)) * (divVal * 0.5);
+    yMin = yMax - span;
+  }
+  if (rawMin < yMin + padEdge) {
+    yMin = Math.floor((rawMin - padEdge) / (divVal * 0.5)) * (divVal * 0.5);
+    yMax = yMin + span;
+  }
+
+  // If OTP limit is close above yMax (within ~1.5 divs), expand gently so dashed line enters cleanly
+  if (otpLimit !== null && Number.isFinite(otpLimit) && otpLimit > yMax && otpLimit <= yMax + divVal * 1.5) {
+    const neededSpan = Math.max(span, otpLimit - yMin + divVal * 0.35);
+    const nextStep = niceSteps.find((s) => s * divs >= neededSpan - 1e-9) ?? divVal;
+    return { yMin, yMax: yMin + nextStep * divs, divVal: nextStep };
+  }
+
+  return { yMin, yMax, divVal };
 };
 
 // ---------------- RotaryKnob (kBuild SVG 1:1) ----------------
@@ -497,6 +569,289 @@ const OscilloscopeCanvas: React.FC<OscilloscopeCanvasProps> = ({
   );
 };
 
+// ---------------- ThermalHistoryCanvas (5-min oscilloscope) ----------------
+
+interface ThermalHistoryCanvasProps {
+  points: TempLogSample[];
+  connected: boolean;
+  unit: 'C' | 'F';
+  otpLimit: number | null;
+  isAlert: boolean;
+  brandTheme: boolean;
+}
+
+const ThermalHistoryCanvas: React.FC<ThermalHistoryCanvasProps> = ({
+  points,
+  connected,
+  unit,
+  otpLimit,
+  isAlert,
+  brandTheme,
+}) => {
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [hoverRatio, setHoverRatio] = useState<number | null>(null);
+
+  const { yMin, yMax, divVal } = useMemo(
+    () => computeThermalRange(points, otpLimit, unit),
+    [points, otpLimit, unit]
+  );
+
+  const strokeColor = isAlert ? '#ef4444' : '#f59e0b';
+  const fillRgb = isAlert ? '239, 68, 68' : '245, 158, 11';
+
+  const renderCanvas = useCallback(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const dpr = window.devicePixelRatio || 1;
+    const w = Math.round(canvas.clientWidth * dpr);
+    const h = Math.round(canvas.clientHeight * dpr);
+    if (!w || !h) return;
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    const g = canvas.getContext('2d');
+    if (!g) return;
+
+    g.clearRect(0, 0, w, h);
+
+    // Subtle dark oscilloscope surface
+    g.fillStyle = '#0b1220';
+    g.fillRect(0, 0, w, h);
+
+    // Grid: 5 vertical divisions (1 min/div over 5 min) x 4 horizontal divisions
+    g.lineWidth = dpr;
+    for (let x = 0; x <= 5; x++) {
+      const gx = (x * w) / 5;
+      g.strokeStyle = x === 0 || x === 5 ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.1)';
+      g.beginPath();
+      g.moveTo(gx, 0);
+      g.lineTo(gx, h);
+      g.stroke();
+    }
+    for (let y = 0; y <= 4; y++) {
+      const gy = (y * h) / 4;
+      g.strokeStyle = y === 0 || y === 4 ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.11)';
+      g.beginPath();
+      g.moveTo(0, gy);
+      g.lineTo(w, gy);
+      g.stroke();
+    }
+
+    const padX = 2 * dpr;
+    const padY = 5 * dpr;
+    const plotW = Math.max(1, w - padX * 2);
+    const plotH = Math.max(1, h - padY * 2);
+    const span = Math.max(0.001, yMax - yMin);
+
+    const tempToY = (temp: number) =>
+      padY + plotH * (1 - clamp((temp - yMin) / span, 0, 1));
+
+    // OTP threshold dashed line if within or right near visible scale
+    if (otpLimit !== null && Number.isFinite(otpLimit) && otpLimit >= yMin - divVal * 0.25 && otpLimit <= yMax + divVal * 0.25) {
+      const yOtp = clamp(padY + plotH * (1 - (otpLimit - yMin) / span), 2 * dpr, h - 2 * dpr);
+      g.save();
+      g.strokeStyle = 'rgba(239, 68, 68, 0.65)';
+      g.lineWidth = dpr;
+      g.setLineDash([5 * dpr, 5 * dpr]);
+      g.beginPath();
+      g.moveTo(0, yOtp);
+      g.lineTo(w, yOtp);
+      g.stroke();
+      g.setLineDash([]);
+      g.font = `600 ${9.5 * dpr}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+      const otpTag = `OTP ${fmtComma(otpLimit, 0)}°${unit}`;
+      const tagW = g.measureText(otpTag).width;
+      const tagY = yOtp > 14 * dpr ? yOtp - 4 * dpr : yOtp + 11 * dpr;
+      g.fillStyle = 'rgba(252, 165, 165, 0.85)';
+      g.fillText(otpTag, w - tagW - 6 * dpr, tagY);
+      g.restore();
+    }
+
+    // Empty / Waiting state
+    if (!connected || points.length < 2) {
+      g.save();
+      g.font = `500 ${11 * dpr}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+      g.fillStyle = 'rgba(148, 163, 184, 0.78)';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText('Aguardando leitura térmica (5 min)...', w / 2, h / 2);
+      g.restore();
+      return;
+    }
+
+    const anchorNow = points[points.length - 1].timestamp;
+    const windowStart = anchorNow - TEMP_WINDOW_MS;
+    const coords = points.map((pt) => {
+      const ratio = clamp((pt.timestamp - windowStart) / TEMP_WINDOW_MS, 0, 1);
+      return {
+        x: padX + ratio * plotW,
+        y: tempToY(pt.temp),
+        pt,
+      };
+    });
+
+    // Translucent vertical gradient fill below thermal trace
+    const grad = g.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, `rgba(${fillRgb}, 0.28)`);
+    grad.addColorStop(1, `rgba(${fillRgb}, 0.01)`);
+
+    g.save();
+    g.beginPath();
+    g.moveTo(coords[0].x, h);
+    for (let i = 0; i < coords.length; i++) {
+      g.lineTo(coords[i].x, coords[i].y);
+    }
+    g.lineTo(coords[coords.length - 1].x, h);
+    g.closePath();
+    g.fillStyle = grad;
+    g.fill();
+    g.restore();
+
+    // Smooth thermal waveform with subtle oscilloscope glow
+    g.save();
+    g.strokeStyle = strokeColor;
+    g.lineWidth = 2.1 * dpr;
+    g.lineJoin = 'round';
+    g.lineCap = 'round';
+    g.shadowColor = strokeColor;
+    g.shadowBlur = 6 * dpr;
+    g.beginPath();
+    g.moveTo(coords[0].x, coords[0].y);
+    for (let i = 1; i < coords.length; i++) {
+      const prev = coords[i - 1];
+      const curr = coords[i];
+      const mx = (prev.x + curr.x) / 2;
+      const my = (prev.y + curr.y) / 2;
+      g.quadraticCurveTo(prev.x, prev.y, mx, my);
+    }
+    const lastCoord = coords[coords.length - 1];
+    g.lineTo(lastCoord.x, lastCoord.y);
+    g.stroke();
+    g.restore();
+
+    // Live endpoint beacon
+    g.save();
+    g.fillStyle = strokeColor;
+    g.beginPath();
+    g.arc(lastCoord.x, lastCoord.y, 2.8 * dpr, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+
+    // Interactive crosshair + tooltip
+    if (hoverRatio !== null) {
+      const targetX = padX + clamp(hoverRatio, 0, 1) * plotW;
+      let nearest = coords[0];
+      let bestDist = Math.abs(coords[0].x - targetX);
+      for (let i = 1; i < coords.length; i++) {
+        const d = Math.abs(coords[i].x - targetX);
+        if (d < bestDist) {
+          bestDist = d;
+          nearest = coords[i];
+        }
+      }
+
+      g.save();
+      g.strokeStyle = 'rgba(180, 195, 220, 0.55)';
+      g.lineWidth = dpr;
+      g.beginPath();
+      g.moveTo(nearest.x, 0);
+      g.lineTo(nearest.x, h);
+      g.stroke();
+
+      g.fillStyle = strokeColor;
+      g.beginPath();
+      g.arc(nearest.x, nearest.y, 3.6 * dpr, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = '#0b1220';
+      g.lineWidth = 1.5 * dpr;
+      g.stroke();
+
+      const elapsedLabel = fmtElapsedAgo(anchorNow - nearest.pt.timestamp);
+      const txt = `${fmtComma(nearest.pt.temp, 1)} °${unit} · ${elapsedLabel}`;
+      g.font = `600 ${10.5 * dpr}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+      const tw = g.measureText(txt).width + 14 * dpr;
+      const tx = Math.min(Math.max(4 * dpr, nearest.x - tw / 2), w - tw - 4 * dpr);
+      const ty = 4 * dpr;
+      g.fillStyle = 'rgba(11, 18, 32, 0.94)';
+      g.strokeStyle = strokeColor;
+      g.lineWidth = dpr;
+      g.beginPath();
+      g.roundRect(tx, ty, tw, 19 * dpr, 5 * dpr);
+      g.fill();
+      g.stroke();
+      g.fillStyle = '#f8fafc';
+      g.textAlign = 'left';
+      g.textBaseline = 'middle';
+      g.fillText(txt, tx + 7 * dpr, ty + 9.5 * dpr);
+      g.restore();
+    }
+  }, [points, connected, yMin, yMax, divVal, otpLimit, unit, strokeColor, fillRgb, hoverRatio]);
+
+  useEffect(() => {
+    renderCanvas();
+  }, [renderCanvas]);
+
+  useEffect(() => {
+    const wrapper = wrapperRef.current;
+    const onResize = () => renderCanvas();
+    window.addEventListener('resize', onResize);
+    let observer: ResizeObserver | null = null;
+    if (wrapper && typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(() => renderCanvas());
+      observer.observe(wrapper);
+    }
+    return () => {
+      window.removeEventListener('resize', onResize);
+      observer?.disconnect();
+    };
+  }, [renderCanvas]);
+
+  const setFromClientX = (clientX: number) => {
+    const c = canvasRef.current;
+    if (!c) return;
+    const rect = c.getBoundingClientRect();
+    if (!rect.width) return;
+    setHoverRatio(clamp((clientX - rect.left) / rect.width, 0, 1));
+  };
+
+  return (
+    <div className="space-y-1">
+      <div
+        ref={wrapperRef}
+        className={`relative h-[86px] md:h-[78px] rounded-xl border overflow-hidden bg-[#0b1220] ${
+          brandTheme ? 'border-slate-700/60' : 'border-[#2A3954]'
+        }`}
+      >
+        <canvas
+          ref={canvasRef}
+          onMouseMove={(e) => setFromClientX(e.clientX)}
+          onMouseLeave={() => setHoverRatio(null)}
+          onTouchStart={(e) => {
+            if (e.touches[0]) setFromClientX(e.touches[0].clientX);
+          }}
+          onTouchMove={(e) => {
+            if (e.touches[0]) setFromClientX(e.touches[0].clientX);
+          }}
+          onTouchEnd={() => setHoverRatio(null)}
+          className="w-full h-full block cursor-crosshair touch-none"
+        />
+      </div>
+      <div
+        className={`flex items-center justify-between gap-2 text-[10px] font-mono tabular-nums ${
+          brandTheme ? 'text-[#727784]' : 'text-slate-400'
+        }`}
+      >
+        <span>
+          {fmtComma(divVal, divVal % 1 === 0 ? 1 : 1)} °{unit}/div · 1 min/div · janela 5 min
+        </span>
+        <span className="hidden sm:inline opacity-75">-5m → agora</span>
+      </div>
+    </div>
+  );
+};
+
 // ---------------- Main BenchPowerView ----------------
 
 export const BenchPowerView: React.FC = () => {
@@ -535,8 +890,10 @@ export const BenchPowerView: React.FC = () => {
   // Live Telemetry & Session Feed
   const [sample, setSample] = useState<ZkTelemetrySample | null>(null);
   const [history, setHistory] = useState<ZkTelemetrySample[]>([]);
+  const [tempLog, setTempLog] = useState<TempLogSample[]>([]);
   const [events, setEvents] = useState<EvidenceEvent[]>([]);
   const [hoverRatio, setHoverRatio] = useState<number | null>(null);
+  const lastTempSampleTsRef = useRef<number>(0);
 
   // Control & Safety Interlocks
   const [controlUnlocked, setControlUnlocked] = useState(false);
@@ -554,6 +911,7 @@ export const BenchPowerView: React.FC = () => {
   // Protection Group (M0..M10)
   const [protGroup, setProtGroup] = useState(0);
   const [otpUnit, setOtpUnit] = useState<'C' | 'F'>('C');
+  const prevOtpUnitRef = useRef<'C' | 'F'>('C');
   const [protReadOk, setProtReadOk] = useState(false);
   const [protBusy, setProtBusy] = useState(false);
   const [protFeedback, setProtFeedback] = useState('');
@@ -633,10 +991,25 @@ export const BenchPowerView: React.FC = () => {
       setControlUnlocked(false);
       setProtReadOk(false);
       setSample(null);
+      setTempLog([]);
+      lastTempSampleTsRef.current = 0;
       if (reason) setConnError(reason);
     },
     [clearConfirmOn, stopPolling]
   );
+
+  // Convert existing 5-min thermal buffer seamlessly if otpUnit switches between °C and °F
+  useEffect(() => {
+    const prevUnit = prevOtpUnitRef.current;
+    if (prevUnit === otpUnit) return;
+    prevOtpUnitRef.current = otpUnit;
+    setTempLog((prev) =>
+      prev.map((pt) => ({
+        timestamp: pt.timestamp,
+        temp: otpUnit === 'F' ? pt.temp * 1.8 + 32 : (pt.temp - 32) / 1.8,
+      }))
+    );
+  }, [otpUnit]);
 
   // Report runtime power supply status for idle/logout/PWA update safety interlocks
   useEffect(() => {
@@ -649,6 +1022,7 @@ export const BenchPowerView: React.FC = () => {
   useEffect(() => {
     return () => {
       setPowerSupplyStatus({ connected: false, outputOn: false });
+      lastTempSampleTsRef.current = 0;
       if (pollTimerRef.current !== null) window.clearInterval(pollTimerRef.current);
       if (confirmOnTimerRef.current !== null) window.clearTimeout(confirmOnTimerRef.current);
       if (transportRef.current) {
@@ -676,7 +1050,9 @@ export const BenchPowerView: React.FC = () => {
       clientRef.current = client;
       trackerRef.current = new ZkSessionTracker(transport.label);
       pollFailCountRef.current = 0;
+      lastTempSampleTsRef.current = 0;
       setHistory([]);
+      setTempLog([]);
       setEvents([]);
       setCommLost(false);
       setProtReadOk(false);
@@ -685,14 +1061,21 @@ export const BenchPowerView: React.FC = () => {
 
       const regs = await client.readRegisters(modbusAddr, 0, 24);
       const firstSample = parseZkRegisters(regs, iscale);
+      const initialUnit: 'C' | 'F' = regs[0x13] === 1 ? 'F' : 'C';
+      setOtpUnit(initialUnit);
+      prevOtpUnitRef.current = initialUnit;
+
       trackerRef.current.feed(firstSample, iscale);
       setSample(firstSample);
       setHistory([firstSample]);
+      if (Number.isFinite(firstSample.tempC)) {
+        const t0 = sampleTempInUnit(firstSample, initialUnit);
+        lastTempSampleTsRef.current = firstSample.timestamp;
+        setTempLog([{ timestamp: firstSample.timestamp, temp: t0 }]);
+      }
       setEvents([...trackerRef.current.events]);
       setTargetVoltage(firstSample.vSet.toFixed(2));
       setTargetCurrent(firstSample.iSet.toFixed(iscale === 1000 ? 3 : 2));
-      if (regs[0x13] === 1) setOtpUnit('F');
-      else setOtpUnit('C');
 
       setConnState('connected');
       setConnMode(mode);
@@ -709,6 +1092,19 @@ export const BenchPowerView: React.FC = () => {
           trackerRef.current?.feed(nextSample, protContextRef.current.iscale);
           setSample(nextSample);
           setHistory((prev) => [...prev.slice(-(MAX_HISTORY_POINTS - 1)), nextSample]);
+          if (
+            Number.isFinite(nextSample.tempC) &&
+            nextSample.timestamp - lastTempSampleTsRef.current >= 450
+          ) {
+            lastTempSampleTsRef.current = nextSample.timestamp;
+            const activeUnit = protContextRef.current.otpUnit;
+            const tempVal = sampleTempInUnit(nextSample, activeUnit);
+            const cutoff = nextSample.timestamp - TEMP_WINDOW_MS;
+            setTempLog((prev) => {
+              const pruned = prev.filter((pt) => pt.timestamp >= cutoff);
+              return [...pruned, { timestamp: nextSample.timestamp, temp: tempVal }];
+            });
+          }
           if (trackerRef.current) setEvents([...trackerRef.current.events]);
         } catch {
           pollFailCountRef.current += 1;
@@ -1099,6 +1495,46 @@ export const BenchPowerView: React.FC = () => {
   const iArr = useMemo(() => history.map((s) => s.iOut), [history]);
   const pArr = useMemo(() => history.map((s) => s.pOut), [history]);
   const tArr = useMemo(() => history.map((s) => s.timestamp), [history]);
+
+  const otpThreshold = useMemo(() => {
+    const parsed = parseFloat(protValues.otp);
+    return Number.isFinite(parsed) ? parsed : null;
+  }, [protValues.otp]);
+
+  const thermalStats = useMemo(() => {
+    const current = sample ? sampleTempInUnit(sample, otpUnit) : null;
+    if (tempLog.length === 0) {
+      return {
+        current,
+        min: current,
+        max: current,
+        delta: null as number | null,
+        trendKind: 'idle' as 'idle' | 'stable' | 'rising' | 'cooling',
+      };
+    }
+    let min = tempLog[0].temp;
+    let max = tempLog[0].temp;
+    for (let i = 1; i < tempLog.length; i++) {
+      if (tempLog[i].temp < min) min = tempLog[i].temp;
+      if (tempLog[i].temp > max) max = tempLog[i].temp;
+    }
+    const latest = current ?? tempLog[tempLog.length - 1].temp;
+    const oldest = tempLog[0].temp;
+    const delta = tempLog.length >= 2 ? latest - oldest : 0;
+    const stableThreshold = otpUnit === 'F' ? 0.54 : 0.3;
+    const trendKind: 'stable' | 'rising' | 'cooling' =
+      Math.abs(delta) <= stableThreshold ? 'stable' : delta > 0 ? 'rising' : 'cooling';
+    return { current: latest, min, max, delta, trendKind };
+  }, [tempLog, sample, otpUnit]);
+
+  const isThermalAlert = useMemo(() => {
+    if (thermalStats.current === null) return false;
+    const hotLimit = otpUnit === 'F' ? 140 : 60;
+    const otpMargin = otpUnit === 'F' ? 9 : 5;
+    if (thermalStats.current >= hotLimit) return true;
+    if (otpThreshold !== null && thermalStats.current >= otpThreshold - otpMargin) return true;
+    return false;
+  }, [thermalStats.current, otpUnit, otpThreshold]);
 
   // Colors per theme
   const colV = brandTheme ? '#0056ab' : '#06B6D4';
@@ -1514,9 +1950,9 @@ export const BenchPowerView: React.FC = () => {
           <div className={`rounded-2xl border p-4 space-y-2.5 ${cardBg}`}>
             <div className="flex items-center justify-between text-xs">
               <span className={`font-semibold ${mutedText}`}>Potência</span>
-              <span className={`font-mono text-[11px] flex items-center gap-1 ${mutedText}`}>
-                <Thermometer className="w-3.5 h-3.5" style={{ color: colW }} />
-                {sample ? `${fmtComma(sample.tempC, 1)} °C` : '-- °C'}
+              <span className={`font-mono tabular-nums text-[11px] flex items-center gap-1 ${mutedText}`}>
+                <Thermometer className="w-3.5 h-3.5" style={{ color: isThermalAlert ? '#ef4444' : colW }} />
+                {thermalStats.current !== null ? `${fmtComma(thermalStats.current, 1)} °${otpUnit}` : `-- °${otpUnit}`}
               </span>
             </div>
             <OscilloscopeCanvas
@@ -1540,43 +1976,130 @@ export const BenchPowerView: React.FC = () => {
           </div>
         </div>
 
-        {/* 6 Live Info Readouts */}
-        <div className={`rounded-2xl border p-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs ${cardBg}`}>
-          <div>
-            <span className={`block text-[10px] uppercase ${mutedText}`}>Entrada</span>
-            <strong className="font-mono text-sm tabular-nums">
-              {sample ? `${fmtComma(sample.uIn, 2)} V` : '-- V'}
-            </strong>
+        {/* Secondary Telemetry Strip with Integrated 5-Min Thermal Oscilloscope */}
+        <div className={`rounded-2xl border p-3.5 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center text-xs ${cardBg}`}>
+          {/* Other 5 Secondary Readouts */}
+          <div className="lg:col-span-5 grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-3 gap-x-4 gap-y-2.5">
+            <div>
+              <span className={`block text-[10px] uppercase tracking-wider ${mutedText}`}>Entrada</span>
+              <strong className="font-mono text-sm tabular-nums">
+                {sample ? `${fmtComma(sample.uIn, 2)} V` : '-- V'}
+              </strong>
+            </div>
+            <div>
+              <span className={`block text-[10px] uppercase tracking-wider ${mutedText}`}>Capacidade</span>
+              <strong className="font-mono text-sm tabular-nums">
+                {sample ? `${fmtComma(sample.ah, 3)} Ah` : '-- Ah'}
+              </strong>
+            </div>
+            <div>
+              <span className={`block text-[10px] uppercase tracking-wider ${mutedText}`}>Energia</span>
+              <strong className="font-mono text-sm tabular-nums">
+                {sample ? `${fmtComma(sample.wh, 3)} Wh` : '-- Wh'}
+              </strong>
+            </div>
+            <div>
+              <span className={`block text-[10px] uppercase tracking-wider ${mutedText}`}>Tempo ligada</span>
+              <strong className="font-mono text-sm tabular-nums">
+                {sample ? sample.durationStr : '--:--:--'}
+              </strong>
+            </div>
+            <div className="col-span-2 sm:col-span-1 lg:col-span-2">
+              <span className={`block text-[10px] uppercase tracking-wider ${mutedText}`}>Modelo / firmware</span>
+              <strong className="font-mono text-sm tabular-nums">
+                {sample ? `${sample.model} / ${sample.firmware}` : '-- / --'}
+              </strong>
+            </div>
           </div>
-          <div>
-            <span className={`block text-[10px] uppercase ${mutedText}`}>Temperatura</span>
-            <strong className="font-mono text-sm tabular-nums">
-              {sample ? `${fmtComma(sample.tempC, 1)} °C` : '-- °C'}
-            </strong>
-          </div>
-          <div>
-            <span className={`block text-[10px] uppercase ${mutedText}`}>Capacidade</span>
-            <strong className="font-mono text-sm tabular-nums">
-              {sample ? `${fmtComma(sample.ah, 3)} Ah` : '-- Ah'}
-            </strong>
-          </div>
-          <div>
-            <span className={`block text-[10px] uppercase ${mutedText}`}>Energia</span>
-            <strong className="font-mono text-sm tabular-nums">
-              {sample ? `${fmtComma(sample.wh, 3)} Wh` : '-- Wh'}
-            </strong>
-          </div>
-          <div>
-            <span className={`block text-[10px] uppercase ${mutedText}`}>Tempo ligada</span>
-            <strong className="font-mono text-sm tabular-nums">
-              {sample ? sample.durationStr : '--:--:--'}
-            </strong>
-          </div>
-          <div>
-            <span className={`block text-[10px] uppercase ${mutedText}`}>Modelo / firmware</span>
-            <strong className="font-mono text-sm tabular-nums">
-              {sample ? `${sample.model} / ${sample.firmware}` : '-- / --'}
-            </strong>
+
+          {/* Temperature Readout + 5-Min Statistics + Thermal Oscilloscope */}
+          <div
+            className={`lg:col-span-7 flex flex-col md:flex-row md:items-center gap-3 pt-3 border-t lg:pt-0 lg:border-t-0 lg:border-l lg:pl-4 ${
+              brandTheme ? 'border-[#D9E0EC]' : 'border-[#2A3954]'
+            }`}
+          >
+            <div className="md:w-44 shrink-0 flex flex-row md:flex-col justify-between items-start gap-2">
+              <div>
+                <span className={`flex items-center gap-1 text-[10px] uppercase tracking-wider ${mutedText}`}>
+                  <Thermometer
+                    className="w-3 h-3"
+                    style={{ color: isThermalAlert ? '#ef4444' : '#f59e0b' }}
+                  />
+                  <span>Temperatura</span>
+                </span>
+                <strong
+                  className="font-mono text-xl font-bold tabular-nums leading-tight block mt-0.5"
+                  style={{
+                    color:
+                      thermalStats.current === null
+                        ? undefined
+                        : isThermalAlert
+                          ? '#ef4444'
+                          : brandTheme
+                            ? '#091b36'
+                            : '#f8fafc',
+                  }}
+                >
+                  {thermalStats.current !== null
+                    ? `${fmtComma(thermalStats.current, 1)} °${otpUnit}`
+                    : `-- °${otpUnit}`}
+                </strong>
+              </div>
+
+              <div className="space-y-0.5 text-[11px] font-mono tabular-nums text-right md:text-left">
+                <div className={mutedText}>
+                  {thermalStats.min !== null && thermalStats.max !== null
+                    ? `Mín ${fmtComma(thermalStats.min, 1)}° · Máx ${fmtComma(thermalStats.max, 1)}°`
+                    : 'Mín -- · Máx --'}
+                </div>
+                <div
+                  className="font-semibold"
+                  style={{
+                    color:
+                      thermalStats.trendKind === 'idle'
+                        ? undefined
+                        : thermalStats.trendKind === 'stable'
+                          ? brandTheme
+                            ? '#059669'
+                            : '#10B981'
+                          : thermalStats.trendKind === 'rising'
+                            ? isThermalAlert
+                              ? '#ef4444'
+                              : brandTheme
+                                ? '#d97706'
+                                : '#f59e0b'
+                            : brandTheme
+                              ? '#0284c7'
+                              : '#06B6D4',
+                  }}
+                >
+                  {thermalStats.trendKind === 'idle' || thermalStats.delta === null ? (
+                    <span className={mutedText}>ΔT (5m): --</span>
+                  ) : thermalStats.trendKind === 'stable' ? (
+                    <span>● Estável (5m)</span>
+                  ) : thermalStats.trendKind === 'rising' ? (
+                    <span>
+                      ▲ +{fmtComma(thermalStats.delta, 1)} °{otpUnit} (5m)
+                    </span>
+                  ) : (
+                    <span>
+                      ▼ {fmtComma(thermalStats.delta, 1)} °{otpUnit} (5m)
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex-1 min-w-0 w-full">
+              <ThermalHistoryCanvas
+                points={tempLog}
+                connected={connState === 'connected'}
+                unit={otpUnit}
+                otpLimit={otpThreshold}
+                isAlert={isThermalAlert}
+                brandTheme={brandTheme}
+              />
+            </div>
           </div>
         </div>
 

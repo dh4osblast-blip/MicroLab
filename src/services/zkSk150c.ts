@@ -497,6 +497,7 @@ export interface ZkTelemetrySample {
   pOut: number;
   uIn: number;
   tempC: number;
+  tempUnit?: 'C' | 'F';
   ah: number;
   wh: number;
   durationStr: string;
@@ -521,6 +522,7 @@ export function parseZkRegisters(r: number[], iscale: 100 | 1000): ZkTelemetrySa
   const p2 = (n: number) => String(n).padStart(2, '0');
   const durationStr = `${p2(r[10])}:${p2(r[11])}:${p2(r[12])}`;
   const tempC = r[13] / 10;
+  const tempUnit: 'C' | 'F' = r[19] === 1 ? 'F' : 'C';
   const protCode = r[16];
   const protLabel = ZK_PROT_LABELS[protCode] || `Código ${protCode}`;
   const isCC = r[17] === 1;
@@ -534,6 +536,7 @@ export function parseZkRegisters(r: number[], iscale: 100 | 1000): ZkTelemetrySa
     pOut,
     uIn,
     tempC,
+    tempUnit,
     ah,
     wh,
     durationStr,
