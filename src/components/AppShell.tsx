@@ -169,7 +169,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   const userDisplayRole = currentUser?.nivel || state.labProfile.role;
 
   return (
-    <div className="min-h-screen flex bg-[var(--bg)] text-[var(--text)] transition-colors duration-200">
+    <div className="min-h-screen flex bg-[var(--bg)] text-[var(--text)] transition-colors duration-200 print:block print:bg-white print:text-black print:min-h-0 print:p-0">
       {/* Desktop Fixed Sidebar (240px) */}
       <aside className="hidden lg:flex lg:w-60 lg:flex-col lg:fixed lg:inset-y-0 z-30 border-r border-[var(--line)] bg-[var(--sidebar-bg)] print:hidden">
         <div className="h-16 px-4 flex items-center border-b border-[var(--line)]">
@@ -344,7 +344,7 @@ export const AppShell: React.FC<AppShellProps> = ({
       )}
 
       {/* Main Content Area */}
-      <div className="flex-1 lg:pl-60 print:pl-0 flex flex-col min-w-0">
+      <div className="flex-1 lg:pl-60 print:pl-0 flex flex-col min-w-0 print:block print:bg-white print:text-black print:min-h-0 print:p-0">
         {/* Compact Top Header */}
         <header
           className="sticky top-0 z-20 h-14 lg:h-16 px-4 lg:px-6 flex items-center justify-between border-b border-[var(--line)] backdrop-blur-md print:hidden"
@@ -447,7 +447,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           </div>
         )}
 
-        <main className="flex-1 p-4 lg:p-6 pb-20 lg:pb-8 max-w-[1440px] w-full mx-auto">
+        <main className="flex-1 p-4 lg:p-6 pb-20 lg:pb-8 max-w-[1440px] w-full mx-auto print:bg-white print:text-black print:min-h-0 print:p-0 print:max-w-none print:m-0">
           {children}
         </main>
       </div>

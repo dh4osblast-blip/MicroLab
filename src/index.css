@@ -103,7 +103,7 @@
 @media print {
   @page {
     size: A4 portrait;
-    margin: 8mm 10mm;
+    margin: 8mm;
   }
   @page thermal58 {
     size: 58mm auto;
@@ -114,10 +114,26 @@
     margin: 3mm;
   }
   html,
-  body {
+  body,
+  #root,
+  .min-h-screen,
+  .fonte-page,
+  [data-sys-theme] {
+    --bg: #ffffff !important;
+    --card: #ffffff !important;
+    --bg-soft: #f3f6fb !important;
+    --line: #d1d5db !important;
+    --text: #000000 !important;
+    --text-soft: #1f2937 !important;
+    --muted: #4b5563 !important;
     background: #ffffff !important;
+    background-color: #ffffff !important;
     color: #000000 !important;
     color-scheme: light !important;
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -142,6 +158,7 @@
     --warn-soft: #fef3c7 !important;
     --err: #b91c1c !important;
     --err-soft: #fee2e2 !important;
+    background: #ffffff !important;
     background-color: #ffffff !important;
     color: #000000 !important;
     color-scheme: light !important;
@@ -153,6 +170,11 @@
     display: none !important;
   }
   main {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    min-height: 0 !important;
+    height: auto !important;
     padding: 0 !important;
     margin: 0 !important;
     max-width: none !important;
