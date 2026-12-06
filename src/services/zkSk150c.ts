@@ -368,16 +368,26 @@ export async function connectWebSerial(
   };
 }
 
+export interface SimulatedLoadOptions {
+  autoCycle?: boolean;
+  resistanceOhms?: number;
+}
+
+export interface ZkSimulatedTransport extends ZkTransport {
+  setLoadOptions: (opts: SimulatedLoadOptions) => void;
+  getLoadState: () => { autoCycle: boolean; resistanceOhms: number };
+}
+
 /**
  * Transporte de Simulação explícita (ONLY usado quando o técnico ativa manualmente o Modo Demonstração).
  * Responde aos mesmos frames Modbus RTU 0x03 e 0x06 para validar fluxo sem hardware físico.
  */
-export function createSimulatedTransport(iscale: 100 | 1000 = 1000): ZkTransport {
+export function createSimulatedTransport(iscale: 100 | 1000 = 1000): ZkSimulatedTransport {
   const rx: number[] = [];
   const regs = new Map<number, number>();
-  // Defaults at 4.20V / 2.000A, Output OFF initially
+  // Defaults at 4.20V / 6.500A (permite varredura 50 mA..6 A sem limitar logo em CC), Output OFF initially
   regs.set(0, 420); // V-SET
-  regs.set(1, iscale === 1000 ? 2000 : 200); // I-SET
+  regs.set(1, iscale === 1000 ? 6500 : 650); // I-SET
   regs.set(5, 2400); // U-IN 24.00V
   regs.set(13, 315); // Temp 31.5°C
   regs.set(16, 0); // Prot Normal
@@ -394,13 +404,16 @@ export function createSimulatedTransport(iscale: 100 | 1000 = 1000): ZkTransport
     regs.set(protRegAddress('ovp', g), 4800);
     regs.set(protRegAddress('ocp', g), iscale === 1000 ? 8200 : 820);
     regs.set(protRegAddress('opp', g), 1500); // 150.0W
-    regs.set(protRegAddress('otp', g), 850); // 85.0°C
+    regs.set(protRegAddress('otp', g), 850); // 850 = 85.0°C
   }
 
   let simStartMs = Date.now();
+  const cycleOriginMs = Date.now();
   let ahAccum = 0;
   let whAccum = 0;
   let lastTick = Date.now();
+  let autoCycle = true;
+  let resistanceOhms = 12;
 
   const updateDynamicRegs = () => {
     const now = Date.now();
@@ -409,7 +422,7 @@ export function createSimulatedTransport(iscale: 100 | 1000 = 1000): ZkTransport
 
     const out = regs.get(18) === 1;
     const vSet = (regs.get(0) || 420) / 100;
-    const iSetRaw = regs.get(1) || 1000;
+    const iSetRaw = regs.get(1) ?? 6500;
     const iSet = iSetRaw / iscale;
 
     if (!out) {
@@ -427,11 +440,40 @@ export function createSimulatedTransport(iscale: 100 | 1000 = 1000): ZkTransport
       regs.set(11, mm);
       regs.set(12, ss);
 
-      const jitter = (Math.random() - 0.5) * 0.025;
-      const baseLoad = vSet <= 1.5 ? Math.min(iSet, 0.98) : Math.min(iSet * 0.92, 0.885);
-      const actualI = Math.max(0.015, Math.min(iSet, baseLoad + jitter));
-      const inCC = iSet > 0 && actualI >= iSet * 0.96;
-      const actualV = inCC ? Math.max(0.4, vSet * 0.72) : vSet;
+      let desiredI: number;
+      const safeVSet = Math.max(0.5, vSet);
+
+      if (autoCycle) {
+        // Varredura logarítmica suave entre 50 mA (0,050 A) e 6 A (6,000 A),
+        // cruzando a histerese (1,000 A / 0,900 A) independentemente do V-SET.
+        const periodMs = 18000;
+        const phase = ((now - cycleOriginMs) / periodMs) * Math.PI * 2;
+        const k = (Math.sin(phase - Math.PI / 2) + 1) / 2;
+        const iMin = 0.05;
+        const iMax = 6.0;
+        desiredI = Math.exp(Math.log(iMin) + k * (Math.log(iMax) - Math.log(iMin)));
+        resistanceOhms = Math.min(12000, Math.max(0.2, safeVSet / desiredI));
+      } else {
+        desiredI = safeVSet / Math.max(0.2, resistanceOhms);
+      }
+
+      const jitter = 1 + (Math.random() - 0.5) * 0.008;
+      let actualI: number;
+      let actualV: number;
+      let inCC = false;
+
+      if (iSet <= 0) {
+        actualI = 0;
+        actualV = safeVSet;
+      } else if (desiredI <= iSet) {
+        actualI = Math.max(0.002, Math.min(iSet, desiredI * jitter));
+        actualV = safeVSet;
+      } else {
+        inCC = true;
+        actualI = iSet;
+        const eqR = safeVSet / Math.max(0.001, desiredI);
+        actualV = Math.max(0.1, Math.min(safeVSet, iSet * eqR));
+      }
 
       ahAccum += actualI * dtHours;
       whAccum += actualI * actualV * dtHours;
@@ -446,7 +488,7 @@ export function createSimulatedTransport(iscale: 100 | 1000 = 1000): ZkTransport
       regs.set(2, Math.round(actualV * 100));
       regs.set(3, Math.round(actualI * iscale));
       regs.set(17, inCC ? 1 : 0);
-      regs.set(13, Math.round((32 + actualV * actualI * 0.7) * 10));
+      regs.set(13, Math.round((29.5 + actualV * actualI * 0.65) * 10));
     }
   };
 
@@ -455,6 +497,15 @@ export function createSimulatedTransport(iscale: 100 | 1000 = 1000): ZkTransport
     label: 'MODO SIMULAÇÃO (Dados Fictícios)',
     timeout: 400,
     rx,
+    setLoadOptions(opts: SimulatedLoadOptions) {
+      if (typeof opts.autoCycle === 'boolean') autoCycle = opts.autoCycle;
+      if (typeof opts.resistanceOhms === 'number' && Number.isFinite(opts.resistanceOhms)) {
+        resistanceOhms = Math.min(12000, Math.max(0.2, opts.resistanceOhms));
+      }
+    },
+    getLoadState() {
+      return { autoCycle, resistanceOhms };
+    },
     async write(frame: Uint8Array) {
       const addr = frame[0];
       const fn = frame[1];

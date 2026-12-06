@@ -429,13 +429,15 @@ export const DefectsAssistantView: React.FC = () => {
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-lg sm:text-xl font-bold text-[#091b36] flex items-center gap-2">
-            <Wrench className="w-5 h-5 text-[#0056ab]" />
+          <h1 className="text-lg sm:text-xl font-bold text-[var(--text)] flex items-center gap-2">
+            <Wrench className="w-5 h-5 text-[var(--accent)]" />
             <span>Assistente de Defeitos · Apostila 5.0</span>
           </h1>
-          <p className="text-xs text-[#727784] mt-0.5">
+          <p className="text-xs text-[var(--muted)] mt-0.5">
             Do teste mais simples ao mais complexo. Toque na etapa para alternar:{' '}
-            <strong>○ pendente</strong>, <strong>✔ testado</strong>, <strong>✖ achei o defeito aqui</strong>.
+            <strong className="text-[var(--text-soft)]">○ pendente</strong>,{' '}
+            <strong className="text-[var(--text-soft)]">✔ testado</strong>,{' '}
+            <strong className="text-[var(--text-soft)]">✖ achei o defeito aqui</strong>.
             Base: Apostila 5.0, págs. 42 a 44.
           </p>
         </div>
@@ -448,9 +450,9 @@ export const DefectsAssistantView: React.FC = () => {
             setNewError('');
             setShowNewModal(true);
           }}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-[#D9E0EC] hover:border-[#0056ab] text-[#091b36] px-3.5 py-2 text-xs font-semibold shadow-2xs cursor-pointer self-start sm:self-auto whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--card)] border border-[var(--line)] hover:border-[var(--accent)] text-[var(--text)] px-3.5 py-2 text-xs font-semibold shadow-2xs cursor-pointer self-start sm:self-auto whitespace-nowrap"
         >
-          <Plus className="w-4 h-4 text-[#0056ab]" />
+          <Plus className="w-4 h-4 text-[var(--accent)]" />
           <span>Novo defeito</span>
         </button>
       </div>
@@ -460,8 +462,8 @@ export const DefectsAssistantView: React.FC = () => {
           role="status"
           className={`rounded-xl px-4 py-2.5 text-xs font-semibold flex items-center justify-between gap-2 border ${
             feedback.type === 'ok'
-              ? 'bg-[#DCFCE7] border-[#16A34A]/30 text-[#15803D]'
-              : 'bg-[#FEE2E2] border-[#DC2626]/30 text-[#B91C1C]'
+              ? 'bg-[var(--ok-soft)] border-[var(--ok)]/30 text-[var(--ok)]'
+              : 'bg-[var(--err-soft)] border-[var(--err)]/30 text-[var(--err)]'
           }`}
         >
           <span className="flex items-center gap-2">
@@ -475,22 +477,22 @@ export const DefectsAssistantView: React.FC = () => {
           <button
             type="button"
             onClick={() => setFeedback(null)}
-            className="p-1 rounded hover:bg-black/5 cursor-pointer"
+            className="p-1 rounded hover:bg-[var(--bg-soft)] cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
       )}
 
-      <div className="rounded-2xl bg-white border border-[#D9E0EC] p-5 space-y-4">
+      <div className="rounded-2xl bg-[var(--card)] border border-[var(--line)] p-5 space-y-4">
         <div>
-          <label className="block text-xs font-bold text-[#091b36] mb-1.5">
+          <label className="block text-xs font-bold text-[var(--text)] mb-1.5 tabular-nums">
             Defeito relatado / sintoma na bancada ({allDefects.length} roteiros)
           </label>
           <select
             value={selectedDefectId}
             onChange={(e) => handleSelectDefect(e.target.value)}
-            className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3.5 py-2.5 text-sm font-medium text-[#091b36] focus:outline-none focus:border-[#0056ab]"
+            className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3.5 py-2.5 text-sm font-medium text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
           >
             <option value="">Escolha um defeito…</option>
             {allDefects.map((d) => (
@@ -502,27 +504,27 @@ export const DefectsAssistantView: React.FC = () => {
         </div>
 
         {!activeDefect ? (
-          <div className="rounded-xl border border-dashed border-[#D9E0EC] bg-[#F3F6FB]/50 py-10 px-4 text-center">
-            <ClipboardCheck className="w-8 h-8 text-[#727784] mx-auto mb-2 opacity-60" />
-            <p className="text-xs font-medium text-[#727784]">
+          <div className="rounded-xl border border-dashed border-[var(--line)] bg-[var(--bg-soft)] py-10 px-4 text-center">
+            <ClipboardCheck className="w-8 h-8 text-[var(--muted)] mx-auto mb-2 opacity-60" />
+            <p className="text-xs font-medium text-[var(--muted)]">
               Escolha um defeito acima para abrir o roteiro de testes passo a passo.
             </p>
           </div>
         ) : (
           <div className="space-y-4 pt-1">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D9E0EC] pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] pb-3">
               <div>
-                <h2 className="text-base font-bold text-[#091b36]">{activeDefect.t}</h2>
-                <span className="text-[11px] font-medium text-[#727784]">{activeDefect.pg}</span>
+                <h2 className="text-base font-bold text-[var(--text)]">{activeDefect.t}</h2>
+                <span className="text-[11px] font-medium text-[var(--muted)]">{activeDefect.pg}</span>
               </div>
               <div className="flex items-center gap-2 text-[11px]">
-                <span className="px-2 py-0.5 rounded bg-[#F3F6FB] text-[#414752] font-semibold">
+                <span className="px-2 py-0.5 rounded bg-[var(--bg-soft)] text-[var(--text-soft)] font-semibold">
                   ○ Pendente
                 </span>
-                <span className="px-2 py-0.5 rounded bg-[#DCFCE7] text-[#15803D] font-semibold">
+                <span className="px-2 py-0.5 rounded bg-[var(--ok-soft)] text-[var(--ok)] font-semibold">
                   ✔ Testado
                 </span>
-                <span className="px-2 py-0.5 rounded bg-[#FEE2E2] text-[#B91C1C] font-semibold">
+                <span className="px-2 py-0.5 rounded bg-[var(--err-soft)] text-[var(--err)] font-semibold">
                   ✖ Defeito aqui
                 </span>
               </div>
@@ -538,19 +540,19 @@ export const DefectsAssistantView: React.FC = () => {
                     onClick={() => handleToggleStep(idx)}
                     className={`w-full text-left rounded-xl border p-3.5 flex items-start gap-3 transition-colors cursor-pointer ${
                       s === 1
-                        ? 'bg-[#DCFCE7]/50 border-[#16A34A]/50 text-[#091b36]'
+                        ? 'bg-[var(--ok-soft)] border-[var(--ok)]/50 text-[var(--text)]'
                         : s === 2
-                          ? 'bg-[#FEE2E2]/60 border-[#DC2626]/60 text-[#091b36]'
-                          : 'bg-[#F3F6FB]/70 border-[#D9E0EC] hover:border-[#0056ab]/50 text-[#091b36]'
+                          ? 'bg-[var(--err-soft)] border-[var(--err)]/60 text-[var(--text)]'
+                          : 'bg-[var(--bg-soft)] border-[var(--line)] hover:border-[var(--accent)]/50 text-[var(--text)]'
                     }`}
                   >
                     <span
                       className={`w-7 h-7 rounded-lg flex items-center justify-center text-sm font-bold shrink-0 ${
                         s === 1
-                          ? 'bg-[#16A34A] text-white'
+                          ? 'bg-[var(--ok)] text-[var(--ok-fg)]'
                           : s === 2
-                            ? 'bg-[#DC2626] text-white'
-                            : 'bg-white border border-[#D9E0EC] text-[#727784]'
+                            ? 'bg-[var(--err)] text-[var(--err-fg)]'
+                            : 'bg-[var(--card)] border border-[var(--line)] text-[var(--muted)]'
                       }`}
                     >
                       {stepIcon(s)}
@@ -560,7 +562,7 @@ export const DefectsAssistantView: React.FC = () => {
                         {idx + 1}. {step.text}
                       </p>
                       {step.warning && (
-                        <div className="mt-2 rounded-lg bg-[#FEE2E2] border border-[#DC2626]/40 px-2.5 py-1.5 text-[11px] font-bold text-[#B91C1C] flex items-center gap-1.5">
+                        <div className="mt-2 rounded-lg bg-[var(--err-soft)] border border-[var(--err)]/40 px-2.5 py-1.5 text-[11px] font-bold text-[var(--err)] flex items-center gap-1.5">
                           <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                           <span>{step.warning}</span>
                         </div>
@@ -573,7 +575,7 @@ export const DefectsAssistantView: React.FC = () => {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2">
               <div>
-                <label className="block text-xs font-bold text-[#091b36] mb-1.5">
+                <label className="block text-xs font-bold text-[var(--text)] mb-1.5">
                   Observações do técnico
                 </label>
                 <textarea
@@ -581,12 +583,12 @@ export const DefectsAssistantView: React.FC = () => {
                   value={obs}
                   onChange={(e) => setObs(e.target.value)}
                   placeholder="Medições obtidas, comportamento na fonte, componente aquecendo..."
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs text-[#091b36] focus:outline-none focus:border-[#0056ab]"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#091b36] mb-1.5">
+                <label className="block text-xs font-bold text-[var(--text)] mb-1.5">
                   Salvar o laudo na OS
                 </label>
                 <select
@@ -595,7 +597,7 @@ export const DefectsAssistantView: React.FC = () => {
                     setSelectedOrderId(e.target.value);
                     setFeedback(null);
                   }}
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2.5 text-xs font-medium text-[#091b36] focus:outline-none focus:border-[#0056ab]"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2.5 text-xs font-medium text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                 >
                   <option value="">Escolha a OS…</option>
                   {eligibleOrders.map((o) => (
@@ -604,14 +606,14 @@ export const DefectsAssistantView: React.FC = () => {
                     </option>
                   ))}
                 </select>
-                <p className="text-[11px] text-[#727784] mt-1.5">
+                <p className="text-[11px] text-[var(--muted)] mt-1.5">
                   O laudo completo com as etapas marcadas fica arquivado no histórico técnico da OS.
                 </p>
               </div>
             </div>
 
             {confirmUnmarkedSave && (
-              <div className="rounded-xl bg-[#FFF7E6] border border-[#D97706]/40 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#92400E]">
+              <div className="rounded-xl bg-[var(--warn-soft)] border border-[var(--warn)]/40 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--warn)]">
                 <span className="font-semibold">
                   Nenhuma etapa foi marcada. Deseja salvar o laudo na OS mesmo assim?
                 </span>
@@ -619,14 +621,14 @@ export const DefectsAssistantView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => executeSaveReport(activeDefect, Number(selectedOrderId))}
-                    className="rounded-lg bg-[#D97706] text-white px-3 py-1.5 font-bold cursor-pointer"
+                    className="rounded-lg bg-[var(--warn)] text-[var(--warn-fg)] px-3 py-1.5 font-bold hover:brightness-110 cursor-pointer"
                   >
                     Confirmar e Salvar
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmUnmarkedSave(false)}
-                    className="rounded-lg bg-white border border-[#D9E0EC] text-[#414752] px-3 py-1.5 font-semibold cursor-pointer"
+                    className="rounded-lg bg-[var(--card)] border border-[var(--line)] text-[var(--text-soft)] px-3 py-1.5 font-semibold cursor-pointer"
                   >
                     Voltar
                   </button>
@@ -635,7 +637,7 @@ export const DefectsAssistantView: React.FC = () => {
             )}
 
             {confirmDeleteId === activeDefect.id && (
-              <div className="rounded-xl bg-[#FEE2E2] border border-[#DC2626]/40 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#B91C1C]">
+              <div className="rounded-xl bg-[var(--err-soft)] border border-[var(--err)]/40 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--err)]">
                 <span className="font-semibold">
                   Excluir este defeito cadastrado por você? Os laudos já salvos nas OS não são apagados.
                 </span>
@@ -643,14 +645,14 @@ export const DefectsAssistantView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleConfirmDeleteCustom(activeDefect.id)}
-                    className="rounded-lg bg-[#DC2626] text-white px-3 py-1.5 font-bold cursor-pointer"
+                    className="rounded-lg bg-[var(--err)] text-[var(--err-fg)] px-3 py-1.5 font-bold hover:brightness-110 cursor-pointer"
                   >
                     Sim, Excluir
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmDeleteId(null)}
-                    className="rounded-lg bg-white border border-[#D9E0EC] text-[#414752] px-3 py-1.5 font-semibold cursor-pointer"
+                    className="rounded-lg bg-[var(--card)] border border-[var(--line)] text-[var(--text-soft)] px-3 py-1.5 font-semibold cursor-pointer"
                   >
                     Cancelar
                   </button>
@@ -662,7 +664,7 @@ export const DefectsAssistantView: React.FC = () => {
               <button
                 type="button"
                 onClick={handleSaveReportClick}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0056ab] hover:bg-[#1b6fd1] text-white px-4 py-2.5 text-xs font-bold cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)] hover:brightness-110 text-[var(--accent-fg)] px-4 py-2.5 text-xs font-bold cursor-pointer"
               >
                 <ClipboardCheck className="w-4 h-4" />
                 <span>Salvar Diagnóstico na OS</span>
@@ -674,7 +676,7 @@ export const DefectsAssistantView: React.FC = () => {
                   setStepMarks({});
                   setConfirmUnmarkedSave(false);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#F3F6FB] border border-[#D9E0EC] text-[#414752] hover:text-[#091b36] px-3.5 py-2.5 text-xs font-semibold cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--bg-soft)] border border-[var(--line)] text-[var(--text-soft)] hover:text-[var(--text)] px-3.5 py-2.5 text-xs font-semibold cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Limpar marcas</span>
@@ -684,12 +686,12 @@ export const DefectsAssistantView: React.FC = () => {
                 type="button"
                 onClick={() => void handleRunCopilot()}
                 disabled={copilotBusy}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#0056ab]/35 bg-[#EAF2FD] hover:bg-[#dfe8ff] text-[#0056ab] px-3.5 py-2.5 text-xs font-bold cursor-pointer disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--accent)]/35 bg-[var(--accent-soft)] hover:bg-[var(--accent-soft-hover)] text-[var(--accent)] px-3.5 py-2.5 text-xs font-bold cursor-pointer disabled:opacity-60"
               >
                 {copilotBusy ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 ) : typeof navigator !== 'undefined' && navigator.onLine === false ? (
-                  <WifiOff className="w-3.5 h-3.5 text-[#D97706]" />
+                  <WifiOff className="w-3.5 h-3.5 text-[var(--warn)]" />
                 ) : (
                   <Sparkles className="w-3.5 h-3.5" />
                 )}
@@ -700,7 +702,7 @@ export const DefectsAssistantView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setConfirmDeleteId(activeDefect.id)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#FEE2E2] text-[#DC2626] hover:bg-[#fecaca] px-3.5 py-2.5 text-xs font-semibold cursor-pointer ml-auto"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--err-soft)] text-[var(--err)] hover:brightness-95 px-3.5 py-2.5 text-xs font-semibold cursor-pointer ml-auto"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Excluir defeito</span>
@@ -709,16 +711,16 @@ export const DefectsAssistantView: React.FC = () => {
             </div>
 
             {copilotError && (
-              <div className="rounded-xl bg-[#FFF7E6] border border-[#D97706]/35 px-3.5 py-2.5 text-xs text-[#92400E] flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 text-[#D97706] shrink-0 mt-0.5" />
+              <div className="rounded-xl bg-[var(--warn-soft)] border border-[var(--warn)]/35 px-3.5 py-2.5 text-xs text-[var(--warn)] flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{copilotError}</span>
               </div>
             )}
 
             {copilotResult && (
-              <div className="rounded-xl bg-[#F3F6FB] border border-[#0056ab]/25 p-4 space-y-3 text-xs">
+              <div className="rounded-xl bg-[var(--bg-soft)] border border-[var(--accent)]/25 p-4 space-y-3 text-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 font-bold text-[#0056ab]">
+                  <span className="inline-flex items-center gap-1.5 font-bold text-[var(--accent)]">
                     <Sparkles className="w-4 h-4" />
                     <span>
                       {copilotResult.sourceMode === 'local_fallback'
@@ -736,7 +738,7 @@ export const DefectsAssistantView: React.FC = () => {
                             : `[Copiloto] ${copilotResult.resumoTecnicoOs}`
                         );
                       }}
-                      className="rounded-lg bg-[#0056ab] text-white px-2.5 py-1 text-[11px] font-bold hover:bg-[#1b6fd1] cursor-pointer"
+                      className="rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] px-2.5 py-1 text-[11px] font-bold hover:brightness-110 cursor-pointer"
                     >
                       Anexar às Observações
                     </button>
@@ -744,7 +746,7 @@ export const DefectsAssistantView: React.FC = () => {
                 </div>
 
                 {copilotResult.alertasSeguranca.length > 0 && (
-                  <div className="rounded-lg bg-[#FEE2E2] border border-[#DC2626]/30 p-2.5 text-[#991B1B] space-y-1">
+                  <div className="rounded-lg bg-[var(--err-soft)] border border-[var(--err)]/30 p-2.5 text-[var(--err)] space-y-1">
                     <strong className="block text-[11px]">Alertas de Segurança na Bancada</strong>
                     <ul className="list-disc list-inside space-y-0.5 text-[11px]">
                       {copilotResult.alertasSeguranca.map((a, i) => (
@@ -755,17 +757,17 @@ export const DefectsAssistantView: React.FC = () => {
                 )}
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <div className="rounded-lg bg-white border border-[#D9E0EC] p-3 space-y-1">
-                    <strong className="block text-[11px] text-[#091b36]">Hipóteses Principais</strong>
-                    <ul className="list-disc list-inside space-y-1 text-[11px] text-[#414752]">
+                  <div className="rounded-lg bg-[var(--card)] border border-[var(--line)] p-3 space-y-1">
+                    <strong className="block text-[11px] text-[var(--text)]">Hipóteses Principais</strong>
+                    <ul className="list-disc list-inside space-y-1 text-[11px] text-[var(--text-soft)]">
                       {copilotResult.hipotesesPrincipais.map((h, i) => (
                         <li key={i}>{h}</li>
                       ))}
                     </ul>
                   </div>
-                  <div className="rounded-lg bg-white border border-[#D9E0EC] p-3 space-y-1">
-                    <strong className="block text-[11px] text-[#091b36]">Pontos de Medição Sugeridos</strong>
-                    <ul className="list-disc list-inside space-y-1 text-[11px] text-[#414752]">
+                  <div className="rounded-lg bg-[var(--card)] border border-[var(--line)] p-3 space-y-1">
+                    <strong className="block text-[11px] text-[var(--text)]">Pontos de Medição Sugeridos</strong>
+                    <ul className="list-disc list-inside space-y-1 text-[11px] text-[var(--text-soft)]">
                       {copilotResult.pontosMedicao.map((m, i) => (
                         <li key={i}>{m}</li>
                       ))}
@@ -775,7 +777,7 @@ export const DefectsAssistantView: React.FC = () => {
 
                 {(copilotResult.sourceMode === 'local_fallback' ||
                   (copilotResult.isFallbackModel && copilotResult.modelUsed)) && (
-                  <div className="text-[10px] text-[#727784] pt-1 border-t border-[#D9E0EC]/70">
+                  <div className="text-[10px] text-[var(--muted)] pt-1 border-t border-[var(--line)]">
                     {copilotResult.sourceMode === 'local_fallback'
                       ? 'Gerado localmente · Pré-Diagnóstico Offline (servidores Gemini ocupados ou dispositivo offline)'
                       : `Respondido via modelo alternativo: ${copilotResult.modelUsed}`}
@@ -793,43 +795,44 @@ export const DefectsAssistantView: React.FC = () => {
           role="dialog"
           aria-modal="true"
           aria-label="Novo defeito personalizado"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#091b36]/60 backdrop-blur-xs p-4"
+          style={{ backgroundColor: 'var(--scrim)' }}
+          className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-xs p-4"
         >
           <form
             onSubmit={handleCreateCustomDefect}
-            className="w-full max-w-lg rounded-2xl bg-white border border-[#D9E0EC] p-5 shadow-2xl space-y-4"
+            className="w-full max-w-lg rounded-2xl bg-[var(--card)] border border-[var(--line)] p-5 shadow-2xl space-y-4"
           >
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-bold text-[#091b36]">Novo defeito personalizado</h2>
+              <h2 className="text-base font-bold text-[var(--text)]">Novo defeito personalizado</h2>
               <button
                 type="button"
                 onClick={() => setShowNewModal(false)}
-                className="p-1.5 rounded-lg text-[#727784] hover:bg-[#F3F6FB] cursor-pointer"
+                className="p-1.5 rounded-lg text-[var(--muted)] hover:bg-[var(--bg-soft)] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {newError && (
-              <div className="rounded-lg bg-[#FEE2E2] text-[#B91C1C] px-3 py-2 text-xs font-semibold">
+              <div className="rounded-lg bg-[var(--err-soft)] text-[var(--err)] px-3 py-2 text-xs font-semibold">
                 {newError}
               </div>
             )}
 
             <div>
-              <label className="block text-xs font-bold text-[#091b36] mb-1">Nome do defeito</label>
+              <label className="block text-xs font-bold text-[var(--text)] mb-1">Nome do defeito</label>
               <input
                 type="text"
                 required
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
                 placeholder="Ex.: Áudio auricular mudo em chamada"
-                className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs text-[#091b36] focus:outline-none focus:border-[#0056ab]"
+                className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#091b36] mb-1">
+              <label className="block text-xs font-bold text-[var(--text)] mb-1">
                 Etapas (uma por linha, do teste mais simples ao mais complexo)
               </label>
               <textarea
@@ -840,7 +843,7 @@ export const DefectsAssistantView: React.FC = () => {
                 placeholder={
                   'Limpar tela protetora / grade do auricular\nTestar cápsula auricular na escala de resistência\nConferir malha no conector FPC em condução reversa'
                 }
-                className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs text-[#091b36] focus:outline-none focus:border-[#0056ab]"
+                className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
               />
             </div>
 
@@ -848,13 +851,13 @@ export const DefectsAssistantView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowNewModal(false)}
-                className="rounded-xl border border-[#D9E0EC] px-4 py-2 text-xs font-semibold text-[#414752] hover:bg-[#F3F6FB] cursor-pointer"
+                className="rounded-xl border border-[var(--line)] bg-[var(--card)] px-4 py-2 text-xs font-semibold text-[var(--text-soft)] hover:bg-[var(--bg-soft)] cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
-                className="rounded-xl bg-[#0056ab] hover:bg-[#1b6fd1] text-white px-4 py-2 text-xs font-bold cursor-pointer"
+                className="rounded-xl bg-[var(--accent)] hover:brightness-110 text-[var(--accent-fg)] px-4 py-2 text-xs font-bold cursor-pointer"
               >
                 Salvar
               </button>

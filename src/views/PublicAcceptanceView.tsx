@@ -432,7 +432,10 @@ export const PublicAcceptanceView: React.FC<PublicAcceptanceViewProps> = ({
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F3F6FB] flex items-center justify-center p-6 font-sans">
+      <div
+        className="min-h-screen bg-[#F3F6FB] text-[#1E293B] flex items-center justify-center p-6 font-sans"
+        style={{ colorScheme: 'light' }}
+      >
         <div className="max-w-md w-full rounded-[16px] bg-white border border-slate-100 shadow-[0_2px_10px_rgba(16,32,64,0.05)] p-6 text-center space-y-2">
           <div className="w-10 h-10 rounded-xl bg-[#EAF2FD] text-[#1B6FD1] flex items-center justify-center mx-auto animate-pulse">
             <Wrench className="w-5 h-5" />
@@ -446,7 +449,10 @@ export const PublicAcceptanceView: React.FC<PublicAcceptanceViewProps> = ({
 
   if (errorMsg || !doc) {
     return (
-      <div className="min-h-screen bg-[#F3F6FB] flex items-center justify-center p-6 font-sans">
+      <div
+        className="min-h-screen bg-[#F3F6FB] text-[#1E293B] flex items-center justify-center p-6 font-sans"
+        style={{ colorScheme: 'light' }}
+      >
         <div className="max-w-md w-full rounded-[16px] bg-white border border-slate-100 shadow-[0_2px_10px_rgba(16,32,64,0.05)] p-6 text-center space-y-3">
           <div className="w-12 h-12 rounded-full bg-[#FEE2E2] text-[#DC2626] flex items-center justify-center mx-auto">
             <AlertTriangle className="w-6 h-6" />
@@ -508,7 +514,10 @@ export const PublicAcceptanceView: React.FC<PublicAcceptanceViewProps> = ({
     lightboxIndex !== null && validPhotos[lightboxIndex] ? validPhotos[lightboxIndex] : null;
 
   return (
-    <div className="min-h-screen bg-[#F3F6FB] py-4 px-3.5 min-[960px]:py-8 min-[960px]:px-6 flex justify-center font-sans text-[#1E293B]">
+    <div
+      className="min-h-screen bg-[#F3F6FB] py-4 px-3.5 min-[960px]:py-8 min-[960px]:px-6 flex justify-center font-sans text-[#1E293B]"
+      style={{ colorScheme: 'light' }}
+    >
       <div className="w-full max-w-[440px] mx-auto min-[960px]:max-w-[1080px] flex flex-col gap-3.5 min-[960px]:gap-5">
         {/* Topo: Cabeçalho Institucional + Status em Tempo Real */}
         <div className="flex flex-col gap-3.5 min-[960px]:grid min-[960px]:grid-cols-12 min-[960px]:gap-5 min-[960px]:items-stretch">

@@ -111,27 +111,27 @@ export const LoginView: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F3F6FB] flex items-center justify-center p-4">
-      <div className="w-full max-w-md rounded-2xl bg-white border border-[#D9E0EC] shadow-xl p-6 sm:p-8 space-y-6">
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)] flex items-center justify-center p-4">
+      <div className="w-full max-w-md rounded-2xl bg-[var(--card)] border border-[var(--line)] shadow-xl p-6 sm:p-8 space-y-6">
         {/* Branding Header with Official Logo */}
         <div className="flex flex-col items-center text-center space-y-2">
           <img
             src="/pwa-192x192.png"
             alt="MicroLab OS"
-            className="w-16 h-16 rounded-2xl object-cover shadow-md border border-[#D9E0EC]"
+            className="w-16 h-16 rounded-2xl object-cover shadow-md border border-[var(--line)]"
           />
           <div>
-            <h1 className="text-xl font-extrabold tracking-tight text-[#091b36]">
-              Micro<span className="text-[#0056ab]">Lab</span> OS
+            <h1 className="text-xl font-extrabold tracking-tight text-[var(--text)]">
+              Micro<span className="text-[var(--accent)]">Lab</span> OS
             </h1>
-            <p className="text-xs font-medium text-[#727784]">
+            <p className="text-xs font-medium text-[var(--muted)]">
               Assistência Técnica · Bancada SMD &amp; Gestão Operacional
             </p>
           </div>
         </div>
 
         {forceFirstAccessHold && hasUsers && (
-          <div className="rounded-xl bg-[#EAF2FD] border border-[#0056ab]/30 p-3 text-xs text-[#091b36] space-y-2">
+          <div className="rounded-xl bg-[var(--accent-soft)] border border-[var(--accent)]/30 p-3 text-xs text-[var(--text)] space-y-2">
             <p className="font-medium">
               Usuários sincronizados da nuvem detectados ({state.users.length}).
             </p>
@@ -141,7 +141,7 @@ export const LoginView: React.FC = () => {
                 setForceFirstAccessHold(false);
                 setError('');
               }}
-              className="text-[11px] font-bold text-[#0056ab] hover:underline cursor-pointer"
+              className="text-[11px] font-bold text-[var(--accent)] hover:underline cursor-pointer"
             >
               Alternar para seletor de usuários existentes →
             </button>
@@ -151,18 +151,18 @@ export const LoginView: React.FC = () => {
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
           {!showExistingLogin ? (
             <>
-              <div className="rounded-xl bg-[#EAF2FD]/70 border border-[#0056ab]/20 px-3.5 py-2.5 flex items-center gap-2 text-xs text-[#091b36]">
-                <UserCheck className="w-4 h-4 text-[#0056ab] shrink-0" />
+              <div className="rounded-xl bg-[var(--accent-soft)] border border-[var(--accent)]/25 px-3.5 py-2.5 flex items-center gap-2 text-xs text-[var(--text)]">
+                <UserCheck className="w-4 h-4 text-[var(--accent)] shrink-0" />
                 <div>
                   <strong className="block">Primeiro acesso</strong>
-                  <span className="text-[11px] text-[#414752]">
+                  <span className="text-[11px] text-[var(--text-soft)]">
                     Crie o usuário Administrador inicial para proteger o acesso ao balcão.
                   </span>
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+                <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                   Seu nome
                 </label>
                 <input
@@ -172,13 +172,13 @@ export const LoginView: React.FC = () => {
                   value={nome}
                   onChange={(e) => setNome(e.target.value)}
                   placeholder="Ex.: Nome do técnico administrador"
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3.5 py-2.5 text-sm font-medium text-[#091b36] focus:border-[#0056ab] focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3.5 py-2.5 text-sm font-medium text-[var(--text)] focus:border-[var(--accent)] focus:bg-[var(--card)] focus:outline-none"
                 />
               </div>
             </>
           ) : (
             <div>
-              <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+              <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                 Usuário
               </label>
               <select
@@ -187,7 +187,7 @@ export const LoginView: React.FC = () => {
                   setSelectedUserId(e.target.value);
                   setError('');
                 }}
-                className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3.5 py-2.5 text-sm font-semibold text-[#091b36] focus:border-[#0056ab] focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3.5 py-2.5 text-sm font-semibold text-[var(--text)] focus:border-[var(--accent)] focus:bg-[var(--card)] focus:outline-none"
               >
                 {state.users.map((u) => (
                   <option key={u.id} value={u.id}>
@@ -199,11 +199,11 @@ export const LoginView: React.FC = () => {
           )}
 
           <div>
-            <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+            <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
               PIN (mínimo 4 dígitos)
             </label>
             <div className="relative">
-              <KeyRound className="w-4 h-4 text-[#727784] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <KeyRound className="w-4 h-4 text-[var(--muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="password"
                 inputMode="numeric"
@@ -213,20 +213,20 @@ export const LoginView: React.FC = () => {
                 value={pin}
                 onChange={(e) => setPin(e.target.value)}
                 placeholder="••••"
-                className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] pl-10 pr-3.5 py-2.5 text-sm font-mono font-bold tracking-widest text-[#091b36] focus:border-[#0056ab] focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] pl-10 pr-3.5 py-2.5 text-sm font-mono font-bold tracking-widest text-[var(--text)] focus:border-[var(--accent)] focus:bg-[var(--card)] focus:outline-none"
               />
             </div>
           </div>
 
           {lockRemainingSec > 0 && (
-            <div className="rounded-xl bg-[#FFF7E6] border border-[#D97706]/35 px-3.5 py-2.5 text-xs font-semibold text-[#92400E] flex items-center gap-2 tabular-nums">
-              <Lock className="w-4 h-4 text-[#D97706] shrink-0" />
+            <div className="rounded-xl bg-[var(--warn-soft)] border border-[var(--warn)]/35 px-3.5 py-2.5 text-xs font-semibold text-[var(--warn)] flex items-center gap-2 tabular-nums">
+              <Lock className="w-4 h-4 text-[var(--warn)] shrink-0" />
               <span>Muitas tentativas incorretas. Aguarde {lockRemainingSec} s para tentar novamente.</span>
             </div>
           )}
 
           {error && lockRemainingSec <= 0 && (
-            <div className="rounded-xl bg-[#FEE2E2] border border-[#DC2626]/30 px-3.5 py-2.5 text-xs font-semibold text-[#DC2626] flex items-center gap-2">
+            <div className="rounded-xl bg-[var(--err-soft)] border border-[var(--err)]/30 px-3.5 py-2.5 text-xs font-semibold text-[var(--err)] flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -235,7 +235,7 @@ export const LoginView: React.FC = () => {
           <button
             type="submit"
             disabled={busy || (showExistingLogin && lockRemainingSec > 0)}
-            className="w-full rounded-xl bg-[#0056ab] py-3 text-sm font-bold text-white hover:bg-[#1b6fd1] disabled:opacity-50 transition-colors cursor-pointer"
+            className="w-full rounded-xl bg-[var(--accent)] py-3 text-sm font-bold text-[var(--accent-fg)] hover:brightness-110 disabled:opacity-50 transition-all cursor-pointer"
           >
             {busy
               ? 'Verificando PBKDF2…'
@@ -245,13 +245,13 @@ export const LoginView: React.FC = () => {
           </button>
         </form>
 
-        <div className="pt-3 border-t border-[#D9E0EC] flex flex-col gap-1.5 text-[11px] text-[#727784]">
-          <div className="flex items-center gap-1.5 text-[#16A34A] font-medium">
+        <div className="pt-3 border-t border-[var(--line)] flex flex-col gap-1.5 text-[11px] text-[var(--muted)]">
+          <div className="flex items-center gap-1.5 text-[var(--ok)] font-medium">
             <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
             <span>PIN protegido localmente com PBKDF2-HMAC-SHA256 (150.000 iterações).</span>
           </div>
           {syncStatus.loggedIn && (
-            <span className="text-[10px] text-[#414752]">
+            <span className="text-[10px] text-[var(--text-soft)]">
               Nuvem conectada ({syncStatus.email}) · usuários sincronizados entre aparelhos.
             </span>
           )}

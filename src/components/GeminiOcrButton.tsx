@@ -119,14 +119,14 @@ export const GeminiOcrButton: React.FC<GeminiOcrButtonProps> = ({
             compact ? 'px-2.5 py-1 text-[11px]' : 'px-3 py-1.5 text-xs'
           } ${
             availability.available
-              ? 'border-[#0056ab]/35 bg-[#EAF2FD] text-[#0056ab] hover:bg-[#dce9fc]'
-              : 'border-[#D9E0EC] bg-[#F3F6FB] text-[#727784] hover:bg-[#eaeef5]'
+              ? 'border-[var(--accent)]/35 bg-[var(--accent-soft)] text-[var(--accent)] hover:bg-[var(--accent-soft-hover)]'
+              : 'border-[var(--line)] bg-[var(--bg-soft)] text-[var(--muted)] hover:bg-[var(--card)]'
           }`}
         >
           {busy ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
           ) : availability.reason === 'offline' ? (
-            <WifiOff className="w-3.5 h-3.5 text-[#D97706] shrink-0" />
+            <WifiOff className="w-3.5 h-3.5 text-[var(--warn)] shrink-0" />
           ) : (
             <>
               <Camera className="w-3.5 h-3.5 shrink-0" />
@@ -143,7 +143,7 @@ export const GeminiOcrButton: React.FC<GeminiOcrButtonProps> = ({
         </button>
 
         {!availability.available && (
-          <span className="text-[10px] text-[#727784]">
+          <span className="text-[10px] text-[var(--muted)]">
             {availability.reason === 'offline'
               ? 'Offline · preenchimento manual ativo'
               : 'Requer chave BYOK do Admin'}
@@ -164,18 +164,18 @@ export const GeminiOcrButton: React.FC<GeminiOcrButtonProps> = ({
         <div
           className={`rounded-lg px-2.5 py-1.5 text-[11px] flex items-start gap-1.5 ${
             statusMessage.tone === 'ok'
-              ? 'bg-[#DCFCE7] border border-[#16A34A]/30 text-[#14532D]'
+              ? 'bg-[var(--ok-soft)] border border-[var(--ok)]/30 text-[var(--text)]'
               : statusMessage.tone === 'warn'
-              ? 'bg-[#FFF7E6] border border-[#D97706]/35 text-[#92400E]'
-              : 'bg-[#FEE2E2] border border-[#DC2626]/30 text-[#991B1B]'
+              ? 'bg-[var(--warn-soft)] border border-[var(--warn)]/35 text-[var(--text)]'
+              : 'bg-[var(--err-soft)] border border-[var(--err)]/30 text-[var(--text)]'
           }`}
         >
           {statusMessage.tone === 'ok' ? (
-            <CheckCircle2 className="w-3.5 h-3.5 text-[#16A34A] shrink-0 mt-0.5" />
+            <CheckCircle2 className="w-3.5 h-3.5 text-[var(--ok)] shrink-0 mt-0.5" />
           ) : (
             <AlertTriangle
               className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${
-                statusMessage.tone === 'err' ? 'text-[#DC2626]' : 'text-[#D97706]'
+                statusMessage.tone === 'err' ? 'text-[var(--err)]' : 'text-[var(--warn)]'
               }`}
             />
           )}

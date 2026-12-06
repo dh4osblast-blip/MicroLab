@@ -156,15 +156,15 @@ export const AndroidPatternLock: React.FC<AndroidPatternLockProps> = ({
   return (
     <div className="flex flex-col items-center w-full">
       <div className="flex items-center justify-between w-full mb-1.5 gap-2">
-        <span className="flex items-center gap-1 text-[11px] font-semibold text-[#414752]">
-          <Lock className="w-3.5 h-3.5 text-[#0056ab] shrink-0" />
+        <span className="flex items-center gap-1 text-[11px] font-semibold text-[var(--text-soft)]">
+          <Lock className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" />
           <span>{label}</span>
         </span>
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setRevealed((r) => !r)}
-            className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#0056ab] hover:underline cursor-pointer"
+            className="inline-flex items-center gap-1 text-[10px] font-semibold text-[var(--accent)] hover:underline cursor-pointer"
             title={revealed ? 'Ocultar desenho (LGPD)' : 'Mostrar desenho'}
           >
             {revealed ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
@@ -174,7 +174,7 @@ export const AndroidPatternLock: React.FC<AndroidPatternLockProps> = ({
             <button
               type="button"
               onClick={() => onChange([])}
-              className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-[#DC2626] hover:underline cursor-pointer"
+              className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-[var(--err)] hover:underline cursor-pointer"
             >
               <RotateCcw className="w-3 h-3" />
               <span>Limpar</span>
@@ -192,14 +192,14 @@ export const AndroidPatternLock: React.FC<AndroidPatternLockProps> = ({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerEnd}
         onPointerCancel={handlePointerEnd}
-        className="touch-none select-none rounded-xl bg-white border border-[#D9E0EC] cursor-crosshair"
+        className="touch-none select-none rounded-xl bg-[var(--card)] border border-[var(--line)] cursor-crosshair"
         aria-label="Grade interativa de padrão Android 3x3"
       >
         {revealed && value.length >= 2 && (
           <polyline
             points={pointsAttr}
             fill="none"
-            stroke="#0056ab"
+            stroke="var(--accent)"
             strokeWidth={4.5}
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -212,7 +212,7 @@ export const AndroidPatternLock: React.FC<AndroidPatternLockProps> = ({
             y1={lastNode.y}
             x2={pointerPos.x}
             y2={pointerPos.y}
-            stroke="#1b6fd1"
+            stroke="var(--accent)"
             strokeWidth={3}
             strokeDasharray="4 4"
             strokeLinecap="round"
@@ -231,8 +231,8 @@ export const AndroidPatternLock: React.FC<AndroidPatternLockProps> = ({
                 cx={x}
                 cy={y}
                 r={18}
-                fill={showActive ? (isStart ? '#091b36' : '#0056ab') : '#F3F6FB'}
-                stroke={showActive ? '#0056ab' : '#CBD5E1'}
+                fill={showActive ? (isStart ? 'var(--text)' : 'var(--accent)') : 'var(--bg-soft)'}
+                stroke={showActive ? 'var(--accent)' : 'var(--line)'}
                 strokeWidth={showActive ? 2 : 1.5}
               />
               {showActive ? (
@@ -242,7 +242,7 @@ export const AndroidPatternLock: React.FC<AndroidPatternLockProps> = ({
                   textAnchor="middle"
                   fontSize="12"
                   fontWeight="700"
-                  fill="#ffffff"
+                  fill={isStart ? 'var(--card)' : 'var(--accent-fg)'}
                   className="font-mono"
                 >
                   {orderIdx + 1}
@@ -252,7 +252,7 @@ export const AndroidPatternLock: React.FC<AndroidPatternLockProps> = ({
                   cx={x}
                   cy={y}
                   r={4.5}
-                  fill={active ? '#0056ab' : '#94A3B8'}
+                  fill={active ? 'var(--accent)' : 'var(--muted)'}
                 />
               )}
             </g>
@@ -260,7 +260,7 @@ export const AndroidPatternLock: React.FC<AndroidPatternLockProps> = ({
         })}
       </svg>
 
-      <span className="mt-1.5 text-[10px] font-mono text-[#727784] text-center">
+      <span className="mt-1.5 text-[10px] font-mono text-[var(--muted)] text-center">
         {value.length > 0
           ? revealed
             ? `Seq: ${value.join('→')}`

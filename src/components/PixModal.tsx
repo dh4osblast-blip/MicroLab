@@ -154,27 +154,28 @@ export const PixModal: React.FC<PixModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#091b36]/55 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm p-4"
+      style={{ backgroundColor: 'var(--scrim)' }}
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-[#D9E0EC]"
+        className="w-full max-w-md rounded-2xl bg-[var(--card)] p-6 shadow-2xl border border-[var(--line)] text-[var(--text)]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between mb-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-[#EAF2FD] text-[#0056ab] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center">
               <QrCode className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-[#091b36]">Gerador PIX Banco Inter</h3>
-              <p className="text-xs text-[#727784]">Chave EMV: {formattedKey || 'Não configurada'}</p>
+              <h3 className="text-base font-bold text-[var(--text)]">Gerador PIX Banco Inter</h3>
+              <p className="text-xs text-[var(--muted)]">Chave EMV: {formattedKey || 'Não configurada'}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#727784] hover:bg-[#F3F6FB] cursor-pointer"
+            className="p-1.5 rounded-lg text-[var(--muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--text)] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -182,8 +183,8 @@ export const PixModal: React.FC<PixModalProps> = ({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
           <div>
-            <label className="block text-[11px] font-semibold text-[#414752] mb-1">
-              Valor (R$) <span className="font-normal text-[#727784]">(vazio = livre)</span>
+            <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
+              Valor (R$) <span className="font-normal text-[var(--muted)]">(vazio = livre)</span>
             </label>
             <input
               type="number"
@@ -192,12 +193,12 @@ export const PixModal: React.FC<PixModalProps> = ({
               placeholder="Livre (cliente digita)"
               value={amountStr}
               onChange={(e) => setAmountStr(e.target.value)}
-              className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-sm font-bold text-[#091b36] tabular-nums focus:outline-none focus:border-[#0056ab]"
+              className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-sm font-bold text-[var(--text)] tabular-nums focus:outline-none focus:border-[var(--accent)]"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-[#414752] mb-1">
-              Identificador / OS <span className="font-normal text-[#727784]">(ref. caixa)</span>
+            <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
+              Identificador / OS <span className="font-normal text-[var(--muted)]">(ref. caixa)</span>
             </label>
             <input
               type="text"
@@ -205,17 +206,17 @@ export const PixModal: React.FC<PixModalProps> = ({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Descrição interna no caixa"
-              className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs font-medium text-[#091b36] focus:outline-none focus:border-[#0056ab]"
+              className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-medium text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
             />
           </div>
         </div>
 
-        <div className="flex flex-col items-center bg-[#F3F6FB] rounded-xl p-4 border border-[#D9E0EC]">
+        <div className="flex flex-col items-center bg-[var(--bg-soft)] rounded-xl p-4 border border-[var(--line)]">
           <PixQrGraphic payload={pixPayload} size={168} />
-          <p className="mt-2.5 text-lg font-bold text-[#091b36] tabular-nums">
+          <p className="mt-2.5 text-lg font-bold text-[var(--text)] tabular-nums">
             {amountVal > 0 ? formatBRL(amountVal) : 'Valor livre no banco'}
           </p>
-          <p className="text-[11px] text-[#727784] text-center">
+          <p className="text-[11px] text-[var(--muted)] text-center">
             {pixMerchant} · {pixCity}
           </p>
         </div>
@@ -226,15 +227,15 @@ export const PixModal: React.FC<PixModalProps> = ({
             readOnly
             value={pixPayload}
             placeholder="Configure uma chave PIX para gerar o Copia e Cola"
-            className="flex-1 rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-[11px] font-mono text-[#414752] truncate"
+            className="flex-1 rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-[11px] font-mono text-[var(--text-soft)] truncate"
           />
           <button
             type="button"
             disabled={!pixPayload}
             onClick={handleCopy}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#EAF2FD] px-3 py-2 text-xs font-semibold text-[#0056ab] hover:bg-[#dfe8ff] transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent-soft)] px-3 py-2 text-xs font-semibold text-[var(--accent)] hover:brightness-110 transition-all whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
           >
-            {copied ? <Check className="w-3.5 h-3.5 text-[#16A34A]" /> : <Copy className="w-3.5 h-3.5" />}
+            {copied ? <Check className="w-3.5 h-3.5 text-[var(--ok)]" /> : <Copy className="w-3.5 h-3.5" />}
             <span>{copied ? 'Copiado!' : 'Copiar'}</span>
           </button>
         </div>
@@ -243,7 +244,7 @@ export const PixModal: React.FC<PixModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 rounded-xl border border-[#D9E0EC] py-2.5 text-xs font-semibold text-[#414752] hover:bg-[#F3F6FB] cursor-pointer"
+            className="flex-1 rounded-xl border border-[var(--line)] py-2.5 text-xs font-semibold text-[var(--text-soft)] hover:bg-[var(--bg-soft)] hover:text-[var(--text)] cursor-pointer"
           >
             Fechar
           </button>
@@ -251,7 +252,7 @@ export const PixModal: React.FC<PixModalProps> = ({
             type="button"
             onClick={handleConfirmReceive}
             disabled={confirmed || amountVal <= 0}
-            className="flex-[1.5] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#16A34A] py-2.5 text-xs font-semibold text-white hover:bg-[#15803d] transition-colors cursor-pointer disabled:opacity-50"
+            className="flex-[1.5] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--ok)] py-2.5 text-xs font-semibold text-[var(--ok-fg)] hover:brightness-110 transition-all cursor-pointer disabled:opacity-50"
           >
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             <span>{confirmed ? 'Registrado no Caixa!' : 'Confirmar Recebimento'}</span>

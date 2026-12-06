@@ -184,21 +184,21 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     switch (status) {
       case 'Em reparo':
       case 'Em Reparo SMD':
-        return 'bg-[#EAF2FD] text-[#0056ab]';
+        return 'bg-[var(--accent-soft)] text-[var(--accent)]';
       case 'Aguardando Peça':
-        return 'bg-[#FFF7E6] text-[#D97706]';
+        return 'bg-[var(--warn-soft)] text-[var(--warn)]';
       case 'Aprovado':
       case 'Aprovado / Fila':
-        return 'bg-[#E0F2FE] text-[#0369A1]';
+        return 'bg-[var(--accent-soft)] text-[var(--accent)]';
       case 'Pronto':
       case 'Pronto Retirada':
-        return 'bg-[#DCFCE7] text-[#16A34A]';
+        return 'bg-[var(--ok-soft)] text-[var(--ok)]';
       case 'Cancelado':
-        return 'bg-[#FEE2E2] text-[#DC2626]';
+        return 'bg-[var(--err-soft)] text-[var(--err)]';
       case 'Entregue':
-        return 'bg-[#F3F6FB] text-[#727784]';
+        return 'bg-[var(--bg-soft)] text-[var(--muted)] border border-[var(--line)]';
       default:
-        return 'bg-[#e8eeff] text-[#4f5e81]';
+        return 'bg-[var(--bg-soft)] text-[var(--text-soft)]';
     }
   };
 
@@ -224,19 +224,25 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Hero Banner */}
-      <section className="rounded-2xl bg-gradient-to-br from-[#091b36] via-[#0d2a56] to-[#0056ab] text-white p-5 sm:p-6 shadow-sm">
+      <section
+        className="rounded-2xl bg-[var(--card)] border border-[var(--line)] text-[var(--text)] p-5 sm:p-6 shadow-xs"
+        style={{
+          backgroundImage:
+            'linear-gradient(135deg, var(--card) 0%, var(--bg-soft) 60%, var(--accent-soft) 100%)',
+        }}
+      >
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="space-y-1.5">
-            <div className="flex items-center gap-2 text-xs text-sky-200 font-medium">
+            <div className="flex items-center gap-2 text-xs text-[var(--accent)] font-semibold">
               <Cpu className="w-4 h-4" />
               <span>Laboratório MicroLab OS · {displayRole}</span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--text)]">
               Bom trabalho, {displayName}
             </h1>
-            <p className="text-xs sm:text-sm text-sky-100/85 max-w-2xl">
+            <p className="text-xs sm:text-sm text-[var(--text-soft)] max-w-2xl">
               {activeOrders.length} ordens em andamento · {readyOrders.length} prontas para retirada · Ocupação da bancada hoje em{' '}
-              <span className="font-semibold text-white tabular-nums">{occPct}%</span>.
+              <span className="font-semibold text-[var(--text)] tabular-nums">{occPct}%</span>.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -244,7 +250,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('nova-os')}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-white text-[#091b36] px-4 py-2.5 text-xs font-bold hover:bg-sky-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] px-4 py-2.5 text-xs font-bold hover:brightness-110 transition-all whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>Abrir Check-in / OS</span>
@@ -254,7 +260,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('fonte')}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 border border-white/25 text-white px-4 py-2.5 text-xs font-semibold hover:bg-white/25 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--bg-soft)] border border-[var(--line)] text-[var(--text)] px-4 py-2.5 text-xs font-semibold hover:border-[var(--accent)]/40 hover:bg-[var(--accent-soft)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Zap className="w-4 h-4 text-[#06B6D4]" />
                 <span>Painel Fonte ZK</span>
@@ -265,12 +271,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </section>
 
       {/* Faixa Discreta "Alertas do Dia" (v1.4 Buck) */}
-      <section className="rounded-2xl bg-white border border-[#D9E0EC] px-4 py-3 space-y-2.5">
+      <section className="rounded-2xl bg-[var(--card)] border border-[var(--line)] px-4 py-3 space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#091b36]">
-            <Bell className="w-4 h-4 text-[#0056ab] shrink-0" />
+          <div className="flex items-center gap-2 text-xs font-bold text-[var(--text)]">
+            <Bell className="w-4 h-4 text-[var(--accent)] shrink-0" />
             <span>Alertas do Dia</span>
-            <span className="text-[11px] font-medium text-[#727784]">
+            <span className="text-[11px] font-medium text-[var(--muted)]">
               · {formatDateBR(todayIso)} ·{' '}
               <span className="tabular-nums">
                 {totalDayAlerts} {totalDayAlerts === 1 ? 'gatilho' : 'gatilhos'}
@@ -288,10 +294,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 }}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   alertsExpanded && activeAlertTab === 'agenda'
-                    ? 'bg-[#0056ab] text-white'
+                    ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
                     : todayPromisedOrders.length > 0
-                    ? 'bg-[#EAF2FD] text-[#0056ab] hover:bg-[#dce9fc]'
-                    : 'bg-[#F3F6FB] text-[#727784] hover:text-[#091b36]'
+                    ? 'bg-[var(--accent-soft)] text-[var(--accent)] hover:bg-[var(--accent-soft-hover)]'
+                    : 'bg-[var(--bg-soft)] text-[var(--muted)] hover:text-[var(--text)]'
                 }`}
               >
                 <Calendar className="w-3.5 h-3.5" />
@@ -308,10 +314,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 }}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   alertsExpanded && activeAlertTab === 'receivables'
-                    ? 'bg-[#0056ab] text-white'
+                    ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
                     : dueReceivableOrders.length > 0
-                    ? 'bg-[#FFF7E6] text-[#D97706] hover:bg-[#fef0d1]'
-                    : 'bg-[#F3F6FB] text-[#727784] hover:text-[#091b36]'
+                    ? 'bg-[var(--warn-soft)] text-[var(--warn)]'
+                    : 'bg-[var(--bg-soft)] text-[var(--muted)] hover:text-[var(--text)]'
                 }`}
               >
                 <DollarSign className="w-3.5 h-3.5" />
@@ -331,10 +337,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 }}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   alertsExpanded && activeAlertTab === 'payables'
-                    ? 'bg-[#0056ab] text-white'
+                    ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
                     : duePayableBills.length > 0
-                    ? 'bg-[#FEE2E2] text-[#DC2626] hover:bg-[#fecaca]'
-                    : 'bg-[#F3F6FB] text-[#727784] hover:text-[#091b36]'
+                    ? 'bg-[var(--err-soft)] text-[var(--err)]'
+                    : 'bg-[var(--bg-soft)] text-[var(--muted)] hover:text-[var(--text)]'
                 }`}
               >
                 <CalendarClock className="w-3.5 h-3.5" />
@@ -354,10 +360,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 }}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   alertsExpanded && activeAlertTab === 'expiry'
-                    ? 'bg-[#0056ab] text-white'
+                    ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
                     : expiringParts.length > 0
-                    ? 'bg-[#FFF7E6] text-[#D97706] hover:bg-[#fef0d1]'
-                    : 'bg-[#F3F6FB] text-[#727784] hover:text-[#091b36]'
+                    ? 'bg-[var(--warn-soft)] text-[var(--warn)]'
+                    : 'bg-[var(--bg-soft)] text-[var(--muted)] hover:text-[var(--text)]'
                 }`}
               >
                 <AlertTriangle className="w-3.5 h-3.5" />
@@ -374,10 +380,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 }}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   alertsExpanded && activeAlertTab === 'birthdays'
-                    ? 'bg-[#0056ab] text-white'
+                    ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
                     : todayBirthdays.length > 0
-                    ? 'bg-[#DCFCE7] text-[#16A34A] hover:bg-[#c8f7d8]'
-                    : 'bg-[#F3F6FB] text-[#727784] hover:text-[#091b36]'
+                    ? 'bg-[var(--ok-soft)] text-[var(--ok)]'
+                    : 'bg-[var(--bg-soft)] text-[var(--muted)] hover:text-[var(--text)]'
                 }`}
               >
                 <Cake className="w-3.5 h-3.5" />
@@ -388,7 +394,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <button
               type="button"
               onClick={() => setAlertsExpanded((e) => !e)}
-              className="p-1 rounded-lg text-[#727784] hover:bg-[#F3F6FB] cursor-pointer"
+              className="p-1 rounded-lg text-[var(--muted)] hover:bg-[var(--bg-soft)] cursor-pointer"
               aria-label={alertsExpanded ? 'Recolher alertas do dia' : 'Expandir alertas do dia'}
             >
               {alertsExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -397,18 +403,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         {alertsExpanded && (
-          <div className="pt-2 border-t border-[#D9E0EC] space-y-1.5 max-h-48 overflow-y-auto">
+          <div className="pt-2 border-t border-[var(--line)] space-y-1.5 max-h-48 overflow-y-auto">
             {activeAlertTab === 'agenda' && (
               <>
                 {todayPromisedOrders.length === 0 ? (
-                  <p className="text-[11px] text-[#727784]">
+                  <p className="text-[11px] text-[var(--muted)]">
                     Nenhuma OS com entrega prometida ou alocada para hoje.
                   </p>
                 ) : (
                   todayPromisedOrders.map(({ order, reason }) => (
                     <div
                       key={order.id}
-                      className="flex items-center justify-between gap-2 rounded-lg bg-[#F3F6FB] px-3 py-2 text-xs"
+                      className="flex items-center justify-between gap-2 rounded-lg bg-[var(--bg-soft)] px-3 py-2 text-xs"
                     >
                       <button
                         type="button"
@@ -419,17 +425,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         }
                         className="text-left min-w-0 flex-1 cursor-pointer hover:opacity-80"
                       >
-                        <p className="font-bold text-[#091b36] truncate">
+                        <p className="font-bold text-[var(--text)] truncate">
                           {order.code} · {order.clientName} · {order.device}
                         </p>
-                        <p className="text-[10.5px] text-[#414752] truncate">
+                        <p className="text-[10.5px] text-[var(--text-soft)] truncate">
                           {reason} · Status: {order.status} · Téc. {order.technician}
                         </p>
                       </button>
                       <button
                         type="button"
                         onClick={() => onNavigate('agenda-de-bancada')}
-                        className="text-[11px] font-semibold text-[#0056ab] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                        className="text-[11px] font-semibold text-[var(--accent)] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         Ver Agenda
                       </button>
@@ -442,24 +448,24 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             {activeAlertTab === 'receivables' && (
               <>
                 {dueReceivableOrders.length === 0 ? (
-                  <p className="text-[11px] text-[#727784]">
+                  <p className="text-[11px] text-[var(--muted)]">
                     Nenhuma conta a receber vencendo hoje ou em atraso.
                   </p>
                 ) : (
                   dueReceivableOrders.map(({ order, saldo }) => (
                     <div
                       key={order.id}
-                      className="flex items-center justify-between gap-2 rounded-lg bg-[#F3F6FB] px-3 py-2 text-xs"
+                      className="flex items-center justify-between gap-2 rounded-lg bg-[var(--bg-soft)] px-3 py-2 text-xs"
                     >
                       <button
                         type="button"
                         onClick={() => onSelectOrder(order.id)}
                         className="text-left min-w-0 flex-1 cursor-pointer hover:opacity-80"
                       >
-                        <p className="font-bold text-[#091b36] truncate">
+                        <p className="font-bold text-[var(--text)] truncate">
                           {order.code} · {order.clientName} · {order.device}
                         </p>
-                        <p className="text-[10.5px] text-[#414752] truncate">
+                        <p className="text-[10.5px] text-[var(--text-soft)] truncate">
                           Status: {order.status}
                           {order.expectedDeliveryDate
                             ? ` · Prev. ${formatDateBR(order.expectedDeliveryDate)}`
@@ -469,7 +475,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       <button
                         type="button"
                         onClick={() => onSelectOrder(order.id)}
-                        className="font-mono font-bold text-[#D97706] hover:underline whitespace-nowrap shrink-0 tabular-nums cursor-pointer"
+                        className="font-mono font-bold text-[var(--warn)] hover:underline whitespace-nowrap shrink-0 tabular-nums cursor-pointer"
                       >
                         {formatBRL(saldo)}
                       </button>
@@ -482,7 +488,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             {activeAlertTab === 'birthdays' && (
               <>
                 {todayBirthdays.length === 0 ? (
-                  <p className="text-[11px] text-[#727784]">
+                  <p className="text-[11px] text-[var(--muted)]">
                     Nenhum cliente aniversariante hoje ({formatDateBR(todayIso)}).
                   </p>
                 ) : (
@@ -498,15 +504,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     return (
                       <div
                         key={client.id}
-                        className="flex items-center justify-between gap-2 rounded-lg bg-[#F3F6FB] px-3 py-2 text-xs"
+                        className="flex items-center justify-between gap-2 rounded-lg bg-[var(--bg-soft)] px-3 py-2 text-xs"
                       >
                         <button
                           type="button"
                           onClick={() => onNavigate('clientes')}
                           className="text-left min-w-0 flex-1 cursor-pointer hover:opacity-80"
                         >
-                          <p className="font-bold text-[#091b36] truncate">{client.name}</p>
-                          <p className="text-[10.5px] text-[#414752] truncate">
+                          <p className="font-bold text-[var(--text)] truncate">{client.name}</p>
+                          <p className="text-[10.5px] text-[var(--text-soft)] truncate">
                             {client.phone || 'Telefone não cadastrado'}
                             {client.lastDevice ? ` · Último aparelho: ${client.lastDevice}` : ''}
                           </p>
@@ -516,7 +522,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                             href={waHref}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 rounded-lg bg-[#16A34A] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#15803d] whitespace-nowrap shrink-0"
+                            className="inline-flex items-center gap-1 rounded-lg bg-[var(--ok)] px-2.5 py-1 text-[11px] font-bold text-[var(--ok-fg)] hover:brightness-110 whitespace-nowrap shrink-0"
                           >
                             <MessageCircle className="w-3.5 h-3.5" />
                             <span>WhatsApp</span>
@@ -525,7 +531,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           <button
                             type="button"
                             onClick={() => onNavigate('clientes')}
-                            className="text-[11px] font-semibold text-[#0056ab] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                            className="text-[11px] font-semibold text-[var(--accent)] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
                           >
                             Abrir ficha
                           </button>
@@ -540,7 +546,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             {activeAlertTab === 'payables' && (
               <>
                 {duePayableBills.length === 0 ? (
-                  <p className="text-[11px] text-[#727784]">
+                  <p className="text-[11px] text-[var(--muted)]">
                     Nenhuma conta a pagar vencida ou vencendo hoje.
                   </p>
                 ) : (
@@ -549,17 +555,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     return (
                       <div
                         key={bill.id}
-                        className="flex items-center justify-between gap-2 rounded-lg bg-[#F3F6FB] px-3 py-2 text-xs"
+                        className="flex items-center justify-between gap-2 rounded-lg bg-[var(--bg-soft)] px-3 py-2 text-xs"
                       >
                         <button
                           type="button"
                           onClick={() => onNavigate('fluxo-de-caixa')}
                           className="text-left min-w-0 flex-1 cursor-pointer hover:opacity-80"
                         >
-                          <p className="font-bold text-[#091b36] truncate">
+                          <p className="font-bold text-[var(--text)] truncate">
                             {bill.descricao} · {bill.categoria}
                           </p>
-                          <p className="text-[10.5px] text-[#414752] truncate">
+                          <p className="text-[10.5px] text-[var(--text-soft)] truncate">
                             {bill.fornecedor ? `${bill.fornecedor} · ` : ''}
                             {days < 0
                               ? `Vencida há ${-days}d (${formatDateBR(bill.vencimento)})`
@@ -570,7 +576,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           type="button"
                           onClick={() => onNavigate('fluxo-de-caixa')}
                           className={`font-mono font-bold whitespace-nowrap shrink-0 tabular-nums hover:underline cursor-pointer ${
-                            days < 0 ? 'text-[#DC2626]' : 'text-[#D97706]'
+                            days < 0 ? 'text-[var(--err)]' : 'text-[var(--warn)]'
                           }`}
                         >
                           {formatBRL(bill.valor)}
@@ -585,24 +591,24 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             {activeAlertTab === 'expiry' && (
               <>
                 {expiringParts.length === 0 ? (
-                  <p className="text-[11px] text-[#727784]">
+                  <p className="text-[11px] text-[var(--muted)]">
                     Nenhum insumo vencido ou vencendo nos próximos 30 dias.
                   </p>
                 ) : (
                   expiringParts.map(({ part, exp }) => (
                     <div
                       key={part.id}
-                      className="flex items-center justify-between gap-2 rounded-lg bg-[#F3F6FB] px-3 py-2 text-xs"
+                      className="flex items-center justify-between gap-2 rounded-lg bg-[var(--bg-soft)] px-3 py-2 text-xs"
                     >
                       <button
                         type="button"
                         onClick={() => onNavigate('produtos-e-pecas')}
                         className="text-left min-w-0 flex-1 cursor-pointer hover:opacity-80"
                       >
-                        <p className="font-bold text-[#091b36] truncate">
+                        <p className="font-bold text-[var(--text)] truncate">
                           {part.name} · {part.category}
                         </p>
-                        <p className="text-[10.5px] text-[#414752] truncate">
+                        <p className="text-[10.5px] text-[var(--text-soft)] truncate">
                           Saldo: {formatStockQty(part.stock, part.unit || 'un')} · {exp.label}
                         </p>
                       </button>
@@ -610,7 +616,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         type="button"
                         onClick={() => onNavigate('produtos-e-pecas')}
                         className={`text-[11px] font-bold whitespace-nowrap shrink-0 hover:underline cursor-pointer ${
-                          exp.status === 'expired' ? 'text-[#DC2626]' : 'text-[#D97706]'
+                          exp.status === 'expired' ? 'text-[var(--err)]' : 'text-[var(--warn)]'
                         }`}
                       >
                         {exp.status === 'expired' ? 'Vencido' : 'Ver Estoque'}
@@ -629,24 +635,24 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <section
           className={`rounded-2xl p-4 border space-y-2.5 ${
             hasOverdueParts
-              ? 'bg-[#FEE2E2]/70 border-[#DC2626]/35'
-              : 'bg-[#FFF7E6] border-[#D97706]/35'
+              ? 'bg-[var(--err-soft)] border-[var(--err)]/35'
+              : 'bg-[var(--warn-soft)] border-[var(--warn)]/35'
           }`}
         >
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <PackageSearch
-                className={`w-4 h-4 ${hasOverdueParts ? 'text-[#DC2626]' : 'text-[#D97706]'}`}
+                className={`w-4 h-4 ${hasOverdueParts ? 'text-[var(--err)]' : 'text-[var(--warn)]'}`}
               />
-              <h2 className="text-xs sm:text-sm font-bold text-[#091b36]">
+              <h2 className="text-xs sm:text-sm font-bold text-[var(--text)]">
                 Peças para chegar: {pendingPartsAlertOrders.length}
               </h2>
             </div>
             <span
               className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded ${
                 hasOverdueParts
-                  ? 'bg-[#DC2626] text-white'
-                  : 'bg-[#D97706] text-white'
+                  ? 'bg-[var(--err)] text-[var(--err-fg)]'
+                  : 'bg-[var(--warn)] text-[var(--warn-fg)]'
               }`}
             >
               {hasOverdueParts ? 'Com atraso' : 'Prevista hoje'}
@@ -664,20 +670,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               return (
                 <div
                   key={o.id}
-                  className="rounded-xl bg-white border border-[#D9E0EC] px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                  className="rounded-xl bg-[var(--card)] border border-[var(--line)] px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                 >
                   <button
                     type="button"
                     onClick={() => onSelectOrder(o.id)}
                     className="text-left flex-1 min-w-0 cursor-pointer hover:opacity-80"
                   >
-                    <p className="text-xs font-bold text-[#091b36] truncate">
+                    <p className="text-xs font-bold text-[var(--text)] truncate">
                       {o.code} · {o.clientName || 'Sem cliente'} · {o.device}
                     </p>
-                    <p className="text-[11px] text-[#414752] truncate">
+                    <p className="text-[11px] text-[var(--text-soft)] truncate">
                       {o.pedForn || 'Fornecedor não informado'}
                       {o.pedRastreio ? ` · ${o.pedRastreio}` : ''} ·{' '}
-                      <strong className={days < 0 ? 'text-[#DC2626]' : 'text-[#D97706]'}>
+                      <strong className={days < 0 ? 'text-[var(--err)]' : 'text-[var(--warn)]'}>
                         {statusText}
                       </strong>{' '}
                       ({formatDateBR(o.pedPrev)})
@@ -686,7 +692,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
                   {isConfirming ? (
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <span className="text-[11px] font-semibold text-[#091b36]">
+                      <span className="text-[11px] font-semibold text-[var(--text)]">
                         {o.status === 'Aguardando Peça' ? 'Mover p/ Aprovado?' : 'Confirmar?'}
                       </span>
                       <button
@@ -695,7 +701,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           markOrderPartArrived(o.id);
                           setConfirmPartOrderId(null);
                         }}
-                        className="inline-flex items-center gap-1 rounded-lg bg-[#16A34A] px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-[#15803d] cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-lg bg-[var(--ok)] px-2.5 py-1.5 text-[11px] font-bold text-[var(--ok-fg)] hover:brightness-110 cursor-pointer"
                       >
                         <Check className="w-3.5 h-3.5" />
                         <span>Sim</span>
@@ -703,7 +709,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       <button
                         type="button"
                         onClick={() => setConfirmPartOrderId(null)}
-                        className="rounded-lg border border-[#D9E0EC] bg-[#F3F6FB] px-2.5 py-1.5 text-[11px] font-semibold text-[#414752] cursor-pointer"
+                        className="rounded-lg border border-[var(--line)] bg-[var(--bg-soft)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--text-soft)] cursor-pointer"
                       >
                         Não
                       </button>
@@ -712,7 +718,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setConfirmPartOrderId(o.id)}
-                      className="rounded-xl bg-[#0056ab] text-white px-3 py-1.5 text-xs font-semibold hover:bg-[#1b6fd1] shrink-0 cursor-pointer"
+                      className="rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] px-3 py-1.5 text-xs font-semibold hover:brightness-110 shrink-0 cursor-pointer"
                     >
                       Chegou
                     </button>
@@ -731,61 +737,61 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         } gap-3 sm:gap-4`}
       >
         {canSeeFinancialSummary && (
-          <div className="rounded-2xl bg-white p-4 border border-[#D9E0EC] shadow-xs">
-            <div className="flex items-center justify-between text-xs text-[#727784] font-medium mb-1">
+          <div className="rounded-2xl bg-[var(--card)] p-4 border border-[var(--line)] shadow-xs">
+            <div className="flex items-center justify-between text-xs text-[var(--muted)] font-medium mb-1">
               <span>Receita Bruta Mês</span>
-              <ArrowUpRight className="w-4 h-4 text-[#16A34A]" />
+              <ArrowUpRight className="w-4 h-4 text-[var(--ok)]" />
             </div>
-            <p className="text-xl sm:text-2xl font-bold text-[#091b36] tabular-nums">
+            <p className="text-xl sm:text-2xl font-bold text-[var(--text)] tabular-nums">
               {formatBRL(state.interBalances.currentMonthRevenue)}
             </p>
-            <p className="text-[11px] text-[#16A34A] font-medium mt-1">
+            <p className="text-[11px] text-[var(--ok)] font-medium mt-1">
               Meta equilíbrio: {formatBRL(state.interBalances.monthlyBreakEvenTarget)}
             </p>
           </div>
         )}
 
-        <div className="rounded-2xl bg-white p-4 border border-[#D9E0EC] shadow-xs">
-          <div className="flex items-center justify-between text-xs text-[#727784] font-medium mb-1">
+        <div className="rounded-2xl bg-[var(--card)] p-4 border border-[var(--line)] shadow-xs">
+          <div className="flex items-center justify-between text-xs text-[var(--muted)] font-medium mb-1">
             <span>OS em Bancada</span>
-            <ClipboardList className="w-4 h-4 text-[#0056ab]" />
+            <ClipboardList className="w-4 h-4 text-[var(--accent)]" />
           </div>
-          <p className="text-xl sm:text-2xl font-bold text-[#091b36] tabular-nums">
-            {activeOrders.length} <span className="text-xs font-medium text-[#727784]">ativas</span>
+          <p className="text-xl sm:text-2xl font-bold text-[var(--text)] tabular-nums">
+            {activeOrders.length} <span className="text-xs font-medium text-[var(--muted)]">ativas</span>
           </p>
-          <p className="text-[11px] text-[#414752] mt-1">
+          <p className="text-[11px] text-[var(--text-soft)] mt-1">
             {smdOrders.length} em reparo · {readyOrders.length} prontas
           </p>
         </div>
 
         {canSeeFinancialSummary && (
-          <div className="rounded-2xl bg-white p-4 border border-[#D9E0EC] shadow-xs">
-            <div className="flex items-center justify-between text-xs text-[#727784] font-medium mb-1">
+          <div className="rounded-2xl bg-[var(--card)] p-4 border border-[var(--line)] shadow-xs">
+            <div className="flex items-center justify-between text-xs text-[var(--muted)] font-medium mb-1">
               <span>Saldo Conta Inter</span>
-              <QrCode className="w-4 h-4 text-[#0056ab]" />
+              <QrCode className="w-4 h-4 text-[var(--accent)]" />
             </div>
-            <p className="text-xl sm:text-2xl font-bold text-[#091b36] tabular-nums">
+            <p className="text-xl sm:text-2xl font-bold text-[var(--text)] tabular-nums">
               {formatBRL(state.interBalances.operational)}
             </p>
-            <p className="text-[11px] text-[#727784] mt-1 tabular-nums">
+            <p className="text-[11px] text-[var(--muted)] mt-1 tabular-nums">
               Porquinho reserva: {formatBRL(state.interBalances.porquinhoTotal)}
             </p>
           </div>
         )}
 
-        <div className="rounded-2xl bg-white p-4 border border-[#D9E0EC] shadow-xs">
-          <div className="flex items-center justify-between text-xs text-[#727784] font-medium mb-1">
+        <div className="rounded-2xl bg-[var(--card)] p-4 border border-[var(--line)] shadow-xs">
+          <div className="flex items-center justify-between text-xs text-[var(--muted)] font-medium mb-1">
             <span>Alertas de Estoque</span>
-            <PackageCheck className="w-4 h-4 text-[#D97706]" />
+            <PackageCheck className="w-4 h-4 text-[var(--warn)]" />
           </div>
-          <p className="text-xl sm:text-2xl font-bold text-[#091b36] tabular-nums">
-            {lowStockCount} <span className="text-xs font-medium text-[#727784]">itens</span>
+          <p className="text-xl sm:text-2xl font-bold text-[var(--text)] tabular-nums">
+            {lowStockCount} <span className="text-xs font-medium text-[var(--muted)]">itens</span>
           </p>
           {canAccessRoute('produtos-e-pecas') && (
             <button
               type="button"
               onClick={() => onNavigate('produtos-e-pecas')}
-              className="text-[11px] text-[#0056ab] font-semibold mt-1 hover:underline cursor-pointer"
+              className="text-[11px] text-[var(--accent)] font-semibold mt-1 hover:underline cursor-pointer"
             >
               Repor peças críticas →
             </button>
@@ -795,10 +801,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
       {/* 6 Quick Actions + Telemetry Mini Widget */}
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 rounded-2xl bg-white p-4 sm:p-5 border border-[#D9E0EC] shadow-xs">
+        <div className="lg:col-span-2 rounded-2xl bg-[var(--card)] p-4 sm:p-5 border border-[var(--line)] shadow-xs">
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-sm font-bold text-[#091b36]">Acesso Rápido Operacional</h2>
-            <span className="text-[11px] text-[#727784]">Atalhos de bancada</span>
+            <h2 className="text-sm font-bold text-[var(--text)]">Acesso Rápido Operacional</h2>
+            <span className="text-[11px] text-[var(--muted)]">Atalhos de bancada</span>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             {quickActions.map((qa) => {
@@ -808,14 +814,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   key={qa.label}
                   type="button"
                   onClick={qa.action}
-                  className="flex items-center gap-3 p-3 rounded-xl border border-[#D9E0EC] bg-[#F3F6FB]/70 hover:bg-[#EAF2FD] hover:border-[#0056ab]/30 transition-colors text-left cursor-pointer"
+                  className="flex items-center gap-3 p-3 rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] hover:bg-[var(--accent-soft)] hover:border-[var(--accent)]/35 transition-colors text-left cursor-pointer"
                 >
-                  <div className="w-9 h-9 rounded-lg bg-white border border-[#D9E0EC] text-[#0056ab] flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-lg bg-[var(--card)] border border-[var(--line)] text-[var(--accent)] flex items-center justify-center shrink-0">
                     <Icon className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-[#091b36] truncate">{qa.label}</p>
-                    <p className="text-[11px] text-[#727784] truncate tabular-nums">{qa.sub}</p>
+                    <p className="text-xs font-semibold text-[var(--text)] truncate">{qa.label}</p>
+                    <p className="text-[11px] text-[var(--muted)] truncate tabular-nums">{qa.sub}</p>
                   </div>
                 </button>
               );
@@ -823,12 +829,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         </div>
 
-        {/* ZK-SK150C Mini Telemetry Cockpit */}
+        {/* ZK-SK150C Mini Telemetry Cockpit (Dark instrument shell preserved for channel legibility) */}
         {(() => {
           const latestOrderWithTel = state.orders.find((o) => Boolean(o.telemetry));
           const latestTel = latestOrderWithTel?.telemetry;
           return (
-            <div className="rounded-2xl bg-[#0B0F17] text-white p-4 sm:p-5 border border-[#2A3954] flex flex-col justify-between">
+            <div className="rounded-2xl bg-[#0B0F17] text-white p-4 sm:p-5 border border-[var(--line)] flex flex-col justify-between">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Activity className="w-4 h-4 text-[#06B6D4]" />
@@ -883,13 +889,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </section>
 
       {/* Recent Service Orders */}
-      <section className="rounded-2xl bg-white p-4 sm:p-5 border border-[#D9E0EC] shadow-xs">
+      <section className="rounded-2xl bg-[var(--card)] p-4 sm:p-5 border border-[var(--line)] shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
           <div>
-            <h2 className="text-sm sm:text-base font-bold text-[#091b36]">Ordens de Serviço Recentes</h2>
-            <p className="text-xs text-[#727784]">Acompanhe triagem, reparo SMD e liberações de balcão</p>
+            <h2 className="text-sm sm:text-base font-bold text-[var(--text)]">Ordens de Serviço Recentes</h2>
+            <p className="text-xs text-[var(--muted)]">Acompanhe triagem, reparo SMD e liberações de balcão</p>
           </div>
-          <div className="flex items-center gap-1.5 bg-[#F3F6FB] p-1 rounded-xl border border-[#D9E0EC] overflow-x-auto">
+          <div className="flex items-center gap-1.5 bg-[var(--bg-soft)] p-1 rounded-xl border border-[var(--line)] overflow-x-auto">
             {(['Todas', 'Bancada', 'Aguardando', 'Prontas'] as const).map((tab) => (
               <button
                 key={tab}
@@ -897,8 +903,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 onClick={() => setFilterTab(tab)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   filterTab === tab
-                    ? 'bg-white text-[#0056ab] shadow-xs'
-                    : 'text-[#414752] hover:text-[#091b36]'
+                    ? 'bg-[var(--card)] text-[var(--accent)] shadow-xs'
+                    : 'text-[var(--text-soft)] hover:text-[var(--text)]'
                 }`}
               >
                 {tab}
@@ -917,18 +923,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             return (
               <div
                 key={order.id}
-                className="rounded-xl border border-[#D9E0EC] bg-[#F3F6FB]/45 p-4 flex flex-col justify-between gap-3 hover:border-[#0056ab]/40 transition-colors"
+                className="rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] p-4 flex flex-col justify-between gap-3 hover:border-[var(--accent)]/40 transition-colors"
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
-                      <div className="w-8 h-8 rounded-lg bg-[#EAF2FD] text-[#0056ab] flex items-center justify-center shrink-0">
+                      <div className="w-8 h-8 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0">
                         <DeviceIcon className="w-4 h-4" />
                       </div>
                       <div className="min-w-0">
-                        <span className="text-xs font-bold text-[#0056ab] tabular-nums">{order.code}</span>
-                        <span className="text-xs text-[#727784] mx-1">·</span>
-                        <span className="text-xs font-semibold text-[#091b36] truncate">{order.clientName}</span>
+                        <span className="text-xs font-bold text-[var(--accent)] tabular-nums">{order.code}</span>
+                        <span className="text-xs text-[var(--muted)] mx-1">·</span>
+                        <span className="text-xs font-semibold text-[var(--text)] truncate">{order.clientName}</span>
                       </div>
                     </div>
                     <span
@@ -941,15 +947,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   </div>
 
                   <div>
-                    <p className="text-xs font-bold text-[#091b36] truncate">{order.device}</p>
-                    <p className="text-[11px] text-[#414752] line-clamp-2 mt-0.5">{order.issue}</p>
+                    <p className="text-xs font-bold text-[var(--text)] truncate">{order.device}</p>
+                    <p className="text-[11px] text-[var(--text-soft)] line-clamp-2 mt-0.5">{order.issue}</p>
                   </div>
                 </div>
 
-                <div className="pt-2.5 border-t border-[#D9E0EC] flex items-center justify-between gap-2">
+                <div className="pt-2.5 border-t border-[var(--line)] flex items-center justify-between gap-2">
                   <div className="text-xs">
-                    <span className="font-bold text-[#091b36] tabular-nums">{formatBRL(total)}</span>
-                    <span className="text-[11px] text-[#727784] ml-1.5">· {order.technician}</span>
+                    <span className="font-bold text-[var(--text)] tabular-nums">{formatBRL(total)}</span>
+                    <span className="text-[11px] text-[var(--muted)] ml-1.5">· {order.technician}</span>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
                     <a
@@ -957,7 +963,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       target="_blank"
                       rel="noreferrer"
                       title="Enviar atualização no WhatsApp"
-                      className="p-1.5 rounded-lg border border-[#D9E0EC] bg-white text-[#16A34A] hover:bg-[#DCFCE7] transition-colors"
+                      className="p-1.5 rounded-lg border border-[var(--line)] bg-[var(--card)] text-[var(--ok)] hover:bg-[var(--ok-soft)] transition-colors"
                     >
                       <MessageCircle className="w-3.5 h-3.5" />
                     </a>
@@ -965,7 +971,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       type="button"
                       onClick={() => onSelectOrder(order.id)}
                       title="Abrir OS para imprimir"
-                      className="p-1.5 rounded-lg border border-[#D9E0EC] bg-white text-[#414752] hover:bg-[#F3F6FB] transition-colors cursor-pointer"
+                      className="p-1.5 rounded-lg border border-[var(--line)] bg-[var(--card)] text-[var(--text-soft)] hover:bg-[var(--bg-soft)] transition-colors cursor-pointer"
                     >
                       <Printer className="w-3.5 h-3.5" />
                     </button>
@@ -973,7 +979,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       <button
                         type="button"
                         onClick={() => onSelectOrder(order.id)}
-                        className="px-2.5 py-1.5 rounded-lg bg-[#0056ab] text-white text-[11px] font-semibold hover:bg-[#1b6fd1] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                        className="px-2.5 py-1.5 rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] text-[11px] font-semibold hover:brightness-110 transition-all whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         Abrir OS
                       </button>
@@ -984,7 +990,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             );
           })}
           {filteredOrders.length === 0 && (
-            <div className="col-span-full rounded-xl border border-dashed border-[#D9E0EC] bg-[#F3F6FB]/50 p-8 text-center text-xs text-[#727784]">
+            <div className="col-span-full rounded-xl border border-dashed border-[var(--line)] bg-[var(--bg-soft)] p-8 text-center text-xs text-[var(--muted)]">
               {state.orders.length === 0
                 ? 'Nenhuma Ordem de Serviço registrada ainda. Clique em "Abrir Check-in / OS" para começar.'
                 : 'Nenhuma Ordem de Serviço neste filtro.'}

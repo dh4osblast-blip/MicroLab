@@ -78,19 +78,19 @@ export const ImeiTriageInsight: React.FC<ImeiTriageInsightProps> = ({
       {!isNotebook && (
         <div className="flex flex-wrap items-center gap-1.5">
           {luhn.status === 'valid' && (
-            <span className="inline-flex items-center gap-1 rounded-md bg-[#DCFCE7] border border-[#16A34A]/30 px-2 py-0.5 text-[10px] font-bold text-[#16A34A]">
+            <span className="inline-flex items-center gap-1 rounded-md bg-[var(--ok-soft)] border border-[var(--ok)]/30 px-2 py-0.5 text-[10px] font-bold text-[var(--ok)]">
               <CheckCircle2 className="w-3 h-3 shrink-0" />
               <span>{luhn.label}</span>
             </span>
           )}
           {luhn.status === 'invalid' && (
-            <span className="inline-flex items-center gap-1 rounded-md bg-[#FEE2E2] border border-[#DC2626]/30 px-2 py-0.5 text-[10px] font-bold text-[#DC2626]">
+            <span className="inline-flex items-center gap-1 rounded-md bg-[var(--err-soft)] border border-[var(--err)]/30 px-2 py-0.5 text-[10px] font-bold text-[var(--err)]">
               <AlertTriangle className="w-3 h-3 shrink-0" />
               <span>{luhn.label}</span>
             </span>
           )}
           {luhn.status === 'incomplete' && (
-            <span className="inline-flex items-center gap-1 rounded-md bg-[#FFF7E6] border border-[#D97706]/30 px-2 py-0.5 text-[10px] font-semibold text-[#D97706]">
+            <span className="inline-flex items-center gap-1 rounded-md bg-[var(--warn-soft)] border border-[var(--warn)]/30 px-2 py-0.5 text-[10px] font-semibold text-[var(--warn)]">
               <AlertTriangle className="w-3 h-3 shrink-0" />
               <span>{luhn.label}</span>
             </span>
@@ -99,12 +99,12 @@ export const ImeiTriageInsight: React.FC<ImeiTriageInsightProps> = ({
           <button
             type="button"
             onClick={handleCopyAndConsultAnatel}
-            className={`inline-flex items-center gap-1 rounded-lg border border-[#0056ab]/30 bg-[#EAF2FD] text-[#0056ab] hover:bg-[#dfe8ff] font-semibold cursor-pointer transition-colors ${
+            className={`inline-flex items-center gap-1 rounded-lg border border-[var(--accent)]/30 bg-[var(--accent-soft)] text-[var(--accent)] hover:bg-[var(--accent-soft-hover)] font-semibold cursor-pointer transition-colors ${
               compact ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-1 text-[11px]'
             }`}
           >
             {copiedMsg && !offlineWarn ? (
-              <Check className="w-3 h-3 text-[#16A34A] shrink-0" />
+              <Check className="w-3 h-3 text-[var(--ok)] shrink-0" />
             ) : (
               <Copy className="w-3 h-3 shrink-0" />
             )}
@@ -130,14 +130,14 @@ export const ImeiTriageInsight: React.FC<ImeiTriageInsightProps> = ({
         <div
           className={`rounded-lg px-2.5 py-1.5 text-[10px] font-medium flex items-center gap-1.5 ${
             offlineWarn
-              ? 'bg-[#FFF7E6] border border-[#D97706]/35 text-[#92400E]'
-              : 'bg-[#EAF2FD] border border-[#0056ab]/25 text-[#0056ab]'
+              ? 'bg-[var(--warn-soft)] border border-[var(--warn)]/35 text-[var(--warn)]'
+              : 'bg-[var(--accent-soft)] border border-[var(--accent)]/25 text-[var(--accent)]'
           }`}
         >
           {offlineWarn ? (
-            <WifiOff className="w-3.5 h-3.5 text-[#D97706] shrink-0" />
+            <WifiOff className="w-3.5 h-3.5 text-[var(--warn)] shrink-0" />
           ) : (
-            <CheckCircle2 className="w-3.5 h-3.5 text-[#16A34A] shrink-0" />
+            <CheckCircle2 className="w-3.5 h-3.5 text-[var(--ok)] shrink-0" />
           )}
           <span>{copiedMsg}</span>
         </div>
@@ -147,13 +147,13 @@ export const ImeiTriageInsight: React.FC<ImeiTriageInsightProps> = ({
         <div
           className={`rounded-lg p-2 text-[10px] leading-snug flex items-start gap-1.5 ${
             history.hasFlagged
-              ? 'bg-[#FEE2E2] border border-[#DC2626]/40 text-[#991B1B] font-semibold'
-              : 'bg-[#FFF7E6] border border-[#D97706]/35 text-[#92400E]'
+              ? 'bg-[var(--err-soft)] border border-[var(--err)]/40 text-[var(--err)] font-semibold'
+              : 'bg-[var(--warn-soft)] border border-[var(--warn)]/35 text-[var(--warn)]'
           }`}
         >
           <ShieldAlert
             className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${
-              history.hasFlagged ? 'text-[#DC2626]' : 'text-[#D97706]'
+              history.hasFlagged ? 'text-[var(--err)]' : 'text-[var(--warn)]'
             }`}
           />
           <div>
@@ -166,7 +166,7 @@ export const ImeiTriageInsight: React.FC<ImeiTriageInsightProps> = ({
                     history.matches.length > 1 ? 'es' : ''
                   }):`}
             </strong>
-            <span>
+            <span className="text-[var(--text)]">
               {history.matches
                 .slice(0, 3)
                 .map(

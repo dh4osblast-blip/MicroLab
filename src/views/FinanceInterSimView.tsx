@@ -361,17 +361,17 @@ export const FinanceInterSimView: React.FC<FinanceInterSimViewProps> = ({
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
-          <h1 className="text-lg sm:text-xl font-bold text-[#091b36]">
+          <h1 className="text-lg sm:text-xl font-bold text-[var(--text)]">
             Simulador de Orçamento &amp; Precificação
           </h1>
-          <p className="text-xs text-[#727784]">
+          <p className="text-xs text-[var(--muted)]">
             {isAtendente
               ? 'Informe o aparelho, o serviço e a complexidade: o app calcula o preço sugerido e monta a mensagem para o WhatsApp.'
               : 'Simulador de balcão com complexidade microeletrônica editável e conversão direta em OS.'}
           </p>
         </div>
         {!isAtendente && (
-          <div className="inline-flex items-center gap-1.5 rounded-xl bg-[#EAF2FD] text-[#0056ab] px-3 py-1.5 text-xs font-bold self-start tabular-nums">
+          <div className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] px-3 py-1.5 text-xs font-bold self-start tabular-nums">
             <Cpu className="w-4 h-4" />
             <span>
               Hora Efetiva: {formatBRL(horaEfetiva)}/h ({complexityMult.toFixed(1)}x)
@@ -381,15 +381,15 @@ export const FinanceInterSimView: React.FC<FinanceInterSimViewProps> = ({
       </div>
 
       {/* Simulador de Orçamento Oficial MicroLab */}
-      <section className="rounded-2xl bg-white p-5 border border-[#D9E0EC] grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <section className="rounded-2xl bg-[var(--card)] p-5 border border-[var(--line)] grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-7 space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div className="flex items-center gap-2">
-              <Sliders className="w-4 h-4 text-[#0056ab]" />
-              <h2 className="text-sm font-bold text-[#091b36]">Dados do Serviço a Simular</h2>
+              <Sliders className="w-4 h-4 text-[var(--accent)]" />
+              <h2 className="text-sm font-bold text-[var(--text)]">Dados do Serviço a Simular</h2>
             </div>
             {!isAtendente && (
-              <span className="text-[11px] font-medium text-[#727784]">
+              <span className="text-[11px] font-medium text-[var(--muted)] tabular-nums">
                 Fórmula: Custo Direto ÷ (1 − Taxa {(activeParams.taxaPag + activeParams.reservaGar).toFixed(1)}% − Lucro{' '}
                 {activeParams.margem.toFixed(1)}%)
               </span>
@@ -397,13 +397,13 @@ export const FinanceInterSimView: React.FC<FinanceInterSimViewProps> = ({
           </div>
 
           {!isAtendente && (
-            <details className="rounded-xl border border-[#D9E0EC] bg-[#F3F6FB]/70 px-3.5 py-2.5">
-              <summary className="text-xs font-bold text-[#091b36] cursor-pointer select-none">
+            <details className="rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3.5 py-2.5">
+              <summary className="text-xs font-bold text-[var(--text)] cursor-pointer select-none">
                 Parâmetros de custo (vêm de Ajustes · alterações aqui são temporárias)
               </summary>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-3">
                 <div>
-                  <label className="block text-[10px] font-semibold text-[#414752] mb-1">
+                  <label className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1">
                     Hora técnica base (R$/h)
                   </label>
                   <input
@@ -414,11 +414,11 @@ export const FinanceInterSimView: React.FC<FinanceInterSimViewProps> = ({
                     onChange={(e) =>
                       setSimOverrides((p) => ({ ...p, hora: Math.max(0, Number(e.target.value) || 0) }))
                     }
-                    className="w-full rounded-lg border border-[#D9E0EC] bg-white px-2.5 py-1.5 text-xs font-bold tabular-nums"
+                    className="w-full rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1.5 text-xs font-bold text-[var(--text)] tabular-nums focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-semibold text-[#414752] mb-1">Custo indireto (R$/h)</label>
+                  <label className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1">Custo indireto (R$/h)</label>
                   <input
                     type="number"
                     step="0.01"
@@ -427,11 +427,11 @@ export const FinanceInterSimView: React.FC<FinanceInterSimViewProps> = ({
                     onChange={(e) =>
                       setSimOverrides((p) => ({ ...p, indireto: Math.max(0, Number(e.target.value) || 0) }))
                     }
-                    className="w-full rounded-lg border border-[#D9E0EC] bg-white px-2.5 py-1.5 text-xs font-bold tabular-nums"
+                    className="w-full rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1.5 text-xs font-bold text-[var(--text)] tabular-nums focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-semibold text-[#414752] mb-1">Taxa recebimento (%)</label>
+                  <label className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1">Taxa recebimento (%)</label>
                   <input
                     type="number"
                     step="0.1"
@@ -440,11 +440,11 @@ export const FinanceInterSimView: React.FC<FinanceInterSimViewProps> = ({
                     onChange={(e) =>
                       setSimOverrides((p) => ({ ...p, taxaPag: Math.max(0, Number(e.target.value) || 0) }))
                     }
-                    className="w-full rounded-lg border border-[#D9E0EC] bg-white px-2.5 py-1.5 text-xs font-bold tabular-nums"
+                    className="w-full rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1.5 text-xs font-bold text-[var(--text)] tabular-nums focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-semibold text-[#414752] mb-1">Reserva garantia (%)</label>
+                  <label className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1">Reserva garantia (%)</label>
                   <input
                     type="number"
                     step="0.5"
@@ -453,11 +453,11 @@ export const FinanceInterSimView: React.FC<FinanceInterSimViewProps> = ({
                     onChange={(e) =>
                       setSimOverrides((p) => ({ ...p, reservaGar: Math.max(0, Number(e.target.value) || 0) }))
                     }
-                    className="w-full rounded-lg border border-[#D9E0EC] bg-white px-2.5 py-1.5 text-xs font-bold tabular-nums"
+                    className="w-full rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1.5 text-xs font-bold text-[var(--text)] tabular-nums focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-semibold text-[#414752] mb-1">Margem lucro alvo (%)</label>
+                  <label className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1">Margem lucro alvo (%)</label>
                   <input
                     type="number"
                     step="1"
@@ -466,7 +466,7 @@ export const FinanceInterSimView: React.FC<FinanceInterSimViewProps> = ({
                     onChange={(e) =>
                       setSimOverrides((p) => ({ ...p, margem: Math.max(0, Number(e.target.value) || 0) }))
                     }
-                    className="w-full rounded-lg border border-[#D9E0EC] bg-white px-2.5 py-1.5 text-xs font-bold tabular-nums"
+                    className="w-full rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1.5 text-xs font-bold text-[var(--text)] tabular-nums focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
               </div>
@@ -474,33 +474,33 @@ export const FinanceInterSimView: React.FC<FinanceInterSimViewProps> = ({
           )}
 
           {!isAtendente && simDirty && (
-            <div className="rounded-xl bg-[#FFF7E6] border border-[#D97706]/35 px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#091b36]">
+            <div className="rounded-xl bg-[var(--warn-soft)] border border-[var(--warn)]/35 px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[var(--text)]">
               <div>
-                <strong className="text-[#D97706]">Simulação temporária:</strong> estes parâmetros diferem de Ajustes e não foram salvos.
+                <strong className="text-[var(--warn)]">Simulação temporária:</strong> estes parâmetros diferem de Ajustes e não foram salvos.
               </div>
               <button
                 type="button"
                 onClick={() => setSimOverrides({})}
-                className="inline-flex items-center gap-1 rounded-lg bg-white border border-[#D97706]/40 px-2.5 py-1.5 text-[11px] font-bold text-[#091b36] hover:bg-amber-50 shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-lg bg-[var(--card)] border border-[var(--warn)]/40 px-2.5 py-1.5 text-[11px] font-bold text-[var(--text)] hover:bg-[var(--warn-soft)] shrink-0 cursor-pointer"
               >
-                <RefreshCw className="w-3.5 h-3.5 text-[#D97706]" />
+                <RefreshCw className="w-3.5 h-3.5 text-[var(--warn)]" />
                 <span>Sincronizar com Ajustes</span>
               </button>
             </div>
           )}
 
           {/* Complexidade Microeletrônica Editável */}
-          <div className="rounded-xl bg-[#F3F6FB] border border-[#D9E0EC] p-3.5 space-y-2.5">
+          <div className="rounded-xl bg-[var(--bg-soft)] border border-[var(--line)] p-3.5 space-y-2.5">
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <label className="text-[11px] font-bold text-[#091b36] flex items-center gap-1.5">
-                <Cpu className="w-3.5 h-3.5 text-[#0056ab]" />
+              <label className="text-[11px] font-bold text-[var(--text)] flex items-center gap-1.5">
+                <Cpu className="w-3.5 h-3.5 text-[var(--accent)]" />
                 <span>Complexidade Microeletrônica</span>
               </label>
               {!isAtendente && (
                 <button
                   type="button"
                   onClick={() => setEditingComplexities((v) => !v)}
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0056ab] hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent)] hover:underline cursor-pointer"
                 >
                   <Edit3 className="w-3 h-3" />
                   <span>{editingComplexities ? 'Concluir edição' : 'Editar níveis'}</span>
@@ -511,7 +511,7 @@ export const FinanceInterSimView: React.FC<FinanceInterSimViewProps> = ({
             <select
               value={selectedComplexity.id}
               onChange={(e) => setComplexityId(e.target.value)}
-              className="w-full rounded-xl border border-[#D9E0EC] bg-white px-3 py-2 text-xs font-semibold text-[#091b36]"
+              className="w-full rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-xs font-semibold text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
             >
               {complexidades.map((lvl) => (
                 <option key={lvl.id} value={lvl.id}>
@@ -522,15 +522,15 @@ export const FinanceInterSimView: React.FC<FinanceInterSimViewProps> = ({
             </select>
 
             {!isAtendente && editingComplexities && (
-              <div className="pt-2 border-t border-[#D9E0EC] space-y-2">
+              <div className="pt-2 border-t border-[var(--line)] space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-semibold text-[#727784]">
+                  <span className="text-[10px] font-semibold text-[var(--muted)]">
                     Alterações salvam automaticamente em Configurações e sincronizam com a nuvem.
                   </span>
                   <button
                     type="button"
                     onClick={handleRestoreDefaultComplexities}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#D9E0EC] bg-white px-2.5 py-1 text-[10px] font-bold text-[#414752] hover:bg-[#EAF2FD] hover:text-[#0056ab] cursor-pointer shrink-0"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1 text-[10px] font-bold text-[var(--text-soft)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)] cursor-pointer shrink-0"
                   >
                     <RotateCcw className="w-3 h-3" />
                     <span>Restaurar 4 padrões</span>
@@ -543,7 +543,7 @@ export const FinanceInterSimView: React.FC<FinanceInterSimViewProps> = ({
                         type="text"
                         value={lvl.nome}
                         onChange={(e) => handleUpdateComplexityItem(lvl.id, { nome: e.target.value })}
-                        className="col-span-9 rounded-lg border border-[#D9E0EC] bg-white px-2.5 py-1.5 text-xs font-medium text-[#091b36]"
+                        className="col-span-9 rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1.5 text-xs font-medium text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                       />
                       <div className="col-span-3 relative">
                         <input
@@ -554,9 +554,9 @@ export const FinanceInterSimView: React.FC<FinanceInterSimViewProps> = ({
                           onChange={(e) =>
                             handleUpdateComplexityItem(lvl.id, { mult: parseFloat(e.target.value) || 1.0 })
                           }
-                          className="w-full rounded-lg border border-[#D9E0EC] bg-white pl-2.5 pr-6 py-1.5 text-xs font-bold tabular-nums text-[#0056ab]"
+                          className="w-full rounded-lg border border-[var(--line)] bg-[var(--card)] pl-2.5 pr-6 py-1.5 text-xs font-bold tabular-nums text-[var(--accent)] focus:outline-none focus:border-[var(--accent)]"
                         />
-                        <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#727784]">
+                        <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[var(--muted)]">
                           x
                         </span>
                       </div>
@@ -570,13 +570,13 @@ export const FinanceInterSimView: React.FC<FinanceInterSimViewProps> = ({
           {/* Presets rápidos de serviço (SIMSV) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+              <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                 Tipo de serviço (SIMSV)
               </label>
               <select
                 value={presetIdx}
                 onChange={(e) => handlePresetChange(Number(e.target.value))}
-                className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs font-medium text-[#091b36]"
+                className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-medium text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
               >
                 {SIMULATOR_SERVICE_PRESETS.map((p, idx) => (
                   <option key={p.id} value={idx}>
@@ -587,11 +587,11 @@ export const FinanceInterSimView: React.FC<FinanceInterSimViewProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-[#414752] mb-1">Cliente (opcional)</label>
+              <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Cliente (opcional)</label>
               <select
                 value={clientId}
                 onChange={(e) => setClientId(e.target.value)}
-                className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs font-medium text-[#091b36]"
+                className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-medium text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
               >
                 <option value="">— Cliente Avulso / Orçamento —</option>
                 {state.clients.map((c) => (
@@ -605,80 +605,80 @@ export const FinanceInterSimView: React.FC<FinanceInterSimViewProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] font-semibold text-[#414752] mb-1">Modelo do aparelho</label>
+              <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Modelo do aparelho</label>
               <input
                 value={model}
                 onChange={(e) => setModel(e.target.value)}
                 placeholder="Ex.: Galaxy A14 / iPhone 13"
-                className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs font-medium"
+                className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-medium text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-[#414752] mb-1">Defeito relatado (opcional)</label>
+              <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Defeito relatado (opcional)</label>
               <input
                 value={defect}
                 onChange={(e) => setDefect(e.target.value)}
                 placeholder="Ex.: Não carrega / Tela quebrada"
-                className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs font-medium"
+                className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-medium text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
               />
             </div>
           </div>
 
           <div className={`grid grid-cols-2 ${isAtendente ? 'sm:grid-cols-3' : 'sm:grid-cols-4'} gap-3`}>
             <div>
-              <label className="block text-[11px] font-semibold text-[#414752] mb-1">Tempo Bancada (h)</label>
+              <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Tempo Bancada (h)</label>
               <input
                 type="number"
                 step="0.25"
                 min="0"
                 value={hours}
                 onChange={(e) => setHours(Math.max(0, Number(e.target.value) || 0))}
-                className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs font-bold tabular-nums"
+                className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-bold text-[var(--text)] tabular-nums focus:outline-none focus:border-[var(--accent)]"
               />
             </div>
             {!isAtendente && (
               <div>
-                <label className="block text-[11px] font-semibold text-[#414752] mb-1">Consumíveis (R$)</label>
+                <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Consumíveis (R$)</label>
                 <input
                   type="number"
                   min="0"
                   step="0.5"
                   value={consumables}
                   onChange={(e) => setConsumables(Math.max(0, Number(e.target.value) || 0))}
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs font-bold tabular-nums"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-bold text-[var(--text)] tabular-nums focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
             )}
             {!isAtendente && (
               <div>
-                <label className="block text-[11px] font-semibold text-[#414752] mb-1">Custo Peça (R$)</label>
+                <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Custo Peça (R$)</label>
                 <input
                   type="number"
                   min="0"
                   step="0.01"
                   value={partCost}
                   onChange={(e) => setPartCost(Math.max(0, Number(e.target.value) || 0))}
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs font-bold tabular-nums"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-bold text-[var(--text)] tabular-nums focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
             )}
             {!isAtendente && (
               <div>
-                <label className="block text-[11px] font-semibold text-[#414752] mb-1">Frete Peça (R$)</label>
+                <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Frete Peça (R$)</label>
                 <input
                   type="number"
                   min="0"
                   step="0.01"
                   value={partFreight}
                   onChange={(e) => setPartFreight(Math.max(0, Number(e.target.value) || 0))}
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs font-bold tabular-nums"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-bold text-[var(--text)] tabular-nums focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
             )}
             {isAtendente && (
               <>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+                  <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                     Preço Manual (R$, opc.)
                   </label>
                   <input
@@ -688,17 +688,17 @@ export const FinanceInterSimView: React.FC<FinanceInterSimViewProps> = ({
                     placeholder="Automático"
                     value={manualPrice}
                     onChange={(e) => setManualPrice(e.target.value)}
-                    className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs font-bold tabular-nums"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-bold text-[var(--text)] placeholder:text-[var(--muted)] tabular-nums focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#414752] mb-1">Desconto (R$)</label>
+                  <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Desconto (R$)</label>
                   <input
                     type="number"
                     min="0"
                     value={discount}
                     onChange={(e) => setDiscount(Math.max(0, Number(e.target.value) || 0))}
-                    className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs font-bold tabular-nums"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-bold text-[var(--text)] tabular-nums focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
               </>
@@ -709,13 +709,13 @@ export const FinanceInterSimView: React.FC<FinanceInterSimViewProps> = ({
             <>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+                  <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                     Peça do estoque (preenche custo)
                   </label>
                   <select
                     value={partId}
                     onChange={(e) => handlePartSelect(e.target.value)}
-                    className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs font-medium text-[#091b36]"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-medium text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                   >
                     <option value="">— Selecionar peça —</option>
                     {state.parts.map((p) => (
@@ -726,7 +726,7 @@ export const FinanceInterSimView: React.FC<FinanceInterSimViewProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#414752] mb-1">Preço Manual (R$)</label>
+                  <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Preço Manual (R$)</label>
                   <input
                     type="number"
                     min="0"
@@ -734,30 +734,30 @@ export const FinanceInterSimView: React.FC<FinanceInterSimViewProps> = ({
                     placeholder="Automático"
                     value={manualPrice}
                     onChange={(e) => setManualPrice(e.target.value)}
-                    className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs font-bold tabular-nums"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-bold text-[var(--text)] placeholder:text-[var(--muted)] tabular-nums focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#414752] mb-1">Desconto (R$)</label>
+                  <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Desconto (R$)</label>
                   <input
                     type="number"
                     min="0"
                     step="0.01"
                     value={discount}
                     onChange={(e) => setDiscount(Math.max(0, Number(e.target.value) || 0))}
-                    className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs font-bold tabular-nums"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-bold text-[var(--text)] tabular-nums focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
               </div>
 
               {/* Curva Contínua de Peças */}
-              <div className="rounded-xl bg-[#F3F6FB] p-4 border border-[#D9E0EC] space-y-2.5">
+              <div className="rounded-xl bg-[var(--bg-soft)] p-4 border border-[var(--line)] space-y-2.5">
                 <div className="flex items-center justify-between flex-wrap gap-2">
-                  <div className="flex items-center gap-2 text-xs font-bold text-[#091b36]">
-                    <Calculator className="w-4 h-4 text-[#0056ab]" />
+                  <div className="flex items-center gap-2 text-xs font-bold text-[var(--text)]">
+                    <Calculator className="w-4 h-4 text-[var(--accent)]" />
                     <span>Curva Contínua de Margem na Revenda de Peças</span>
                   </div>
-                  <span className="text-[10px] font-medium text-[#727784]">
+                  <span className="text-[10px] font-medium text-[var(--muted)] tabular-nums">
                     {state.cfg.margem.baixaMax}% em R$ 0 → {state.cfg.margem.baixaMin}% em{' '}
                     {formatBRL(state.cfg.margem.limite)} → {state.cfg.margem.altaMin}% em{' '}
                     {formatBRL(state.cfg.margem.teto)}+
@@ -765,22 +765,22 @@ export const FinanceInterSimView: React.FC<FinanceInterSimViewProps> = ({
                 </div>
                 <div className="grid grid-cols-3 gap-3 items-center">
                   <div>
-                    <label className="block text-[10px] font-semibold text-[#414752] mb-1">Custo da Peça (R$)</label>
+                    <label className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1">Custo da Peça (R$)</label>
                     <input
                       type="number"
                       min="0"
                       step="0.5"
                       value={samplePartCost}
                       onChange={(e) => setSamplePartCost(e.target.value)}
-                      className="w-full rounded-lg border border-[#D9E0EC] bg-white px-2.5 py-1.5 text-xs font-bold tabular-nums"
+                      className="w-full rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1.5 text-xs font-bold text-[var(--text)] tabular-nums focus:outline-none focus:border-[var(--accent)]"
                     />
                   </div>
-                  <div className="rounded-lg bg-white p-2 border border-[#D9E0EC]">
-                    <span className="text-[10px] text-[#727784] block">Margem Interpolada</span>
-                    <strong className="text-xs text-[#0056ab] tabular-nums">{sampleMarginPct.toFixed(1)}%</strong>
+                  <div className="rounded-lg bg-[var(--card)] p-2 border border-[var(--line)]">
+                    <span className="text-[10px] text-[var(--muted)] block">Margem Interpolada</span>
+                    <strong className="text-xs text-[var(--accent)] tabular-nums">{sampleMarginPct.toFixed(1)}%</strong>
                   </div>
-                  <div className="rounded-lg bg-[#0056ab] text-white p-2">
-                    <span className="text-[10px] text-sky-200 block">Venda Arredondada</span>
+                  <div className="rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] p-2">
+                    <span className="text-[10px] text-[var(--accent-fg)]/85 block">Venda Arredondada</span>
                     <strong className="text-sm tabular-nums">{formatBRL(sampleSellPrice)}</strong>
                   </div>
                 </div>
@@ -790,32 +790,32 @@ export const FinanceInterSimView: React.FC<FinanceInterSimViewProps> = ({
         </div>
 
         {/* Painel de Resultados e Conversão */}
-        <div className="lg:col-span-5 rounded-2xl bg-[#F3F6FB] p-4 border border-[#D9E0EC] flex flex-col justify-between gap-4">
+        <div className="lg:col-span-5 rounded-2xl bg-[var(--bg-soft)] p-4 border border-[var(--line)] flex flex-col justify-between gap-4">
           <div className="space-y-3">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-[#091b36]">
-              <Sparkles className="w-4 h-4 text-[#0056ab]" />
+            <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--text)]">
+              <Sparkles className="w-4 h-4 text-[var(--accent)]" />
               <span>{isAtendente ? 'Valor Final ao Cliente' : 'Faixas Calculadas & Paridade OS'}</span>
             </div>
 
             {!denomOk ? (
-              <div className="rounded-xl bg-[#FEE2E2] border border-[#DC2626]/30 p-3 text-xs font-semibold text-[#DC2626]">
+              <div className="rounded-xl bg-[var(--err-soft)] border border-[var(--err)]/30 p-3 text-xs font-semibold text-[var(--err)]">
                 Taxas variáveis + margem somam 100% ou mais. Ajuste os parâmetros em Configurações.
               </div>
             ) : isAtendente ? (
               <div className="space-y-3">
-                <div className="rounded-xl bg-[#0056ab] text-white p-4 text-center">
-                  <span className="text-[11px] font-semibold text-sky-200 block">
+                <div className="rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] p-4 text-center">
+                  <span className="text-[11px] font-semibold text-[var(--accent-fg)]/85 block">
                     {manualPriceNum > 0 || discount > 0 ? 'VALOR PRATICADO AO CLIENTE' : 'PREÇO SUGERIDO AO CLIENTE'}
                   </span>
                   <span className="text-2xl font-bold tabular-nums block mt-1">
                     {formatBRL(finalClientPrice)}
                   </span>
-                  <span className="text-[10px] text-sky-100 block mt-1">
+                  <span className="text-[10px] text-[var(--accent-fg)]/85 block mt-1 tabular-nums">
                     {selectedComplexity.nome} · Prazo estimado: {hours.toFixed(1)}h · Garantia legal de {state.cfg.garantiaDias} dias
                   </span>
                 </div>
                 {isBelowFloor && (
-                  <div className="rounded-xl bg-[#FEE2E2] border border-[#DC2626]/30 px-3.5 py-2.5 text-xs font-semibold text-[#DC2626]">
+                  <div className="rounded-xl bg-[var(--err-soft)] border border-[var(--err)]/30 px-3.5 py-2.5 text-xs font-semibold text-[var(--err)]">
                     Preço abaixo do mínimo permitido. Fale com o administrador antes de enviar.
                   </div>
                 )}
@@ -823,115 +823,115 @@ export const FinanceInterSimView: React.FC<FinanceInterSimViewProps> = ({
             ) : (
               <>
                 <div className="grid grid-cols-3 gap-2">
-                  <div className="rounded-xl bg-white p-3 border border-[#D9E0EC]">
-                    <span className="text-[10px] font-semibold text-[#727784] block">PREÇO PISO</span>
-                    <span className="text-sm font-bold text-[#414752] tabular-nums">{formatBRL(quote.floorPrice)}</span>
-                    <span className="text-[9px] text-[#727784] block mt-0.5">Equilíbrio</span>
+                  <div className="rounded-xl bg-[var(--card)] p-3 border border-[var(--line)]">
+                    <span className="text-[10px] font-semibold text-[var(--muted)] block">PREÇO PISO</span>
+                    <span className="text-sm font-bold text-[var(--text-soft)] tabular-nums">{formatBRL(quote.floorPrice)}</span>
+                    <span className="text-[9px] text-[var(--muted)] block mt-0.5">Equilíbrio</span>
                   </div>
-                  <div className="rounded-xl bg-[#0056ab] text-white p-3">
-                    <span className="text-[10px] font-semibold text-sky-200 block">
+                  <div className="rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] p-3">
+                    <span className="text-[10px] font-semibold text-[var(--accent-fg)]/85 block">
                       {manualPriceNum > 0 || discount > 0 ? 'PRATICADO FINAL' : 'PREÇO SUGERIDO'}
                     </span>
                     <span className="text-base font-bold tabular-nums">{formatBRL(finalClientPrice)}</span>
-                    <span className="text-[9px] text-sky-200 block mt-0.5 tabular-nums">
+                    <span className="text-[9px] text-[var(--accent-fg)]/85 block mt-0.5 tabular-nums">
                       Exato: {formatBRL(quote.suggestedPriceExact)}
                     </span>
                   </div>
-                  <div className="rounded-xl bg-white p-3 border border-[#D9E0EC]">
-                    <span className="text-[10px] font-semibold text-[#727784] block">PREÇO MERCADO</span>
-                    <span className="text-sm font-bold text-[#091b36] tabular-nums">
+                  <div className="rounded-xl bg-[var(--card)] p-3 border border-[var(--line)]">
+                    <span className="text-[10px] font-semibold text-[var(--muted)] block">PREÇO MERCADO</span>
+                    <span className="text-sm font-bold text-[var(--text)] tabular-nums">
                       {formatBRL(marketPrice)}
                     </span>
-                    <span className="text-[9px] text-[#727784] block mt-0.5">
+                    <span className="text-[9px] text-[var(--muted)] block mt-0.5 tabular-nums">
                       {catalogMarketBase > 0 ? `Catálogo × ${complexityMult.toFixed(1)}x` : 'Ref. +25%'}
                     </span>
                   </div>
                 </div>
 
                 {isBelowFloor && (
-                  <div className="rounded-xl bg-[#FEE2E2] border border-[#DC2626]/30 px-3 py-2 text-xs font-semibold text-[#DC2626]">
+                  <div className="rounded-xl bg-[var(--err-soft)] border border-[var(--err)]/30 px-3 py-2 text-xs font-semibold text-[var(--err)] tabular-nums">
                     Prejuízo de {formatBRL(lossAmount)} neste valor: mínimo de equilíbrio é {formatBRL(quote.floorPrice)}.
                   </div>
                 )}
 
-                <div className="text-[11px] text-[#414752] space-y-1.5 bg-white p-3.5 rounded-xl border border-[#D9E0EC]">
+                <div className="text-[11px] text-[var(--text-soft)] space-y-1.5 bg-[var(--card)] p-3.5 rounded-xl border border-[var(--line)]">
                   <div className="flex justify-between">
                     <span className="inline-flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5 text-[#0056ab]" />
+                      <Clock className="w-3.5 h-3.5 text-[var(--accent)]" />
                       Mão de obra ({hours.toFixed(2)}h × {formatBRL(horaEfetiva)})
                     </span>
-                    <strong className="tabular-nums">{formatBRL(dupla.mo)}</strong>
+                    <strong className="text-[var(--text)] tabular-nums">{formatBRL(dupla.mo)}</strong>
                   </div>
                   <div className="flex justify-between">
                     <span>Peça + Frete + Consumíveis + Rateio ({formatBRL(activeParams.indireto)}/h)</span>
-                    <strong className="tabular-nums">
+                    <strong className="text-[var(--text)] tabular-nums">
                       {formatBRL(dupla.cd - dupla.mo)}
                     </strong>
                   </div>
-                  <div className="flex justify-between border-t border-dashed border-[#D9E0EC] pt-1">
-                    <span className="font-semibold">Custo Direto Total</span>
-                    <strong className="tabular-nums">{formatBRL(dupla.cd)}</strong>
+                  <div className="flex justify-between border-t border-dashed border-[var(--line)] pt-1">
+                    <span className="font-semibold text-[var(--text)]">Custo Direto Total</span>
+                    <strong className="text-[var(--text)] tabular-nums">{formatBRL(dupla.cd)}</strong>
                   </div>
                   <div className="flex justify-between">
                     <span>Envelope 2 · Garantia ({activeParams.reservaGar}% no preço)</span>
-                    <strong className="tabular-nums text-[#0056ab]">
+                    <strong className="tabular-nums text-[var(--accent)]">
                       {formatBRL(finalClientPrice * (activeParams.reservaGar / 100))}
                     </strong>
                   </div>
                   <div className="flex justify-between">
                     <span>Envelope 3 · Giro ({workingCapitalPct}% pós-recebimento)</span>
-                    <strong className="tabular-nums text-[#16A34A]">
+                    <strong className="tabular-nums text-[var(--ok)]">
                       {formatBRL(
                         Math.max(0, finalClientPrice * (1 - activeParams.taxaPag / 100)) *
                           (workingCapitalPct / 100)
                       )}
                     </strong>
                   </div>
-                  <div className="pt-1.5 border-t border-[#D9E0EC] flex justify-between">
+                  <div className="pt-1.5 border-t border-[var(--line)] flex justify-between">
                     <span>Lucro Líquido Empresa ({(dupla.mg * 100).toFixed(1)}%)</span>
-                    <strong className={`tabular-nums ${dupla.lu >= 0 ? 'text-[#16A34A]' : 'text-[#DC2626]'}`}>
+                    <strong className={`tabular-nums ${dupla.lu >= 0 ? 'text-[var(--ok)]' : 'text-[var(--err)]'}`}>
                       {formatBRL(dupla.lu)}
                     </strong>
                   </div>
                   <div className="flex justify-between">
                     <span>Ganho Total do Técnico (Hora + Lucro)</span>
-                    <strong className="tabular-nums text-[#091b36]">{formatBRL(dupla.ganho)}</strong>
+                    <strong className="tabular-nums text-[var(--text)]">{formatBRL(dupla.ganho)}</strong>
                   </div>
                 </div>
 
-                <div className="rounded-xl bg-white p-3 border border-[#D9E0EC] text-[11px] space-y-1">
-                  <div className="flex items-center gap-1.5 font-bold text-[#091b36] mb-1">
+                <div className="rounded-xl bg-[var(--card)] p-3 border border-[var(--line)] text-[11px] space-y-1">
+                  <div className="flex items-center gap-1.5 font-bold text-[var(--text)] mb-1">
                     <Layers className="w-3.5 h-3.5 text-[#FF7A00]" />
                     <span>Destinação Banco Inter deste Orçamento</span>
                   </div>
-                  <div className="flex justify-between text-[#414752]">
+                  <div className="flex justify-between text-[var(--text-soft)]">
                     <span>Conta Corrente (Reposição + Mão de Obra)</span>
-                    <strong className="tabular-nums">{formatBRL(quote.interContaCorrenteTotal)}</strong>
+                    <strong className="text-[var(--text)] tabular-nums">{formatBRL(quote.interContaCorrenteTotal)}</strong>
                   </div>
-                  <div className="flex justify-between text-[#414752]">
+                  <div className="flex justify-between text-[var(--text-soft)]">
                     <span>
                       Porquinho Inter (Garantia {activeParams.reservaGar}% + Giro {workingCapitalPct}% + Fixo)
                     </span>
-                    <strong className="tabular-nums">{formatBRL(quote.interPorquinhoTotal)}</strong>
+                    <strong className="text-[var(--text)] tabular-nums">{formatBRL(quote.interPorquinhoTotal)}</strong>
                   </div>
                 </div>
               </>
             )}
 
-            <div className="bg-white rounded-xl p-3 border border-[#D9E0EC]">
-              <label className="block text-[10px] font-bold uppercase text-[#727784] mb-1">
+            <div className="bg-[var(--card)] rounded-xl p-3 border border-[var(--line)]">
+              <label className="block text-[10px] font-bold uppercase text-[var(--muted)] mb-1">
                 Prévia WhatsApp (Automática)
               </label>
               <textarea
                 readOnly
                 rows={5}
                 value={buildWhatsappText()}
-                className="w-full text-[11px] text-[#414752] bg-[#F3F6FB] rounded-lg p-2 border border-[#D9E0EC] resize-none focus:outline-none"
+                className="w-full text-[11px] text-[var(--text-soft)] bg-[var(--bg-soft)] rounded-lg p-2 border border-[var(--line)] resize-none focus:outline-none"
               />
             </div>
 
             {errorBanner && (
-              <div className="rounded-xl bg-[#FEE2E2] border border-[#DC2626]/30 px-3 py-2 text-xs font-semibold text-[#DC2626]">
+              <div className="rounded-xl bg-[var(--err-soft)] border border-[var(--err)]/30 px-3 py-2 text-xs font-semibold text-[var(--err)]">
                 {errorBanner}
               </div>
             )}
@@ -942,7 +942,7 @@ export const FinanceInterSimView: React.FC<FinanceInterSimViewProps> = ({
               <button
                 type="button"
                 onClick={handleConvertClick}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#0056ab] py-2.5 px-4 text-xs font-bold text-white hover:bg-[#1b6fd1] transition-colors cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent)] py-2.5 px-4 text-xs font-bold text-[var(--accent-fg)] hover:brightness-110 transition-all cursor-pointer"
               >
                 <ArrowRightCircle className="w-4 h-4" />
                 <span>Converter em OS Agora</span>
@@ -953,15 +953,15 @@ export const FinanceInterSimView: React.FC<FinanceInterSimViewProps> = ({
               <button
                 type="button"
                 onClick={handleCopyClick}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-white border border-[#D9E0EC] py-2.5 text-xs font-bold text-[#091b36] hover:bg-[#EAF2FD] cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--card)] border border-[var(--line)] py-2.5 text-xs font-bold text-[var(--text)] hover:bg-[var(--accent-soft)] cursor-pointer"
               >
-                {copiedQuote ? <Check className="w-4 h-4 text-[#16A34A]" /> : <Copy className="w-4 h-4" />}
+                {copiedQuote ? <Check className="w-4 h-4 text-[var(--ok)]" /> : <Copy className="w-4 h-4" />}
                 <span>{copiedQuote ? 'Copiado!' : 'Copiar WhatsApp'}</span>
               </button>
               <button
                 type="button"
                 onClick={() => onOpenPix(finalClientPrice, `Orçamento ${model || selectedPreset.nome}`)}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#091b36] py-2.5 text-xs font-bold text-white hover:bg-[#14305a] cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent)]/35 py-2.5 text-xs font-bold text-[var(--accent)] hover:bg-[var(--accent-soft-hover)] cursor-pointer"
               >
                 <QrCode className="w-4 h-4" />
                 <span>Cobrar PIX</span>
@@ -974,25 +974,26 @@ export const FinanceInterSimView: React.FC<FinanceInterSimViewProps> = ({
       {/* Modal de confirmação para prejuízo ou simulação divergente */}
       {confirmAction && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#091b36]/55 backdrop-blur-xs p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-xs p-4"
+          style={{ backgroundColor: 'var(--scrim)' }}
           data-modal-open="true"
           onClick={() => setConfirmAction(null)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-2xl bg-white p-6 border border-[#D9E0EC] shadow-xl space-y-4"
+            className="w-full max-w-md rounded-2xl bg-[var(--card)] p-6 border border-[var(--line)] shadow-xl space-y-4"
           >
             <div className="flex items-start justify-between gap-2">
-              <div className="flex items-center gap-2 text-[#D97706]">
+              <div className="flex items-center gap-2 text-[var(--warn)]">
                 <AlertTriangle className="w-5 h-5 shrink-0" />
-                <h3 className="text-sm font-bold text-[#091b36]">
+                <h3 className="text-sm font-bold text-[var(--text)]">
                   {confirmAction === 'convert' ? 'Confirmar conversão em OS' : 'Confirmar cópia do orçamento'}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setConfirmAction(null)}
-                className="p-1 rounded-lg text-[#727784] hover:bg-[#F3F6FB] cursor-pointer"
+                className="p-1 rounded-lg text-[var(--muted)] hover:bg-[var(--bg-soft)] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1001,7 +1002,7 @@ export const FinanceInterSimView: React.FC<FinanceInterSimViewProps> = ({
               {confirmMessages.map((msg, i) => (
                 <div
                   key={i}
-                  className="rounded-xl bg-[#FFF7E6] border border-[#D97706]/30 p-3 text-xs text-[#414752]"
+                  className="rounded-xl bg-[var(--warn-soft)] border border-[var(--warn)]/30 p-3 text-xs text-[var(--text-soft)]"
                 >
                   {msg}
                 </div>
@@ -1011,7 +1012,7 @@ export const FinanceInterSimView: React.FC<FinanceInterSimViewProps> = ({
               <button
                 type="button"
                 onClick={() => setConfirmAction(null)}
-                className="flex-1 rounded-xl border border-[#D9E0EC] py-2.5 text-xs font-semibold text-[#414752] cursor-pointer"
+                className="flex-1 rounded-xl border border-[var(--line)] bg-[var(--card)] py-2.5 text-xs font-semibold text-[var(--text-soft)] hover:bg-[var(--bg-soft)] cursor-pointer"
               >
                 Voltar e Ajustar
               </button>
@@ -1023,7 +1024,7 @@ export const FinanceInterSimView: React.FC<FinanceInterSimViewProps> = ({
                   if (act === 'copy') void executeCopyWhatsapp();
                   if (act === 'convert') executeConvertToOs();
                 }}
-                className="flex-1 rounded-xl bg-[#0056ab] py-2.5 text-xs font-bold text-white hover:bg-[#1b6fd1] cursor-pointer"
+                className="flex-1 rounded-xl bg-[var(--accent)] py-2.5 text-xs font-bold text-[var(--accent-fg)] hover:brightness-110 cursor-pointer"
               >
                 Continuar Mesmo Assim
               </button>

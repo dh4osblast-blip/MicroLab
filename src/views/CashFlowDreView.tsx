@@ -380,16 +380,16 @@ export const CashFlowDreView: React.FC = () => {
       {/* Header + Period selector */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div>
-          <h1 className="text-lg sm:text-xl font-bold text-[#091b36]">
+          <h1 className="text-lg sm:text-xl font-bold text-[var(--text)]">
             Fluxo de Caixa, DRE &amp; Envelopes Inter
           </h1>
-          <p className="text-xs text-[#727784]">
-            Período: <strong className="text-[#091b36]">{K.per.label}</strong> · Envelopes Banco Inter + Camada 1 (caixa) + Camada 2 (cofre) + Camada 3 (lucro real e equilíbrio 90d)
+          <p className="text-xs text-[var(--muted)]">
+            Período: <strong className="text-[var(--text)]">{K.per.label}</strong> · Envelopes Banco Inter + Camada 1 (caixa) + Camada 2 (cofre) + Camada 3 (lucro real e equilíbrio 90d)
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1 bg-white p-1 rounded-xl border border-[#D9E0EC]">
+          <div className="flex items-center gap-1 bg-[var(--card)] p-1 rounded-xl border border-[var(--line)]">
             {(
               [
                 { id: 'mes', label: 'Mês atual' },
@@ -402,7 +402,7 @@ export const CashFlowDreView: React.FC = () => {
                 type="button"
                 onClick={() => setPeriod(opt.id)}
                 className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap ${
-                  period === opt.id ? 'bg-[#0056ab] text-white' : 'text-[#414752] hover:bg-[#F3F6FB]'
+                  period === opt.id ? 'bg-[var(--accent)] text-[var(--accent-fg)]' : 'text-[var(--text-soft)] hover:bg-[var(--bg-soft)]'
                 }`}
               >
                 {opt.label}
@@ -413,7 +413,7 @@ export const CashFlowDreView: React.FC = () => {
           <button
             type="button"
             onClick={() => setShowGarModal(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#0056ab]/30 bg-[#EAF2FD] px-3 py-2 text-xs font-semibold text-[#0056ab] hover:bg-[#dce9fc] cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-3 py-2 text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft-hover)] cursor-pointer whitespace-nowrap"
           >
             <ShieldCheck className="w-3.5 h-3.5" />
             <span>Gasto de Garantia</span>
@@ -422,25 +422,25 @@ export const CashFlowDreView: React.FC = () => {
           <button
             type="button"
             onClick={syncNow}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#D9E0EC] bg-white px-3 py-2 text-xs font-semibold text-[#091b36] hover:bg-[#F3F6FB] cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-xs font-semibold text-[var(--text)] hover:bg-[var(--bg-soft)] cursor-pointer whitespace-nowrap"
           >
-            <RefreshCw className="w-3.5 h-3.5 text-[#0056ab]" />
+            <RefreshCw className="w-3.5 h-3.5 text-[var(--accent)]" />
             <span>Conciliar</span>
           </button>
 
           <button
             type="button"
             onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#D9E0EC] bg-white px-3 py-2 text-xs font-semibold text-[#091b36] hover:bg-[#F3F6FB] cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-xs font-semibold text-[var(--text)] hover:bg-[var(--bg-soft)] cursor-pointer whitespace-nowrap"
           >
-            <Download className="w-3.5 h-3.5 text-[#0056ab]" />
+            <Download className="w-3.5 h-3.5 text-[var(--accent)]" />
             <span>CSV</span>
           </button>
 
           <button
             type="button"
             onClick={openNewTxModal}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0056ab] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#1b6fd1] cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)] px-3.5 py-2 text-xs font-semibold text-[var(--accent-fg)] hover:brightness-110 cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
             <span>Novo Lançamento</span>
@@ -449,7 +449,7 @@ export const CashFlowDreView: React.FC = () => {
       </div>
 
       {feedbackError && (
-        <div className="rounded-xl border border-[#DC2626]/30 bg-[#FEF2F2] px-4 py-2.5 text-xs text-[#991B1B] flex items-center gap-2">
+        <div className="rounded-xl border border-[var(--err)]/30 bg-[var(--err-soft)] px-4 py-2.5 text-xs text-[var(--err)] flex items-center gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0" />
           <span>{feedbackError}</span>
         </div>
@@ -548,167 +548,167 @@ export const CashFlowDreView: React.FC = () => {
           </div>
         </div>
 
-        <div className="lg:col-span-6 rounded-2xl bg-white p-5 border border-[#D9E0EC] space-y-4">
+        <div className="lg:col-span-6 rounded-2xl bg-[var(--card)] p-5 border border-[var(--line)] space-y-4">
           <div className="flex items-center justify-between gap-2">
             <div>
               <div className="flex items-center gap-2">
-                <PiggyBank className="w-5 h-5 text-[#0056ab]" />
-                <span className="text-xs font-bold uppercase tracking-wider text-[#091b36]">
+                <PiggyBank className="w-5 h-5 text-[var(--accent)]" />
+                <span className="text-xs font-bold uppercase tracking-wider text-[var(--text)]">
                   Porquinho Inter · Reservas Blindadas
                 </span>
               </div>
-              <span className="text-[11px] text-[#727784] block mt-0.5">
+              <span className="text-[11px] text-[var(--muted)] block mt-0.5">
                 Cofre de Garantia + Capital de Giro acumulados
               </span>
             </div>
-            <span className="text-lg font-bold text-[#0056ab] tabular-nums">
+            <span className="text-lg font-bold text-[var(--accent)] tabular-nums">
               {formatBRL(state.interBalances.porquinhoTotal)}
             </span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="rounded-xl bg-[#F3F6FB] p-3.5 border border-[#D9E0EC]">
-              <span className="text-[10px] font-bold uppercase text-[#0056ab] block">
+            <div className="rounded-xl bg-[var(--bg-soft)] p-3.5 border border-[var(--line)]">
+              <span className="text-[10px] font-bold uppercase text-[var(--accent)] block tabular-nums">
                 Envelope 2 · Cofre Garantia ({kAll.cofre.pct.toFixed(1)}%)
               </span>
-              <p className="text-lg font-bold text-[#091b36] tabular-nums mt-1">
+              <p className="text-lg font-bold text-[var(--text)] tabular-nums mt-1">
                 {formatBRL(kAll.saldo2)}
               </p>
-              <span className="text-[10px] text-[#727784] block mt-0.5 tabular-nums">
+              <span className="text-[10px] text-[var(--muted)] block mt-0.5 tabular-nums">
                 Retido {formatBRL(kAll.cofre.acc)}
                 {kAll.garManualIn > 0 ? ` + ${formatBRL(kAll.garManualIn)} aportes` : ''} − Gastos{' '}
                 {formatBRL(kAll.cofre.gastos)} (mês: {formatBRL(kMes.acc2 + kMes.acc2Manual)})
               </span>
             </div>
 
-            <div className="rounded-xl bg-[#F3F6FB] p-3.5 border border-[#D9E0EC]">
-              <span className="text-[10px] font-bold uppercase text-[#16A34A] block">
+            <div className="rounded-xl bg-[var(--bg-soft)] p-3.5 border border-[var(--line)]">
+              <span className="text-[10px] font-bold uppercase text-[var(--ok)] block tabular-nums">
                 Envelope 3 · Giro ({(kAll.pGiro * 100).toFixed(1)}%)
               </span>
-              <p className="text-lg font-bold text-[#091b36] tabular-nums mt-1">
+              <p className="text-lg font-bold text-[var(--text)] tabular-nums mt-1">
                 {formatBRL(kAll.saldo3)}
               </p>
-              <span className="text-[10px] text-[#727784] block mt-0.5 tabular-nums">
+              <span className="text-[10px] text-[var(--muted)] block mt-0.5 tabular-nums">
                 Retido {formatBRL(kAll.giroAcc)}
                 {kAll.giroManualIn > 0 ? ` + ${formatBRL(kAll.giroManualIn)} aportes` : ''} − Saídas{' '}
                 {formatBRL(kAll.giroOut)} (mês: +{formatBRL(kMes.ret3 + kMes.ret3Manual)})
               </span>
             </div>
 
-            <div className="rounded-xl bg-[#F3F6FB] p-3.5 border border-[#D9E0EC]">
-              <span className="text-[10px] font-bold uppercase text-[#414752] block">
+            <div className="rounded-xl bg-[var(--bg-soft)] p-3.5 border border-[var(--line)]">
+              <span className="text-[10px] font-bold uppercase text-[var(--text-soft)] block tabular-nums">
                 Custos Fixos Mensais ({activeFixosCount} ativos)
               </span>
-              <p className="text-lg font-bold text-[#091b36] tabular-nums mt-1">
+              <p className="text-lg font-bold text-[var(--text)] tabular-nums mt-1">
                 {formatBRL(kMes.equilibrio.fixos || state.interBalances.fixedCosts || OFFICIAL_FIXED_COSTS)}
               </p>
-              <span className="text-[10px] text-[#727784] block mt-0.5 tabular-nums">
+              <span className="text-[10px] text-[var(--muted)] block mt-0.5 tabular-nums">
                 Indireto {formatBRL(eff.indirectHourlyRate)}/h ({eff.metrics.billableHours.toFixed(2)}h fat.)
               </span>
             </div>
           </div>
 
           {(kAll.porquinhoManualIn > 0 || kAll.porquinhoOtherOut > 0) && (
-            <div className="rounded-xl bg-[#F3F6FB] border border-[#D9E0EC] px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#414752]">
+            <div className="rounded-xl bg-[var(--bg-soft)] border border-[var(--line)] px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-soft)]">
               <span>Movimentações manuais diretas no Porquinho Inter:</span>
-              <span className="font-semibold tabular-nums text-[#091b36]">
+              <span className="font-semibold tabular-nums text-[var(--text)]">
                 +{formatBRL(kAll.porquinhoManualIn)} aportes/entradas
                 {kAll.porquinhoOtherOut > 0 ? ` · −${formatBRL(kAll.porquinhoOtherOut)} outras saídas` : ''}
               </span>
             </div>
           )}
 
-          <div className="rounded-xl bg-[#EAF2FD]/70 border border-[#0056ab]/20 p-3 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+          <div className="rounded-xl bg-[var(--accent-soft)] border border-[var(--accent)]/20 p-3 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
             <div>
-              <span className="text-[#727784] block">Capacidade Bancada</span>
-              <strong className="text-[#091b36] tabular-nums">
+              <span className="text-[var(--muted)] block">Capacidade Bancada</span>
+              <strong className="text-[var(--text)] tabular-nums">
                 {eff.metrics.weeklyHours}h/sem · {eff.metrics.monthlyHours.toFixed(2)}h/mês
               </strong>
             </div>
             <div>
-              <span className="text-[#727784] block">Faturável ({Math.round((state.cfg.ocup || 0.5) * 100)}%)</span>
-              <strong className="text-[#0056ab] tabular-nums">
+              <span className="text-[var(--muted)] block">Faturável ({Math.round((state.cfg.ocup || 0.5) * 100)}%)</span>
+              <strong className="text-[var(--accent)] tabular-nums">
                 {eff.metrics.billableHours.toFixed(2)} h/mês
               </strong>
             </div>
             <div>
-              <span className="text-[#727784] block">Hora Técnica Ativa</span>
-              <strong className="text-[#091b36] tabular-nums">{formatBRL(eff.hourlyRate)}/h</strong>
+              <span className="text-[var(--muted)] block">Hora Técnica Ativa</span>
+              <strong className="text-[var(--text)] tabular-nums">{formatBRL(eff.hourlyRate)}/h</strong>
             </div>
             <div>
-              <span className="text-[#727784] block">Meta Lucro Serviço</span>
-              <strong className="text-[#16A34A] tabular-nums">{eff.profitMarginPct.toFixed(1)}%</strong>
+              <span className="text-[var(--muted)] block">Meta Lucro Serviço</span>
+              <strong className="text-[var(--ok)] tabular-nums">{eff.profitMarginPct.toFixed(1)}%</strong>
             </div>
           </div>
         </div>
       </section>
 
       {/* CAMADA 1 — Fluxo Operacional de Caixa */}
-      <section className="rounded-2xl bg-white p-5 border border-[#D9E0EC] space-y-4">
+      <section className="rounded-2xl bg-[var(--card)] p-5 border border-[var(--line)] space-y-4">
         <div className="flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-[#0056ab] text-white text-xs font-bold flex items-center justify-center shrink-0">
+          <span className="w-6 h-6 rounded-full bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-bold flex items-center justify-center shrink-0">
             1
           </span>
           <div>
-            <h2 className="text-sm font-bold text-[#091b36]">Fluxo Operacional de Caixa</h2>
-            <p className="text-[11px] text-[#727784]">
+            <h2 className="text-sm font-bold text-[var(--text)]">Fluxo Operacional de Caixa</h2>
+            <p className="text-[11px] text-[var(--muted)]">
               O que entrou e saiu no período pela data do lançamento (inclui OS, PDV, compras e custos fixos)
             </p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-          <div className="rounded-xl bg-[#F3F6FB] p-4 border border-[#D9E0EC] space-y-1.5">
-            <span className="text-[11px] font-semibold text-[#727784] block">Faturamento Bruto Recebido</span>
-            <span className="text-xl font-bold text-[#16A34A] tabular-nums block">{formatBRL(K.bruto)}</span>
+          <div className="rounded-xl bg-[var(--bg-soft)] p-4 border border-[var(--line)] space-y-1.5">
+            <span className="text-[11px] font-semibold text-[var(--muted)] block">Faturamento Bruto Recebido</span>
+            <span className="text-xl font-bold text-[var(--ok)] tabular-nums block">{formatBRL(K.bruto)}</span>
             {K.aportes > 0 && (
-              <span className="text-[11px] text-[#0056ab] font-medium block tabular-nums">
+              <span className="text-[11px] text-[var(--accent)] font-medium block tabular-nums">
                 + {formatBRL(K.aportes)} em aportes / saldo inicial (fora do faturamento)
               </span>
             )}
             {K.dev > 0 && (
-              <span className="text-[11px] text-[#D97706] font-medium block">
+              <span className="text-[11px] text-[var(--warn)] font-medium block tabular-nums">
                 menos {formatBRL(K.dev)} de devoluções e estornos
               </span>
             )}
             {period === 'mes' && Q.metaFat > 0 && (
               <div className="pt-1 space-y-1">
-                <div className="flex justify-between text-[10px] text-[#414752]">
+                <div className="flex justify-between text-[10px] text-[var(--text-soft)]">
                   <span>{metaFatPct}% da meta mensal</span>
-                  <strong className="tabular-nums">{formatBRL(Q.metaFat)}</strong>
+                  <strong className="text-[var(--text)] tabular-nums">{formatBRL(Q.metaFat)}</strong>
                 </div>
-                <div className="h-1.5 rounded-full bg-white overflow-hidden border border-[#D9E0EC]">
-                  <div className="h-full bg-[#16A34A] rounded-full" style={{ width: `${metaFatPct}%` }} />
+                <div className="h-1.5 rounded-full bg-[var(--card)] overflow-hidden border border-[var(--line)]">
+                  <div className="h-full bg-[var(--ok)] rounded-full" style={{ width: `${metaFatPct}%` }} />
                 </div>
               </div>
             )}
           </div>
 
-          <div className="rounded-xl bg-[#F3F6FB] p-4 border border-[#D9E0EC] space-y-1">
-            <span className="text-[11px] font-semibold text-[#727784] block">Despesas Pagas (sem estornos)</span>
-            <span className="text-xl font-bold text-[#DC2626] tabular-nums block">{formatBRL(K.desp)}</span>
-            <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[10px] text-[#414752] pt-1">
+          <div className="rounded-xl bg-[var(--bg-soft)] p-4 border border-[var(--line)] space-y-1">
+            <span className="text-[11px] font-semibold text-[var(--muted)] block">Despesas Pagas (sem estornos)</span>
+            <span className="text-xl font-bold text-[var(--err)] tabular-nums block">{formatBRL(K.desp)}</span>
+            <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[10px] text-[var(--text-soft)] pt-1">
               <span>Peças/insumos:</span>
-              <strong className="text-right tabular-nums">{formatBRL(K.D.pec)}</strong>
+              <strong className="text-right text-[var(--text)] tabular-nums">{formatBRL(K.D.pec)}</strong>
               <span>Estrutura fixa:</span>
-              <strong className="text-right tabular-nums">{formatBRL(K.D.est)}</strong>
+              <strong className="text-right text-[var(--text)] tabular-nums">{formatBRL(K.D.est)}</strong>
               <span>Ferramentas / outros:</span>
-              <strong className="text-right tabular-nums">{formatBRL(K.D.fer + K.D.out)}</strong>
+              <strong className="text-right text-[var(--text)] tabular-nums">{formatBRL(K.D.fer + K.D.out)}</strong>
               <span>Garantia:</span>
-              <strong className="text-right tabular-nums">{formatBRL(K.D.gar)}</strong>
+              <strong className="text-right text-[var(--text)] tabular-nums">{formatBRL(K.D.gar)}</strong>
             </div>
           </div>
 
-          <div className="rounded-xl bg-[#F3F6FB] p-4 border border-[#D9E0EC] space-y-1.5">
-            <span className="text-[11px] font-semibold text-[#727784] block">Saldo Operacional do Período</span>
+          <div className="rounded-xl bg-[var(--bg-soft)] p-4 border border-[var(--line)] space-y-1.5">
+            <span className="text-[11px] font-semibold text-[var(--muted)] block">Saldo Operacional do Período</span>
             <span
               className={`text-xl font-bold tabular-nums block ${
-                K.saldoOp >= 0 ? 'text-[#0056ab]' : 'text-[#DC2626]'
+                K.saldoOp >= 0 ? 'text-[var(--accent)]' : 'text-[var(--err)]'
               }`}
             >
               {formatBRL(K.saldoOp)}
             </span>
-            <span className="text-[11px] text-[#727784] block">
+            <span className="text-[11px] text-[var(--muted)] block tabular-nums">
               entradas ({formatBRL(K.bruto)}) − saídas totais ({formatBRL(K.sai)})
             </span>
           </div>
@@ -716,24 +716,24 @@ export const CashFlowDreView: React.FC = () => {
       </section>
 
       {/* CAMADA 2 — Envelopes Carimbados & Cofre da Reserva de Garantia */}
-      <section className="rounded-2xl bg-white p-5 border border-[#D9E0EC] space-y-4">
+      <section className="rounded-2xl bg-[var(--card)] p-5 border border-[var(--line)] space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className="w-6 h-6 rounded-full bg-[#FF7A00] text-white text-xs font-bold flex items-center justify-center shrink-0">
               2
             </span>
             <div>
-              <h2 className="text-sm font-bold text-[#091b36]">
+              <h2 className="text-sm font-bold text-[var(--text)]">
                 Envelopes Carimbados &amp; Cofre da Reserva de Garantia
               </h2>
-              <p className="text-[11px] text-[#727784]">
+              <p className="text-[11px] text-[var(--muted)] tabular-nums">
                 Dinheiro com dono certo sobre {K.n} OS entregues no período ({formatBRL(K.Rp)} recebidos) + saldos acumulados globais
               </p>
             </div>
           </div>
-          <div className="rounded-xl bg-[#EAF2FD] border border-[#0056ab]/25 px-3 py-1.5 text-xs">
-            <span className="text-[#414752]">Lucro Líquido Disponível (caixa − Porquinho Inter): </span>
-            <strong className={`tabular-nums ${K.disp >= 0 ? 'text-[#0056ab]' : 'text-[#DC2626]'}`}>
+          <div className="rounded-xl bg-[var(--accent-soft)] border border-[var(--accent)]/25 px-3 py-1.5 text-xs">
+            <span className="text-[var(--text-soft)]">Lucro Líquido Disponível (caixa − Porquinho Inter): </span>
+            <strong className={`tabular-nums ${K.disp >= 0 ? 'text-[var(--accent)]' : 'text-[var(--err)]'}`}>
               {formatBRL(K.disp)}
             </strong>
           </div>
@@ -741,164 +741,164 @@ export const CashFlowDreView: React.FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
           {/* Envelope 1 */}
-          <div className="rounded-xl bg-[#F3F6FB] p-4 border border-[#D9E0EC] space-y-2 flex flex-col justify-between">
+          <div className="rounded-xl bg-[var(--bg-soft)] p-4 border border-[var(--line)] space-y-2 flex flex-col justify-between">
             <div className="space-y-1">
               <span className="text-[11px] font-bold uppercase text-[#FF7A00] block">
                 Envelope 1 · Reposição de Peças
               </span>
-              <span className="text-xl font-bold text-[#091b36] tabular-nums block">{formatBRL(K.env1)}</span>
-              <p className="text-[11px] text-[#727784] leading-relaxed">
+              <span className="text-xl font-bold text-[var(--text)] tabular-nums block">{formatBRL(K.env1)}</span>
+              <p className="text-[11px] text-[var(--muted)] leading-relaxed">
                 Peça + frete da peça + consumíveis + itens das {K.n} OS entregues no período (peça do cliente não entra). Capital para repor estoque.
               </p>
             </div>
-            <div className="h-1.5 rounded-full bg-white overflow-hidden border border-[#D9E0EC]">
+            <div className="h-1.5 rounded-full bg-[var(--card)] overflow-hidden border border-[var(--line)]">
               <div className="h-full bg-[#FF7A00] rounded-full" style={{ width: `${shareOfRp(K.env1)}%` }} />
             </div>
           </div>
 
           {/* Envelope 2 — Cofre de Garantia */}
-          <div className="rounded-xl bg-[#EAF2FD]/60 p-4 border border-[#0056ab]/25 space-y-2 flex flex-col justify-between">
+          <div className="rounded-xl bg-[var(--accent-soft)] p-4 border border-[var(--accent)]/25 space-y-2 flex flex-col justify-between">
             <div className="space-y-1">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-bold uppercase text-[#0056ab]">
+                <span className="text-[11px] font-bold uppercase text-[var(--accent)] tabular-nums">
                   Envelope 2 · Cofre de Garantia ({(K.pGar * 100).toFixed(K.pGar * 100 % 1 ? 1 : 0)}%)
                 </span>
-                <PiggyBank className="w-4 h-4 text-[#0056ab]" />
+                <PiggyBank className="w-4 h-4 text-[var(--accent)]" />
               </div>
               <span
                 className={`text-xl font-bold tabular-nums block ${
-                  K.saldo2 >= 0 ? 'text-[#091b36]' : 'text-[#DC2626]'
+                  K.saldo2 >= 0 ? 'text-[var(--text)]' : 'text-[var(--err)]'
                 }`}
               >
                 {formatBRL(K.saldo2)}
               </span>
-              <p className="text-[10px] text-[#414752]">
+              <p className="text-[10px] text-[var(--text-soft)] tabular-nums">
                 Saldo acumulado: {formatBRL(K.cofre.acc)} retidos sobre {formatBRL(K.cofre.base)}
                 {K.garManualIn > 0 ? ` + ${formatBRL(K.garManualIn)} aportes` : ''} − {formatBRL(K.cofre.gastos)} gastos
               </p>
-              <p className="text-[10px] text-[#727784]">
+              <p className="text-[10px] text-[var(--muted)] tabular-nums">
                 No período: retido {formatBRL(K.acc2)}
                 {K.acc2Manual > 0 ? ` + ${formatBRL(K.acc2Manual)} aportes` : ''} · gastos de garantia{' '}
                 {formatBRL(K.gastoGar)}
               </p>
-              <p className="text-[10px] font-semibold text-[#0056ab]">
+              <p className="text-[10px] font-semibold text-[var(--accent)] tabular-nums">
                 Caixa disponível após reservas (Conta Inter): {formatBRL(K.disp)}
               </p>
             </div>
             <button
               type="button"
               onClick={() => setShowGarModal(true)}
-              className="w-full rounded-lg bg-[#0056ab] text-white py-1.5 text-[11px] font-semibold hover:bg-[#1b6fd1] cursor-pointer"
+              className="w-full rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] py-1.5 text-[11px] font-semibold hover:brightness-110 cursor-pointer"
             >
               Registrar gasto de garantia
             </button>
           </div>
 
           {/* Envelope 3 — Capital de Giro */}
-          <div className="rounded-xl bg-[#F3F6FB] p-4 border border-[#D9E0EC] space-y-2 flex flex-col justify-between">
+          <div className="rounded-xl bg-[var(--bg-soft)] p-4 border border-[var(--line)] space-y-2 flex flex-col justify-between">
             <div className="space-y-1">
-              <span className="text-[11px] font-bold uppercase text-[#16A34A] block">
+              <span className="text-[11px] font-bold uppercase text-[var(--ok)] block tabular-nums">
                 Envelope 3 · Capital de Giro ({(K.pGiro * 100).toFixed(K.pGiro * 100 % 1 ? 1 : 0)}%)
               </span>
               <span
                 className={`text-xl font-bold tabular-nums block ${
-                  K.saldo3 >= 0 ? 'text-[#091b36]' : 'text-[#DC2626]'
+                  K.saldo3 >= 0 ? 'text-[var(--text)]' : 'text-[var(--err)]'
                 }`}
               >
                 {formatBRL(K.saldo3)}
               </span>
-              <p className="text-[10px] text-[#414752]">
+              <p className="text-[10px] text-[var(--text-soft)] tabular-nums">
                 Saldo acumulado: {formatBRL(K.giroAcc)} retidos
                 {K.giroManualIn > 0 ? ` + ${formatBRL(K.giroManualIn)} aportes` : ''} − {formatBRL(K.giroOut)} saídas
                 (Ferramentas/Giro).
               </p>
-              <p className="text-[10px] text-[#727784]">
+              <p className="text-[10px] text-[var(--muted)] tabular-nums">
                 No período: retido {formatBRL(K.ret3)}
                 {K.ret3Manual > 0 ? ` + ${formatBRL(K.ret3Manual)} aportes` : ''} · usado em ferramentas/giro{' '}
                 {formatBRL(K.usoFer)}
               </p>
             </div>
-            <div className="h-1.5 rounded-full bg-white overflow-hidden border border-[#D9E0EC]">
-              <div className="h-full bg-[#16A34A] rounded-full" style={{ width: `${shareOfRp(K.ret3)}%` }} />
+            <div className="h-1.5 rounded-full bg-[var(--card)] overflow-hidden border border-[var(--line)]">
+              <div className="h-full bg-[var(--ok)] rounded-full" style={{ width: `${shareOfRp(K.ret3)}%` }} />
             </div>
           </div>
         </div>
       </section>
 
       {/* CAMADA 3 — Resultado Real & Termômetro de Equilíbrio 90d */}
-      <section className="rounded-2xl bg-white p-5 border border-[#D9E0EC] space-y-4">
+      <section className="rounded-2xl bg-[var(--card)] p-5 border border-[var(--line)] space-y-4">
         <div className="flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-[#16A34A] text-white text-xs font-bold flex items-center justify-center shrink-0">
+          <span className="w-6 h-6 rounded-full bg-[var(--ok)] text-[var(--ok-fg)] text-xs font-bold flex items-center justify-center shrink-0">
             3
           </span>
           <div>
-            <h2 className="text-sm font-bold text-[#091b36]">
+            <h2 className="text-sm font-bold text-[var(--text)]">
               Resultado Real &amp; Termômetro de Equilíbrio 90d
             </h2>
-            <p className="text-[11px] text-[#727784]">
+            <p className="text-[11px] text-[var(--muted)]">
               Apuração do lucro real da MicroLab após peças, taxas, estrutura fixa, pró-labore e envelopes
             </p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-          <div className="rounded-xl bg-[#F3F6FB] p-4 border border-[#D9E0EC] space-y-1">
-            <span className="text-[11px] font-semibold text-[#727784] block">
+          <div className="rounded-xl bg-[var(--bg-soft)] p-4 border border-[var(--line)] space-y-1">
+            <span className="text-[11px] font-semibold text-[var(--muted)] block">
               Pró-labore Produzido no Período
             </span>
-            <span className="text-xl font-bold text-[#091b36] tabular-nums block">{formatBRL(K.prol)}</span>
-            <span className="text-[11px] text-[#727784] block">
+            <span className="text-xl font-bold text-[var(--text)] tabular-nums block">{formatBRL(K.prol)}</span>
+            <span className="text-[11px] text-[var(--muted)] block">
               horas das OS entregues × hora técnica de cada OS
             </span>
           </div>
 
-          <div className="rounded-xl bg-[#F3F6FB] p-4 border border-[#D9E0EC] space-y-1">
-            <span className="text-[11px] font-semibold text-[#727784] block">
+          <div className="rounded-xl bg-[var(--bg-soft)] p-4 border border-[var(--line)] space-y-1">
+            <span className="text-[11px] font-semibold text-[var(--muted)] block">
               Lucro Líquido da Empresa
             </span>
             <span
               className={`text-xl font-bold tabular-nums block ${
-                K.lucro >= 0 ? 'text-[#16A34A]' : 'text-[#DC2626]'
+                K.lucro >= 0 ? 'text-[var(--ok)]' : 'text-[var(--err)]'
               }`}
             >
               {formatBRL(K.lucro)}
             </span>
-            <span className="text-[11px] text-[#727784] block">
+            <span className="text-[11px] text-[var(--muted)] block">
               sobra livre para o caixa após pró-labore e envelopes
             </span>
           </div>
 
           {/* Termômetro do Ponto de Equilíbrio */}
-          <div className="rounded-xl bg-[#F3F6FB] p-4 border border-[#D9E0EC] space-y-2">
+          <div className="rounded-xl bg-[var(--bg-soft)] p-4 border border-[var(--line)] space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-semibold text-[#727784]">Termômetro do Equilíbrio</span>
-              <Target className="w-4 h-4 text-[#0056ab]" />
+              <span className="text-[11px] font-semibold text-[var(--muted)]">Termômetro do Equilíbrio</span>
+              <Target className="w-4 h-4 text-[var(--accent)]" />
             </div>
 
             {K.per.all ? (
               <div className="space-y-1">
-                <span className="text-sm font-bold text-[#091b36] block">
+                <span className="text-sm font-bold text-[var(--text)] block tabular-nums">
                   Meta mensal: {formatBRL(Q.meta)}
                 </span>
-                <p className="text-[11px] text-[#727784]">
-                  Selecione <strong>Mês atual</strong> ou <strong>Mês anterior</strong> para ver quantas OS faltam no mês. Em 90d: {Q.feitas} OS concluídas este mês · {Q.necessarias ?? '—'} necessárias · cabem {Q.cabem ?? '—'} OS em {Q.horasFat.toFixed(1)}h.
+                <p className="text-[11px] text-[var(--muted)] tabular-nums">
+                  Selecione <strong className="text-[var(--text)]">Mês atual</strong> ou <strong className="text-[var(--text)]">Mês anterior</strong> para ver quantas OS faltam no mês. Em 90d: {Q.feitas} OS concluídas este mês · {Q.necessarias ?? '—'} necessárias · cabem {Q.cabem ?? '—'} OS em {Q.horasFat.toFixed(1)}h.
                 </p>
               </div>
             ) : (
               <>
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-xl font-bold text-[#091b36]">
+                  <span className="text-xl font-bold text-[var(--text)] tabular-nums">
                     {K.falta === null ? '—' : K.falta === 0 ? 'Atingido' : `Faltam ${K.falta} OS`}
                   </span>
-                  <span className="text-xs font-bold text-[#0056ab] tabular-nums">{cobPct}%</span>
+                  <span className="text-xs font-bold text-[var(--accent)] tabular-nums">{cobPct}%</span>
                 </div>
-                <div className="h-2 rounded-full bg-white overflow-hidden border border-[#D9E0EC]">
+                <div className="h-2 rounded-full bg-[var(--card)] overflow-hidden border border-[var(--line)]">
                   <div
-                    className={`h-full rounded-full ${cobPct >= 100 ? 'bg-[#16A34A]' : 'bg-[#0056ab]'}`}
+                    className={`h-full rounded-full ${cobPct >= 100 ? 'bg-[var(--ok)]' : 'bg-[var(--accent)]'}`}
                     style={{ width: `${cobPct}%` }}
                   />
                 </div>
-                <p className="text-[10px] text-[#414752] leading-relaxed">
+                <p className="text-[10px] text-[var(--text-soft)] leading-relaxed tabular-nums">
                   Meta {formatBRL(K.meta)} (Fixos {formatBRL(Q.fixos)} + Pró-labore {formatBRL(Number(state.cfg.proLabore) || 0)}). Coberto {formatBRL(K.contrib)}.
                   {K.falta !== null && K.falta > 0 && K.avg > 0
                     ? ` OS média cobre ~${formatBRL(K.avg)}${K.n === 0 ? ' (estimativa)' : ''}.`
@@ -910,83 +910,83 @@ export const CashFlowDreView: React.FC = () => {
         </div>
 
         {/* Bloco detalhado Equilibrio 90d */}
-        <div className="rounded-xl bg-[#EAF2FD]/50 border border-[#0056ab]/20 p-3.5 grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
+        <div className="rounded-xl bg-[var(--accent-soft)] border border-[var(--accent)]/20 p-3.5 grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
           <div>
-            <span className="text-[10px] text-[#727784] block">Concluídas no mês</span>
-            <strong className="text-sm text-[#091b36] tabular-nums">{Q.feitas} OS</strong>
+            <span className="text-[10px] text-[var(--muted)] block">Concluídas no mês</span>
+            <strong className="text-sm text-[var(--text)] tabular-nums">{Q.feitas} OS</strong>
           </div>
           <div>
-            <span className="text-[10px] text-[#727784] block">Necessárias p/ equilíbrio</span>
-            <strong className="text-sm text-[#0056ab] tabular-nums">
+            <span className="text-[10px] text-[var(--muted)] block">Necessárias p/ equilíbrio</span>
+            <strong className="text-sm text-[var(--accent)] tabular-nums">
               {Q.necessarias !== null ? `${Q.necessarias} OS` : '—'}
             </strong>
           </div>
           <div>
-            <span className="text-[10px] text-[#727784] block">Faltam (Equilíbrio 90d)</span>
-            <strong className="text-sm text-[#091b36] tabular-nums">
+            <span className="text-[10px] text-[var(--muted)] block">Faltam (Equilíbrio 90d)</span>
+            <strong className="text-sm text-[var(--text)] tabular-nums">
               {Q.faltam !== null ? (Q.faltam === 0 ? 'Meta batida' : `${Q.faltam} OS`) : '—'}
             </strong>
           </div>
           <div>
-            <span className="text-[10px] text-[#727784] block">Capacidade da bancada</span>
-            <strong className="text-sm text-[#091b36] tabular-nums">
+            <span className="text-[10px] text-[var(--muted)] block">Capacidade da bancada</span>
+            <strong className="text-sm text-[var(--text)] tabular-nums">
               {Q.cabem !== null ? `${Q.cabem} OS` : '—'} ({Q.horasFat.toFixed(1)}h)
             </strong>
           </div>
           <div>
-            <span className="text-[10px] text-[#727784] block">
+            <span className="text-[10px] text-[var(--muted)] block">
               Base 90d ({Q.estimado ? 'Estimativa Ajustes' : `${Q.sampleCount90d} OS`})
             </span>
-            <strong className="text-sm text-[#16A34A] tabular-nums">
+            <strong className="text-sm text-[var(--ok)] tabular-nums">
               Ticket {formatBRL(Q.ticket)} · Contrib. {formatBRL(Q.contrib)}
             </strong>
           </div>
         </div>
 
         {/* Waterfall */}
-        <div className="rounded-xl bg-[#F3F6FB] border border-[#D9E0EC] p-3.5 divide-y divide-[#D9E0EC] text-xs">
+        <div className="rounded-xl bg-[var(--bg-soft)] border border-[var(--line)] p-3.5 divide-y divide-[var(--line)] text-xs">
           <div className="py-1.5 flex justify-between">
-            <span className="text-[#414752]">Recebido de serviço e itens (OS entregues no período)</span>
-            <strong className="text-[#091b36] tabular-nums">{formatBRL(K.Rp)}</strong>
+            <span className="text-[var(--text-soft)]">Recebido de serviço e itens (OS entregues no período)</span>
+            <strong className="text-[var(--text)] tabular-nums">{formatBRL(K.Rp)}</strong>
           </div>
           <div className="py-1.5 flex justify-between">
-            <span className="text-[#414752]">− Peças e consumíveis (Envelope 1)</span>
-            <strong className="text-[#DC2626] tabular-nums">{formatBRL(K.env1)}</strong>
+            <span className="text-[var(--text-soft)]">− Peças e consumíveis (Envelope 1)</span>
+            <strong className="text-[var(--err)] tabular-nums">{formatBRL(K.env1)}</strong>
           </div>
           <div className="py-1.5 flex justify-between">
-            <span className="text-[#414752]">− Taxa de recebimento ({(K.pPag * 100).toFixed(1)}%)</span>
-            <strong className="text-[#DC2626] tabular-nums">{formatBRL(K.tPag)}</strong>
+            <span className="text-[var(--text-soft)]">− Taxa de recebimento ({(K.pPag * 100).toFixed(1)}%)</span>
+            <strong className="text-[var(--err)] tabular-nums">{formatBRL(K.tPag)}</strong>
           </div>
           <div className="py-1.5 flex justify-between">
-            <span className="text-[#414752]">− Estrutura fixa e outras despesas pagas</span>
-            <strong className="text-[#DC2626] tabular-nums">{formatBRL(K.D.est + K.D.out)}</strong>
+            <span className="text-[var(--text-soft)]">− Estrutura fixa e outras despesas pagas</span>
+            <strong className="text-[var(--err)] tabular-nums">{formatBRL(K.D.est + K.D.out)}</strong>
           </div>
           <div className="py-1.5 flex justify-between">
-            <span className="text-[#414752]">− Pró-labore produzido</span>
-            <strong className="text-[#DC2626] tabular-nums">{formatBRL(K.prol)}</strong>
+            <span className="text-[var(--text-soft)]">− Pró-labore produzido</span>
+            <strong className="text-[var(--err)] tabular-nums">{formatBRL(K.prol)}</strong>
           </div>
           <div className="py-1.5 flex justify-between">
-            <span className="text-[#414752]">− Reserva de garantia (Envelope 2)</span>
-            <strong className="text-[#DC2626] tabular-nums">{formatBRL(K.acc2)}</strong>
+            <span className="text-[var(--text-soft)]">− Reserva de garantia (Envelope 2)</span>
+            <strong className="text-[var(--err)] tabular-nums">{formatBRL(K.acc2)}</strong>
           </div>
           <div className="py-1.5 flex justify-between">
-            <span className="text-[#414752]">− Reserva de capital de giro (Envelope 3)</span>
-            <strong className="text-[#DC2626] tabular-nums">{formatBRL(K.ret3)}</strong>
+            <span className="text-[var(--text-soft)]">− Reserva de capital de giro (Envelope 3)</span>
+            <strong className="text-[var(--err)] tabular-nums">{formatBRL(K.ret3)}</strong>
           </div>
           <div className="pt-2 flex justify-between font-bold text-sm">
-            <span className="text-[#091b36]">= Lucro líquido da empresa</span>
-            <span className={`tabular-nums ${K.lucro >= 0 ? 'text-[#16A34A]' : 'text-[#DC2626]'}`}>
+            <span className="text-[var(--text)]">= Lucro líquido da empresa</span>
+            <span className={`tabular-nums ${K.lucro >= 0 ? 'text-[var(--ok)]' : 'text-[var(--err)]'}`}>
               {formatBRL(K.lucro)}
             </span>
           </div>
         </div>
 
-        <details className="rounded-xl border border-[#D9E0EC] bg-[#F3F6FB]/50 px-3.5 py-2.5 text-xs text-[#414752]">
-          <summary className="font-semibold text-[#091b36] cursor-pointer inline-flex items-center gap-1.5">
-            <Info className="w-3.5 h-3.5 text-[#0056ab]" />
+        <details className="rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3.5 py-2.5 text-xs text-[var(--text-soft)]">
+          <summary className="font-semibold text-[var(--text)] cursor-pointer inline-flex items-center gap-1.5">
+            <Info className="w-3.5 h-3.5 text-[var(--accent)]" />
             <span>Como estes números são calculados (sem dupla contagem)</span>
           </summary>
-          <p className="mt-2 text-[11px] text-[#727784] leading-relaxed">
+          <p className="mt-2 text-[11px] text-[var(--muted)] leading-relaxed">
             Receita = parte já recebida de serviço + itens − desconto das OS entregues no período (sem taxa de entrega). Lucro = receita − Envelope 1 − taxa de recebimento − estrutura fixa e outras despesas pagas − pró-labore produzido − reserva de garantia − reserva de capital de giro. Peças, garantia e ferramentas pagas pelo caixa não são descontadas de novo: já estão nos Envelopes 1, 2 e 3. O custo indireto por hora da OS não entra aqui porque a estrutura fixa é contada pelo que foi pago de fato.
           </p>
         </details>
@@ -994,77 +994,77 @@ export const CashFlowDreView: React.FC = () => {
 
       {/* Indicadores Auxiliares (Taxa Aprovação + Clientes Inativos +90d + Saldo Comprometido) */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-        <div className="rounded-2xl bg-white p-4 border border-[#D9E0EC] flex items-center justify-between">
+        <div className="rounded-2xl bg-[var(--card)] p-4 border border-[var(--line)] flex items-center justify-between">
           <div>
-            <span className="text-[11px] font-semibold text-[#727784] block">Aprovação de Orçamentos</span>
-            <span className="text-xl font-bold text-[#091b36] tabular-nums">
+            <span className="text-[11px] font-semibold text-[var(--muted)] block">Aprovação de Orçamentos</span>
+            <span className="text-xl font-bold text-[var(--text)] tabular-nums">
               {approvalRate === null ? '—' : `${Math.round(approvalRate * 100)}%`}
             </span>
-            <span className="text-[11px] text-[#727784] block">aprovados ÷ (aprovados + cancelados)</span>
+            <span className="text-[11px] text-[var(--muted)] block">aprovados ÷ (aprovados + cancelados)</span>
           </div>
-          <Layers className="w-8 h-8 text-[#0056ab]/30" />
+          <Layers className="w-8 h-8 text-[var(--accent)]/30" />
         </div>
 
-        <div className="rounded-2xl bg-white p-4 border border-[#D9E0EC] flex items-center justify-between gap-3">
+        <div className="rounded-2xl bg-[var(--card)] p-4 border border-[var(--line)] flex items-center justify-between gap-3">
           <div>
-            <span className="text-[11px] font-semibold text-[#727784] block">Clientes Inativos (+90 dias)</span>
-            <span className="text-xl font-bold text-[#091b36] tabular-nums">{inactiveClients.length}</span>
-            <span className="text-[11px] text-[#727784] block">sem OS ou venda PDV nos últimos 90 dias</span>
+            <span className="text-[11px] font-semibold text-[var(--muted)] block">Clientes Inativos (+90 dias)</span>
+            <span className="text-xl font-bold text-[var(--text)] tabular-nums">{inactiveClients.length}</span>
+            <span className="text-[11px] text-[var(--muted)] block">sem OS ou venda PDV nos últimos 90 dias</span>
           </div>
           {inactiveClients.length > 0 ? (
             <button
               type="button"
               onClick={() => setShowInativosModal(true)}
-              className="rounded-xl bg-[#EAF2FD] px-3 py-2 text-xs font-semibold text-[#0056ab] hover:bg-[#dce9fc] cursor-pointer shrink-0"
+              className="rounded-xl bg-[var(--accent-soft)] px-3 py-2 text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft-hover)] cursor-pointer shrink-0"
             >
               Ver lista
             </button>
           ) : (
-            <Users className="w-8 h-8 text-[#16A34A]/30" />
+            <Users className="w-8 h-8 text-[var(--ok)]/30" />
           )}
         </div>
 
-        <div className="rounded-2xl bg-white p-4 border border-[#D9E0EC] flex items-center justify-between gap-3">
+        <div className="rounded-2xl bg-[var(--card)] p-4 border border-[var(--line)] flex items-center justify-between gap-3">
           <div>
-            <span className="text-[11px] font-semibold text-[#727784] block">
+            <span className="text-[11px] font-semibold text-[var(--muted)] block">
               Saldo Comprometido (A Pagar)
             </span>
             <span
               className={`text-xl font-bold tabular-nums ${
-                payablesSummary.overdueBills.length > 0 ? 'text-[#DC2626]' : 'text-[#091b36]'
+                payablesSummary.overdueBills.length > 0 ? 'text-[var(--err)]' : 'text-[var(--text)]'
               }`}
             >
               {formatBRL(payablesSummary.saldoComprometido)}
             </span>
-            <span className="text-[11px] text-[#727784] block tabular-nums">
+            <span className="text-[11px] text-[var(--muted)] block tabular-nums">
               {payablesSummary.pendingBills.length} pendente(s) ·{' '}
               {payablesSummary.overdueBills.length} vencida(s) ·{' '}
               {payablesSummary.dueTodayBills.length} hoje
             </span>
           </div>
-          <CalendarClock className="w-8 h-8 text-[#D97706]/40 shrink-0" />
+          <CalendarClock className="w-8 h-8 text-[var(--warn)]/40 shrink-0" />
         </div>
       </div>
 
       {/* Contas a Pagar + Ranking Serviços Mais Executados (v1.5 Cortex) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <section className="lg:col-span-7 rounded-2xl bg-white p-5 border border-[#D9E0EC] space-y-3.5">
+        <section className="lg:col-span-7 rounded-2xl bg-[var(--card)] p-5 border border-[var(--line)] space-y-3.5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <div className="flex items-center gap-2">
-                <CalendarClock className="w-4 h-4 text-[#0056ab]" />
-                <h2 className="text-sm font-bold text-[#091b36]">
+                <CalendarClock className="w-4 h-4 text-[var(--accent)]" />
+                <h2 className="text-sm font-bold text-[var(--text)]">
                   Contas a Pagar ({payablesSummary.pendingBills.length} pendentes)
                 </h2>
               </div>
-              <p className="text-[11px] text-[#727784]">
+              <p className="text-[11px] text-[var(--muted)]">
                 Boletos, fornecedores e despesas agendadas. Ao dar baixa, lança saída única no caixa (sem dupla contagem).
               </p>
             </div>
             <button
               type="button"
               onClick={() => setShowPayableModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0056ab] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1b6fd1] cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-fg)] hover:brightness-110 cursor-pointer whitespace-nowrap shrink-0"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Nova Conta a Pagar</span>
@@ -1079,8 +1079,8 @@ export const CashFlowDreView: React.FC = () => {
                 onClick={() => setPayablesFilter(tab)}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer ${
                   payablesFilter === tab
-                    ? 'bg-[#0056ab] text-white'
-                    : 'bg-[#F3F6FB] text-[#414752] hover:text-[#091b36]'
+                    ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
+                    : 'bg-[var(--bg-soft)] text-[var(--text-soft)] hover:text-[var(--text)]'
                 }`}
               >
                 {tab}
@@ -1088,7 +1088,7 @@ export const CashFlowDreView: React.FC = () => {
             ))}
           </div>
 
-          <div className="divide-y divide-[#D9E0EC] max-h-80 overflow-y-auto pr-1">
+          <div className="divide-y divide-[var(--line)] max-h-80 overflow-y-auto pr-1">
             {filteredPayables.map((bill) => {
               const days = diasAteIso(bill.vencimento, todayIso);
               const isOverdue = bill.status === 'Pendente' && days !== null && days < 0;
@@ -1100,41 +1100,41 @@ export const CashFlowDreView: React.FC = () => {
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <p className="text-xs font-bold text-[#091b36] truncate">{bill.descricao}</p>
-                        <span className="px-1.5 py-0.5 rounded bg-[#F3F6FB] border border-[#D9E0EC] text-[10px] font-semibold text-[#414752]">
+                        <p className="text-xs font-bold text-[var(--text)] truncate">{bill.descricao}</p>
+                        <span className="px-1.5 py-0.5 rounded bg-[var(--bg-soft)] border border-[var(--line)] text-[10px] font-semibold text-[var(--text-soft)]">
                           {bill.categoria}
                         </span>
                         {bill.purchaseId && (
-                          <span className="px-1.5 py-0.5 rounded bg-[#EAF2FD] text-[#0056ab] text-[10px] font-semibold">
+                          <span className="px-1.5 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent)] text-[10px] font-semibold">
                             Compra vinculada (não duplicada no caixa)
                           </span>
                         )}
                         {bill.status === 'Pago' ? (
-                          <span className="px-1.5 py-0.5 rounded bg-[#DCFCE7] text-[#16A34A] text-[10px] font-bold">
+                          <span className="px-1.5 py-0.5 rounded bg-[var(--ok-soft)] text-[var(--ok)] text-[10px] font-bold">
                             Paga {bill.dataPagamento ? `em ${formatDateBR(bill.dataPagamento)}` : ''}
                           </span>
                         ) : isOverdue ? (
-                          <span className="px-1.5 py-0.5 rounded bg-[#FEE2E2] text-[#DC2626] text-[10px] font-bold">
+                          <span className="px-1.5 py-0.5 rounded bg-[var(--err-soft)] text-[var(--err)] text-[10px] font-bold tabular-nums">
                             Vencida há {-days!}d
                           </span>
                         ) : isDueToday ? (
-                          <span className="px-1.5 py-0.5 rounded bg-[#FFF7E6] text-[#D97706] text-[10px] font-bold">
+                          <span className="px-1.5 py-0.5 rounded bg-[var(--warn-soft)] text-[var(--warn)] text-[10px] font-bold">
                             Vence hoje
                           </span>
                         ) : (
-                          <span className="px-1.5 py-0.5 rounded bg-[#F3F6FB] text-[#414752] text-[10px] font-medium">
+                          <span className="px-1.5 py-0.5 rounded bg-[var(--bg-soft)] text-[var(--text-soft)] text-[10px] font-medium tabular-nums">
                             Venc. {formatDateBR(bill.vencimento)}
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] text-[#727784] mt-0.5 truncate">
+                      <p className="text-[11px] text-[var(--muted)] mt-0.5 truncate tabular-nums">
                         {bill.fornecedor ? `Fornecedor: ${bill.fornecedor} · ` : ''}
                         Vencimento: {formatDateBR(bill.vencimento)}
                       </p>
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-xs font-bold text-[#091b36] tabular-nums">
+                      <span className="text-xs font-bold text-[var(--text)] tabular-nums">
                         {formatBRL(bill.valor)}
                       </span>
                       {bill.status === 'Pendente' && !isSettling && (
@@ -1150,7 +1150,7 @@ export const CashFlowDreView: React.FC = () => {
                                 : 'PIX'
                             );
                           }}
-                          className="inline-flex items-center gap-1 rounded-lg bg-[#16A34A] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#15803d] cursor-pointer"
+                          className="inline-flex items-center gap-1 rounded-lg bg-[var(--ok)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ok-fg)] hover:brightness-110 cursor-pointer"
                         >
                           <Check className="w-3 h-3" />
                           <span>Dar Baixa</span>
@@ -1161,7 +1161,7 @@ export const CashFlowDreView: React.FC = () => {
                           type="button"
                           onClick={() => setConfirmDeleteBillId(bill.id)}
                           title="Excluir conta a pagar"
-                          className="p-1 rounded-lg text-[#727784] hover:text-[#DC2626] hover:bg-[#FEE2E2]/50 cursor-pointer"
+                          className="p-1 rounded-lg text-[var(--muted)] hover:text-[var(--err)] hover:bg-[var(--err-soft)] cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -1170,13 +1170,13 @@ export const CashFlowDreView: React.FC = () => {
                   </div>
 
                   {isSettling && (
-                    <div className="rounded-xl border border-[#16A34A]/30 bg-[#DCFCE7]/40 p-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                    <div className="rounded-xl border border-[var(--ok)]/30 bg-[var(--ok-soft)] p-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
                       <div className="flex items-center gap-2">
-                        <span className="font-semibold text-[#091b36]">Canal do pagamento:</span>
+                        <span className="font-semibold text-[var(--text)]">Canal do pagamento:</span>
                         <select
                           value={settleChannel}
                           onChange={(e) => setSettleChannel(e.target.value as CashTransaction['channel'])}
-                          className="rounded-lg border border-[#D9E0EC] bg-white px-2 py-1 text-xs font-semibold text-[#091b36]"
+                          className="rounded-lg border border-[var(--line)] bg-[var(--card)] px-2 py-1 text-xs font-semibold text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                         >
                           <option value="PIX">PIX</option>
                           <option value="Dinheiro">Dinheiro</option>
@@ -1188,14 +1188,14 @@ export const CashFlowDreView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setSettlingBillId(null)}
-                          className="rounded-lg border border-[#D9E0EC] bg-white px-2.5 py-1 font-semibold text-[#414752] cursor-pointer"
+                          className="rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1 font-semibold text-[var(--text-soft)] hover:bg-[var(--bg-soft)] cursor-pointer"
                         >
                           Cancelar
                         </button>
                         <button
                           type="button"
                           onClick={() => handleConfirmSettleBill(bill.id)}
-                          className="rounded-lg bg-[#16A34A] px-2.5 py-1 font-semibold text-white hover:bg-[#15803d] cursor-pointer"
+                          className="rounded-lg bg-[var(--ok)] px-2.5 py-1 font-semibold text-[var(--ok-fg)] hover:brightness-110 cursor-pointer"
                         >
                           Confirmar Pagamento
                         </button>
@@ -1204,15 +1204,15 @@ export const CashFlowDreView: React.FC = () => {
                   )}
 
                   {isConfirmingDel && (
-                    <div className="rounded-xl border border-[#DC2626]/30 bg-[#FEF2F2] p-2.5 flex items-center justify-between gap-2 text-[11px]">
-                      <span className="font-semibold text-[#991B1B]">
+                    <div className="rounded-xl border border-[var(--err)]/30 bg-[var(--err-soft)] p-2.5 flex items-center justify-between gap-2 text-[11px]">
+                      <span className="font-semibold text-[var(--err)]">
                         Remover este agendamento de Contas a Pagar?
                       </span>
                       <div className="flex items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteBillId(null)}
-                          className="rounded-lg border border-[#D9E0EC] bg-white px-2.5 py-1 font-semibold text-[#414752] cursor-pointer"
+                          className="rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1 font-semibold text-[var(--text-soft)] hover:bg-[var(--bg-soft)] cursor-pointer"
                         >
                           Cancelar
                         </button>
@@ -1222,7 +1222,7 @@ export const CashFlowDreView: React.FC = () => {
                             deletePayableBill(bill.id);
                             setConfirmDeleteBillId(null);
                           }}
-                          className="rounded-lg bg-[#DC2626] px-2.5 py-1 font-semibold text-white hover:bg-[#B91C1C] cursor-pointer"
+                          className="rounded-lg bg-[var(--err)] px-2.5 py-1 font-semibold text-[var(--err-fg)] hover:brightness-110 cursor-pointer"
                         >
                           Excluir
                         </button>
@@ -1233,20 +1233,20 @@ export const CashFlowDreView: React.FC = () => {
               );
             })}
             {filteredPayables.length === 0 && (
-              <div className="py-8 text-center text-xs text-[#727784]">
+              <div className="py-8 text-center text-xs text-[var(--muted)]">
                 Nenhuma conta a pagar neste filtro.
               </div>
             )}
           </div>
         </section>
 
-        <section className="lg:col-span-5 rounded-2xl bg-white p-5 border border-[#D9E0EC] space-y-3.5">
+        <section className="lg:col-span-5 rounded-2xl bg-[var(--card)] p-5 border border-[var(--line)] space-y-3.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Award className="w-4 h-4 text-[#0056ab]" />
+              <Award className="w-4 h-4 text-[var(--accent)]" />
               <div>
-                <h2 className="text-sm font-bold text-[#091b36]">Serviços Mais Executados</h2>
-                <p className="text-[11px] text-[#727784]">
+                <h2 className="text-sm font-bold text-[var(--text)]">Serviços Mais Executados</h2>
+                <p className="text-[11px] text-[var(--muted)]">
                   Ranking real por quantidade, faturamento e ticket médio (OS entregues)
                 </p>
               </div>
@@ -1257,27 +1257,27 @@ export const CashFlowDreView: React.FC = () => {
             {topServices.slice(0, 8).map((row, idx) => (
               <div
                 key={row.key}
-                className="rounded-xl bg-[#F3F6FB] border border-[#D9E0EC] px-3 py-2.5 flex items-center justify-between gap-3"
+                className="rounded-xl bg-[var(--bg-soft)] border border-[var(--line)] px-3 py-2.5 flex items-center justify-between gap-3"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="w-6 h-6 rounded-lg bg-[#EAF2FD] text-[#0056ab] text-[11px] font-bold flex items-center justify-center shrink-0 tabular-nums">
+                  <span className="w-6 h-6 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] text-[11px] font-bold flex items-center justify-center shrink-0 tabular-nums">
                     {idx + 1}º
                   </span>
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-[#091b36] truncate">{row.name}</p>
-                    <p className="text-[10.5px] text-[#727784] tabular-nums">
+                    <p className="text-xs font-bold text-[var(--text)] truncate">{row.name}</p>
+                    <p className="text-[10.5px] text-[var(--muted)] tabular-nums">
                       {row.count} {row.count === 1 ? 'OS entregue' : 'OS entregues'} · Ticket médio{' '}
                       {formatBRL(row.avgTicket)}
                     </p>
                   </div>
                 </div>
-                <span className="text-xs font-bold text-[#16A34A] tabular-nums shrink-0">
+                <span className="text-xs font-bold text-[var(--ok)] tabular-nums shrink-0">
                   {formatBRL(row.totalRevenue)}
                 </span>
               </div>
             ))}
             {topServices.length === 0 && (
-              <div className="py-8 text-center text-xs text-[#727784]">
+              <div className="py-8 text-center text-xs text-[var(--muted)]">
                 Nenhuma OS entregue registrada ainda para compor o ranking.
               </div>
             )}
@@ -1287,9 +1287,9 @@ export const CashFlowDreView: React.FC = () => {
 
       {/* Ledger + Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <div className="lg:col-span-8 rounded-2xl bg-white p-5 border border-[#D9E0EC] space-y-4">
+        <div className="lg:col-span-8 rounded-2xl bg-[var(--card)] p-5 border border-[var(--line)] space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <h2 className="text-sm font-bold text-[#091b36]">
+            <h2 className="text-sm font-bold text-[var(--text)]">
               Lançamentos do Período ({periodLedger.length})
             </h2>
             <div className="flex items-center gap-1 overflow-x-auto">
@@ -1300,8 +1300,8 @@ export const CashFlowDreView: React.FC = () => {
                   onClick={() => setChannelFilter(ch)}
                   className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer whitespace-nowrap ${
                     channelFilter === ch
-                      ? 'bg-[#0056ab] text-white'
-                      : 'bg-[#F3F6FB] text-[#414752]'
+                      ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
+                      : 'bg-[var(--bg-soft)] text-[var(--text-soft)] hover:text-[var(--text)]'
                   }`}
                 >
                   {ch}
@@ -1310,7 +1310,7 @@ export const CashFlowDreView: React.FC = () => {
             </div>
           </div>
 
-          <div className="divide-y divide-[#D9E0EC]">
+          <div className="divide-y divide-[var(--line)]">
             {periodLedger.map((tx) => {
               const iso = resolveTransactionIsoDate(tx);
               const isConfirmingDel = confirmDeleteTxId === tx.id;
@@ -1321,8 +1321,8 @@ export const CashFlowDreView: React.FC = () => {
                       <div
                         className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
                           tx.type === 'in'
-                            ? 'bg-[#DCFCE7] text-[#16A34A]'
-                            : 'bg-[#FEE2E2] text-[#DC2626]'
+                            ? 'bg-[var(--ok-soft)] text-[var(--ok)]'
+                            : 'bg-[var(--err-soft)] text-[var(--err)]'
                         }`}
                       >
                         {tx.type === 'in' ? (
@@ -1333,18 +1333,18 @@ export const CashFlowDreView: React.FC = () => {
                       </div>
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <p className="text-xs font-bold text-[#091b36] truncate">{tx.title}</p>
-                          <span className="px-1.5 py-0.5 rounded bg-[#F3F6FB] border border-[#D9E0EC] text-[10px] font-mono text-[#414752] shrink-0">
+                          <p className="text-xs font-bold text-[var(--text)] truncate">{tx.title}</p>
+                          <span className="px-1.5 py-0.5 rounded bg-[var(--bg-soft)] border border-[var(--line)] text-[10px] font-mono text-[var(--text-soft)] shrink-0">
                             {tx.tag}
                           </span>
-                          <span className="px-1.5 py-0.5 rounded bg-[#EAF2FD] text-[#0056ab] text-[10px] font-semibold shrink-0">
+                          <span className="px-1.5 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent)] text-[10px] font-semibold shrink-0">
                             {renderExpenseClassLabel(tx)}
                           </span>
                           <span
                             className={`px-1.5 py-0.5 rounded text-[10px] font-semibold shrink-0 ${
                               resolveTransactionEnvelope(tx) === 'porquinho'
-                                ? 'bg-[#DCFCE7] text-[#15803d]'
-                                : 'bg-[#FFF7E6] text-[#B45309]'
+                                ? 'bg-[var(--ok-soft)] text-[var(--ok)]'
+                                : 'bg-[var(--warn-soft)] text-[var(--warn)]'
                             }`}
                           >
                             {resolveTransactionEnvelope(tx) === 'porquinho'
@@ -1354,7 +1354,7 @@ export const CashFlowDreView: React.FC = () => {
                               : 'Conta Inter'}
                           </span>
                         </div>
-                        <p className="text-[11px] text-[#727784] truncate">
+                        <p className="text-[11px] text-[var(--muted)] truncate">
                           {formatDateBR(iso)} · {tx.subtitle}
                         </p>
                       </div>
@@ -1364,12 +1364,12 @@ export const CashFlowDreView: React.FC = () => {
                       <div className="text-right">
                         <p
                           className={`text-xs font-bold tabular-nums ${
-                            tx.type === 'in' ? 'text-[#16A34A]' : 'text-[#DC2626]'
+                            tx.type === 'in' ? 'text-[var(--ok)]' : 'text-[var(--err)]'
                           }`}
                         >
                           {tx.type === 'in' ? '+' : '−'} {formatBRL(tx.amount)}
                         </p>
-                        <span className="text-[10px] text-[#727784]">{tx.channel}</span>
+                        <span className="text-[10px] text-[var(--muted)]">{tx.channel}</span>
                       </div>
 
                       {isAdmin && !isConfirmingDel && (
@@ -1377,7 +1377,7 @@ export const CashFlowDreView: React.FC = () => {
                           type="button"
                           onClick={() => setConfirmDeleteTxId(tx.id)}
                           title="Excluir lançamento"
-                          className="p-1.5 rounded-lg text-[#727784] hover:text-[#DC2626] hover:bg-[#FEE2E2]/50 cursor-pointer"
+                          className="p-1.5 rounded-lg text-[var(--muted)] hover:text-[var(--err)] hover:bg-[var(--err-soft)] cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -1386,8 +1386,8 @@ export const CashFlowDreView: React.FC = () => {
                   </div>
 
                   {isAdmin && isConfirmingDel && (
-                    <div className="rounded-xl border border-[#DC2626]/30 bg-[#FEF2F2] p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px]">
-                      <span className="font-semibold text-[#991B1B]">
+                    <div className="rounded-xl border border-[var(--err)]/30 bg-[var(--err-soft)] p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px]">
+                      <span className="font-semibold text-[var(--err)]">
                         Excluir este lançamento?
                         {tx.orderId ? ' O valor pago da OS vinculada também será ajustado.' : ''}
                       </span>
@@ -1395,14 +1395,14 @@ export const CashFlowDreView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteTxId(null)}
-                          className="rounded-lg border border-[#D9E0EC] bg-white px-2.5 py-1 font-semibold text-[#414752] cursor-pointer"
+                          className="rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1 font-semibold text-[var(--text-soft)] hover:bg-[var(--bg-soft)] cursor-pointer"
                         >
                           Cancelar
                         </button>
                         <button
                           type="button"
                           onClick={() => handleConfirmDeleteTx(tx.id)}
-                          className="rounded-lg bg-[#DC2626] px-2.5 py-1 font-semibold text-white hover:bg-[#B91C1C] cursor-pointer"
+                          className="rounded-lg bg-[var(--err)] px-2.5 py-1 font-semibold text-[var(--err-fg)] hover:brightness-110 cursor-pointer"
                         >
                           Confirmar Exclusão
                         </button>
@@ -1413,7 +1413,7 @@ export const CashFlowDreView: React.FC = () => {
               );
             })}
             {periodLedger.length === 0 && (
-              <div className="py-10 text-center text-xs text-[#727784]">
+              <div className="py-10 text-center text-xs text-[var(--muted)]">
                 Nenhum lançamento neste período ou canal.
               </div>
             )}
@@ -1421,10 +1421,10 @@ export const CashFlowDreView: React.FC = () => {
         </div>
 
         {/* Live Channel Breakdown */}
-        <div className="lg:col-span-4 rounded-2xl bg-white p-5 border border-[#D9E0EC] space-y-4">
+        <div className="lg:col-span-4 rounded-2xl bg-[var(--card)] p-5 border border-[var(--line)] space-y-4">
           <div className="flex items-center gap-2">
-            <TrendingUp className="w-4 h-4 text-[#0056ab]" />
-            <h2 className="text-sm font-bold text-[#091b36]">Entradas vs. Saídas por Canal</h2>
+            <TrendingUp className="w-4 h-4 text-[var(--accent)]" />
+            <h2 className="text-sm font-bold text-[var(--text)]">Entradas vs. Saídas por Canal</h2>
           </div>
 
           <div className="space-y-3">
@@ -1433,18 +1433,18 @@ export const CashFlowDreView: React.FC = () => {
               const outPct = Math.round((b.outflow / maxBarScale) * 100);
               return (
                 <div key={b.label} className="space-y-1 text-[11px]">
-                  <div className="flex justify-between text-[#414752]">
+                  <div className="flex justify-between text-[var(--text-soft)]">
                     <span className="font-semibold">{b.label}</span>
-                    <span className="tabular-nums text-[10px] text-[#727784]">
+                    <span className="tabular-nums text-[10px] text-[var(--muted)]">
                       +{formatBRL(b.inflow)} / -{formatBRL(b.outflow)}
                     </span>
                   </div>
                   <div className="space-y-1">
-                    <div className="h-2 rounded-full bg-[#F3F6FB] overflow-hidden">
-                      <div className="h-full bg-[#0056ab] rounded-full" style={{ width: `${inPct}%` }} />
+                    <div className="h-2 rounded-full bg-[var(--bg-soft)] overflow-hidden">
+                      <div className="h-full bg-[var(--accent)] rounded-full" style={{ width: `${inPct}%` }} />
                     </div>
-                    <div className="h-1.5 rounded-full bg-[#F3F6FB] overflow-hidden">
-                      <div className="h-full bg-[#DC2626]/75 rounded-full" style={{ width: `${outPct}%` }} />
+                    <div className="h-1.5 rounded-full bg-[var(--bg-soft)] overflow-hidden">
+                      <div className="h-full bg-[var(--err)]/75 rounded-full" style={{ width: `${outPct}%` }} />
                     </div>
                   </div>
                 </div>
@@ -1457,21 +1457,22 @@ export const CashFlowDreView: React.FC = () => {
       {/* Add Transaction Modal (`fnForm`) */}
       {showTxModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#091b36]/55 backdrop-blur-xs p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-xs p-4"
+          style={{ backgroundColor: 'var(--scrim)' }}
           data-modal-open="true"
           onClick={() => setShowTxModal(false)}
         >
           <form
             onSubmit={handleCreateTx}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl border border-[#D9E0EC] space-y-3"
+            className="w-full max-w-md rounded-2xl bg-[var(--card)] p-6 shadow-xl border border-[var(--line)] space-y-3"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-[#091b36]">Novo Lançamento no Caixa</h3>
+              <h3 className="text-base font-bold text-[var(--text)]">Novo Lançamento no Caixa</h3>
               <button
                 type="button"
                 onClick={() => setShowTxModal(false)}
-                className="p-1.5 rounded-lg text-[#727784] hover:bg-[#F3F6FB] cursor-pointer"
+                className="p-1.5 rounded-lg text-[var(--muted)] hover:bg-[var(--bg-soft)] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1489,8 +1490,8 @@ export const CashFlowDreView: React.FC = () => {
                 }}
                 className={`py-2 rounded-xl text-xs font-bold border cursor-pointer ${
                   txType === 'out'
-                    ? 'bg-[#FEE2E2] border-[#DC2626] text-[#DC2626]'
-                    : 'bg-[#F3F6FB] border-[#D9E0EC] text-[#414752]'
+                    ? 'bg-[var(--err-soft)] border-[var(--err)] text-[var(--err)]'
+                    : 'bg-[var(--bg-soft)] border-[var(--line)] text-[var(--text-soft)]'
                 }`}
               >
                 − Saída (Despesa)
@@ -1500,8 +1501,8 @@ export const CashFlowDreView: React.FC = () => {
                 onClick={() => setTxType('in')}
                 className={`py-2 rounded-xl text-xs font-bold border cursor-pointer ${
                   txType === 'in'
-                    ? 'bg-[#DCFCE7] border-[#16A34A] text-[#16A34A]'
-                    : 'bg-[#F3F6FB] border-[#D9E0EC] text-[#414752]'
+                    ? 'bg-[var(--ok-soft)] border-[var(--ok)] text-[var(--ok)]'
+                    : 'bg-[var(--bg-soft)] border-[var(--line)] text-[var(--text-soft)]'
                 }`}
               >
                 + Entrada
@@ -1510,18 +1511,18 @@ export const CashFlowDreView: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-[11px] font-semibold text-[#414752] mb-1">Data</label>
+                <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Data</label>
                 <input
                   type="date"
                   required
                   value={txDate}
                   onChange={(e) => setTxDate(e.target.value)}
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
               {txType === 'out' ? (
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#414752] mb-1">Categoria</label>
+                  <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Categoria</label>
                   <select
                     value={txCategory}
                     onChange={(e) => {
@@ -1534,7 +1535,7 @@ export const CashFlowDreView: React.FC = () => {
                         setTxSubEnv('giro');
                       }
                     }}
-                    className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                   >
                     {(state.cfg.catDesp || ['Outros']).map((cat) => (
                       <option key={cat} value={cat}>
@@ -1545,11 +1546,11 @@ export const CashFlowDreView: React.FC = () => {
                 </div>
               ) : (
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#414752] mb-1">Canal</label>
+                  <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Canal</label>
                   <select
                     value={txChannel}
                     onChange={(e) => setTxChannel(e.target.value as CashTransaction['channel'])}
-                    className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                   >
                     <option value="PIX">PIX</option>
                     <option value="Dinheiro">Dinheiro</option>
@@ -1559,7 +1560,7 @@ export const CashFlowDreView: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+              <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                 Destino / Envelope
               </label>
               <select
@@ -1571,7 +1572,7 @@ export const CashFlowDreView: React.FC = () => {
                     setTxSubEnv(txType === 'out' && txCategory === 'Garantia' ? 'garantia' : 'giro');
                   }
                 }}
-                className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs font-medium text-[#091b36]"
+                className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-medium text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
               >
                 <option value="conta">Conta Corrente Inter (Caixa / Peças)</option>
                 <option value="porquinho">Porquinho Inter — Reserva (Garantia &amp; Giro)</option>
@@ -1580,13 +1581,13 @@ export const CashFlowDreView: React.FC = () => {
 
             {txEnv === 'porquinho' && (
               <div>
-                <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+                <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                   Subdestino no Porquinho Inter
                 </label>
                 <select
                   value={txSubEnv}
                   onChange={(e) => setTxSubEnv(e.target.value as TransactionSubEnvelope)}
-                  className="w-full rounded-xl border border-[#0056ab]/30 bg-[#EAF2FD]/70 px-3 py-2 text-xs font-medium text-[#091b36]"
+                  className="w-full rounded-xl border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-3 py-2 text-xs font-medium text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                 >
                   <option value="giro">Porquinho Inter — Capital de Giro (Envelope 3)</option>
                   <option value="garantia">Porquinho Inter — Cofre de Garantia (Envelope 2)</option>
@@ -1595,12 +1596,12 @@ export const CashFlowDreView: React.FC = () => {
             )}
 
             {txType === 'in' && (
-              <label className="flex items-start gap-2 rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2.5 text-[11px] text-[#091b36] cursor-pointer">
+              <label className="flex items-start gap-2 rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2.5 text-[11px] text-[var(--text)] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={txAporte}
                   onChange={(e) => setTxAporte(e.target.checked)}
-                  className="mt-0.5 rounded border-[#D9E0EC] text-[#0056ab] focus:ring-[#0056ab]"
+                  className="mt-0.5 rounded border-[var(--line)] text-[var(--accent)] focus:ring-[var(--accent)]"
                 />
                 <span>
                   <strong>Aporte / Saldo inicial</strong> (não contar como faturamento de vendas/OS)
@@ -1609,7 +1610,7 @@ export const CashFlowDreView: React.FC = () => {
             )}
 
             <div>
-              <label className="block text-[11px] font-semibold text-[#414752] mb-1">Descrição *</label>
+              <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Descrição *</label>
               <input
                 required
                 value={txTitle}
@@ -1619,12 +1620,12 @@ export const CashFlowDreView: React.FC = () => {
                     ? 'Ex: Saldo inicial Conta Inter, Aporte para reserva...'
                     : 'Ex: Compra de Fluxo Amtech, Estação SMD...'
                 }
-                className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs"
+                className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-[#414752] mb-1">Valor (R$) *</label>
+              <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Valor (R$) *</label>
               <input
                 type="number"
                 step="0.01"
@@ -1633,7 +1634,7 @@ export const CashFlowDreView: React.FC = () => {
                 value={txAmount}
                 onChange={(e) => setTxAmount(e.target.value)}
                 placeholder="0,00"
-                className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs font-bold tabular-nums"
+                className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-bold text-[var(--text)] placeholder:text-[var(--muted)] tabular-nums focus:outline-none focus:border-[var(--accent)]"
               />
             </div>
 
@@ -1641,13 +1642,13 @@ export const CashFlowDreView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowTxModal(false)}
-                className="flex-1 rounded-xl border border-[#D9E0EC] py-2.5 text-xs font-semibold text-[#414752] cursor-pointer"
+                className="flex-1 rounded-xl border border-[var(--line)] bg-[var(--card)] py-2.5 text-xs font-semibold text-[var(--text-soft)] hover:bg-[var(--bg-soft)] cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
-                className="flex-1 rounded-xl bg-[#0056ab] py-2.5 text-xs font-semibold text-white cursor-pointer"
+                className="flex-1 rounded-xl bg-[var(--accent)] py-2.5 text-xs font-semibold text-[var(--accent-fg)] hover:brightness-110 cursor-pointer"
               >
                 Registrar
               </button>
@@ -1659,43 +1660,44 @@ export const CashFlowDreView: React.FC = () => {
       {/* Modal Gasto de Garantia (`gastoGar` / `svGar`) */}
       {showGarModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#091b36]/55 backdrop-blur-xs p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-xs p-4"
+          style={{ backgroundColor: 'var(--scrim)' }}
           data-modal-open="true"
           onClick={() => setShowGarModal(false)}
         >
           <form
             onSubmit={handleCreateWarrantyExpense}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl border border-[#D9E0EC] space-y-3"
+            className="w-full max-w-md rounded-2xl bg-[var(--card)] p-6 shadow-xl border border-[var(--line)] space-y-3"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-[#091b36]">Registrar Gasto de Garantia</h3>
+              <h3 className="text-base font-bold text-[var(--text)]">Registrar Gasto de Garantia</h3>
               <button
                 type="button"
                 onClick={() => setShowGarModal(false)}
-                className="p-1.5 rounded-lg text-[#727784] hover:bg-[#F3F6FB] cursor-pointer"
+                className="p-1.5 rounded-lg text-[var(--muted)] hover:bg-[var(--bg-soft)] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <p className="text-[11px] text-[#727784] bg-[#EAF2FD] border border-[#0056ab]/20 rounded-xl p-3 leading-relaxed">
-              O valor sai do <strong>Cofre da Reserva de Garantia</strong> e entra como saída no caixa (categoria Garantia). Se o custo já estiver lançado em uma OS de retorno de garantia, não registre aqui novamente.
+            <p className="text-[11px] text-[var(--text-soft)] bg-[var(--accent-soft)] border border-[var(--accent)]/25 rounded-xl p-3 leading-relaxed">
+              O valor sai do <strong className="text-[var(--text)]">Cofre da Reserva de Garantia</strong> e entra como saída no caixa (categoria Garantia). Se o custo já estiver lançado em uma OS de retorno de garantia, não registre aqui novamente.
             </p>
 
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-[11px] font-semibold text-[#414752] mb-1">Data *</label>
+                <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Data *</label>
                 <input
                   type="date"
                   required
                   value={garDate}
                   onChange={(e) => setGarDate(e.target.value)}
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-[#414752] mb-1">Valor (R$) *</label>
+                <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Valor (R$) *</label>
                 <input
                   type="number"
                   step="0.01"
@@ -1704,19 +1706,19 @@ export const CashFlowDreView: React.FC = () => {
                   value={garAmount}
                   onChange={(e) => setGarAmount(e.target.value)}
                   placeholder="0,00"
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs font-bold tabular-nums"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-bold text-[var(--text)] placeholder:text-[var(--muted)] tabular-nums focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+              <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                 OS de origem (opcional)
               </label>
               <select
                 value={garOrderId}
                 onChange={(e) => setGarOrderId(e.target.value)}
-                className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs"
+                className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
               >
                 <option value="">— Não vincular —</option>
                 {deliveredOrdersRecent.map((o) => (
@@ -1728,13 +1730,13 @@ export const CashFlowDreView: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-[#414752] mb-1">Descrição *</label>
+              <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Descrição *</label>
               <input
                 required
                 value={garDesc}
                 onChange={(e) => setGarDesc(e.target.value)}
                 placeholder="Ex: peça nova no retorno de garantia"
-                className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs"
+                className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
               />
             </div>
 
@@ -1742,13 +1744,13 @@ export const CashFlowDreView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowGarModal(false)}
-                className="flex-1 rounded-xl border border-[#D9E0EC] py-2.5 text-xs font-semibold text-[#414752] cursor-pointer"
+                className="flex-1 rounded-xl border border-[var(--line)] bg-[var(--card)] py-2.5 text-xs font-semibold text-[var(--text-soft)] hover:bg-[var(--bg-soft)] cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
-                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0056ab] py-2.5 text-xs font-semibold text-white cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--accent)] py-2.5 text-xs font-semibold text-[var(--accent-fg)] hover:brightness-110 cursor-pointer"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Registrar no Cofre</span>
@@ -1761,22 +1763,23 @@ export const CashFlowDreView: React.FC = () => {
       {/* Modal Clientes Inativos (+90d) */}
       {showInativosModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#091b36]/55 backdrop-blur-xs p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-xs p-4"
+          style={{ backgroundColor: 'var(--scrim)' }}
           data-modal-open="true"
           onClick={() => setShowInativosModal(false)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl border border-[#D9E0EC] space-y-4 max-h-[85vh] flex flex-col"
+            className="w-full max-w-lg rounded-2xl bg-[var(--card)] p-6 shadow-xl border border-[var(--line)] space-y-4 max-h-[85vh] flex flex-col"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-[#091b36]">
+              <h3 className="text-base font-bold text-[var(--text)]">
                 Clientes sem atendimento há +90 dias ({inactiveClients.length})
               </h3>
               <button
                 type="button"
                 onClick={() => setShowInativosModal(false)}
-                className="p-1.5 rounded-lg text-[#727784] hover:bg-[#F3F6FB] cursor-pointer"
+                className="p-1.5 rounded-lg text-[var(--muted)] hover:bg-[var(--bg-soft)] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1788,11 +1791,11 @@ export const CashFlowDreView: React.FC = () => {
                 return (
                   <div
                     key={client.id}
-                    className="rounded-xl bg-[#F3F6FB] border border-[#D9E0EC] p-3 flex items-center justify-between gap-3 text-xs"
+                    className="rounded-xl bg-[var(--bg-soft)] border border-[var(--line)] p-3 flex items-center justify-between gap-3 text-xs"
                   >
                     <div className="min-w-0">
-                      <p className="font-bold text-[#091b36] truncate">{client.name}</p>
-                      <p className="text-[11px] text-[#727784]">
+                      <p className="font-bold text-[var(--text)] truncate">{client.name}</p>
+                      <p className="text-[11px] text-[var(--muted)] tabular-nums">
                         Último atendimento {formatDateBR(metrics.lastActivityIso)} ({metrics.daysInactive} dias)
                       </p>
                     </div>
@@ -1803,7 +1806,7 @@ export const CashFlowDreView: React.FC = () => {
                         )}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 rounded-lg bg-[#DCFCE7] px-2.5 py-1.5 text-[11px] font-bold text-[#16A34A] hover:bg-[#bbf7d0] shrink-0"
+                        className="inline-flex items-center gap-1 rounded-lg bg-[var(--ok-soft)] px-2.5 py-1.5 text-[11px] font-bold text-[var(--ok)] hover:brightness-95 shrink-0"
                       >
                         <MessageCircle className="w-3.5 h-3.5" />
                         <span>WhatsApp</span>
@@ -1820,53 +1823,54 @@ export const CashFlowDreView: React.FC = () => {
       {/* Modal Nova Conta a Pagar (`contasPagar` v1.5 Cortex) */}
       {showPayableModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#091b36]/55 backdrop-blur-xs p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-xs p-4"
+          style={{ backgroundColor: 'var(--scrim)' }}
           data-modal-open="true"
           onClick={() => setShowPayableModal(false)}
         >
           <form
             onSubmit={handleCreatePayableBill}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl border border-[#D9E0EC] space-y-3"
+            className="w-full max-w-md rounded-2xl bg-[var(--card)] p-6 shadow-xl border border-[var(--line)] space-y-3"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-[#091b36]">Agendar Conta a Pagar</h3>
+              <h3 className="text-base font-bold text-[var(--text)]">Agendar Conta a Pagar</h3>
               <button
                 type="button"
                 onClick={() => setShowPayableModal(false)}
-                className="p-1.5 rounded-lg text-[#727784] hover:bg-[#F3F6FB] cursor-pointer"
+                className="p-1.5 rounded-lg text-[var(--muted)] hover:bg-[var(--bg-soft)] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-[#414752] mb-1">Descrição *</label>
+              <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Descrição *</label>
               <input
                 required
                 value={billDesc}
                 onChange={(e) => setBillDesc(e.target.value)}
                 placeholder="Ex: Boleto Fornecedor Tela / Aluguel / Energia..."
-                className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs"
+                className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-[11px] font-semibold text-[#414752] mb-1">Fornecedor</label>
+                <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Fornecedor</label>
                 <input
                   value={billSupplier}
                   onChange={(e) => setBillSupplier(e.target.value)}
                   placeholder="Opcional"
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-[#414752] mb-1">Categoria</label>
+                <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Categoria</label>
                 <select
                   value={billCategory}
                   onChange={(e) => setBillCategory(e.target.value)}
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                 >
                   {(state.cfg.catDesp || ['Outros']).map((cat) => (
                     <option key={cat} value={cat}>
@@ -1879,7 +1883,7 @@ export const CashFlowDreView: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-[11px] font-semibold text-[#414752] mb-1">Valor (R$) *</label>
+                <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Valor (R$) *</label>
                 <input
                   type="number"
                   step="0.01"
@@ -1888,17 +1892,17 @@ export const CashFlowDreView: React.FC = () => {
                   value={billValue}
                   onChange={(e) => setBillValue(e.target.value)}
                   placeholder="0,00"
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs font-bold tabular-nums"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-bold text-[var(--text)] placeholder:text-[var(--muted)] tabular-nums focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-[#414752] mb-1">Vencimento *</label>
+                <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Vencimento *</label>
                 <input
                   type="date"
                   required
                   value={billDue}
                   onChange={(e) => setBillDue(e.target.value)}
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
             </div>
@@ -1907,13 +1911,13 @@ export const CashFlowDreView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowPayableModal(false)}
-                className="flex-1 rounded-xl border border-[#D9E0EC] py-2.5 text-xs font-semibold text-[#414752] cursor-pointer"
+                className="flex-1 rounded-xl border border-[var(--line)] bg-[var(--card)] py-2.5 text-xs font-semibold text-[var(--text-soft)] hover:bg-[var(--bg-soft)] cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
-                className="flex-1 rounded-xl bg-[#0056ab] py-2.5 text-xs font-semibold text-white cursor-pointer"
+                className="flex-1 rounded-xl bg-[var(--accent)] py-2.5 text-xs font-semibold text-[var(--accent-fg)] hover:brightness-110 cursor-pointer"
               >
                 Agendar Conta
               </button>

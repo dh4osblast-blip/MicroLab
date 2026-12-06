@@ -258,13 +258,13 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
   const statusBadge = (st: PartItem['status']) => {
     switch (st) {
       case 'Disponível':
-        return 'bg-[#DCFCE7] text-[#16A34A]';
+        return 'bg-[var(--ok-soft)] text-[var(--ok)]';
       case 'Alerta Reposição':
-        return 'bg-[#FFF7E6] text-[#D97706]';
+        return 'bg-[var(--warn-soft)] text-[var(--warn)]';
       case 'Esgotado':
-        return 'bg-[#FEE2E2] text-[#DC2626]';
+        return 'bg-[var(--err-soft)] text-[var(--err)]';
       default:
-        return 'bg-[#EAF2FD] text-[#0056ab]';
+        return 'bg-[var(--accent-soft)] text-[var(--accent)]';
     }
   };
 
@@ -274,8 +274,8 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-lg sm:text-xl font-bold text-[#091b36]">Produtos &amp; Peças SMD</h1>
-          <p className="text-xs text-[#727784]">
+          <h1 className="text-lg sm:text-xl font-bold text-[var(--text)]">Produtos &amp; Peças SMD</h1>
+          <p className="text-xs text-[var(--muted)]">
             Baixa automática na entrega da OS, custo médio ponderado, reajuste em lote e giro 90 dias
           </p>
         </div>
@@ -287,30 +287,30 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
               setShowReadjustModal(true);
             }}
             disabled={state.parts.length === 0}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#D9E0EC] bg-white px-3 py-2 text-xs font-semibold text-[#091b36] hover:bg-[#F3F6FB] disabled:opacity-40 cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-xs font-semibold text-[var(--text)] hover:bg-[var(--bg-soft)] disabled:opacity-40 cursor-pointer whitespace-nowrap"
           >
-            <Percent className="w-3.5 h-3.5 text-[#0056ab]" />
+            <Percent className="w-3.5 h-3.5 text-[var(--accent)]" />
             <span>Reajustar preços</span>
           </button>
           <button
             type="button"
             onClick={handleOpenReplenishment}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#D9E0EC] bg-white px-3 py-2 text-xs font-semibold text-[#091b36] hover:bg-[#F3F6FB] cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-xs font-semibold text-[var(--text)] hover:bg-[var(--bg-soft)] cursor-pointer whitespace-nowrap"
           >
-            <ShoppingCart className="w-3.5 h-3.5 text-[#D97706]" />
+            <ShoppingCart className="w-3.5 h-3.5 text-[var(--warn)]" />
             <span>Reposição</span>
           </button>
           <button
             type="button"
             onClick={onGoSuppliers}
-            className="rounded-xl border border-[#D9E0EC] bg-white px-3 py-2 text-xs font-semibold text-[#091b36] hover:bg-[#F3F6FB] cursor-pointer whitespace-nowrap"
+            className="rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-xs font-semibold text-[var(--text)] hover:bg-[var(--bg-soft)] cursor-pointer whitespace-nowrap tabular-nums"
           >
             Pedidos &amp; Fornecedores{pendingPurchasesCount > 0 ? ` (${pendingPurchasesCount})` : ''}
           </button>
           <button
             type="button"
             onClick={openAddModal}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0056ab] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#1b6fd1] cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)] px-3.5 py-2 text-xs font-semibold text-[var(--accent-fg)] hover:brightness-110 cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
             <span>Nova Peça</span>
@@ -320,34 +320,34 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
 
       {/* KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="rounded-2xl bg-white p-4 border border-[#D9E0EC]">
-          <span className="text-[11px] text-[#727784] block">SKUs Cadastrados</span>
-          <span className="text-xl font-bold text-[#091b36] tabular-nums">{state.parts.length}</span>
+        <div className="rounded-2xl bg-[var(--card)] p-4 border border-[var(--line)]">
+          <span className="text-[11px] text-[var(--muted)] block">SKUs Cadastrados</span>
+          <span className="text-xl font-bold text-[var(--text)] tabular-nums">{state.parts.length}</span>
         </div>
-        <div className="rounded-2xl bg-white p-4 border border-[#D9E0EC]">
-          <span className="text-[11px] text-[#727784] block">Abaixo do Mínimo</span>
-          <span className="text-xl font-bold text-[#D97706] tabular-nums">{criticalParts.length}</span>
+        <div className="rounded-2xl bg-[var(--card)] p-4 border border-[var(--line)]">
+          <span className="text-[11px] text-[var(--muted)] block">Abaixo do Mínimo</span>
+          <span className="text-xl font-bold text-[var(--warn)] tabular-nums">{criticalParts.length}</span>
         </div>
-        <div className="rounded-2xl bg-white p-4 border border-[#D9E0EC]">
-          <span className="text-[11px] text-[#727784] block">Capital em Estoque (Custo)</span>
-          <span className="text-xl font-bold text-[#091b36] tabular-nums">{formatBRL(totalInventoryCost)}</span>
+        <div className="rounded-2xl bg-[var(--card)] p-4 border border-[var(--line)]">
+          <span className="text-[11px] text-[var(--muted)] block">Capital em Estoque (Custo)</span>
+          <span className="text-xl font-bold text-[var(--text)] tabular-nums">{formatBRL(totalInventoryCost)}</span>
         </div>
-        <div className="rounded-2xl bg-white p-4 border border-[#D9E0EC]">
-          <span className="text-[11px] text-[#727784] block">Potencial de Venda</span>
-          <span className="text-xl font-bold text-[#16A34A] tabular-nums">{formatBRL(totalPotentialSale)}</span>
+        <div className="rounded-2xl bg-[var(--card)] p-4 border border-[var(--line)]">
+          <span className="text-[11px] text-[var(--muted)] block">Potencial de Venda</span>
+          <span className="text-xl font-bold text-[var(--ok)] tabular-nums">{formatBRL(totalPotentialSale)}</span>
         </div>
       </div>
 
       {/* Smart Reorder Banner */}
       {criticalParts.length > 0 && (
-        <div className="rounded-2xl bg-[#FFF7E6] border border-[#D97706]/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="rounded-2xl bg-[var(--warn-soft)] border border-[var(--warn)]/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-2.5">
-            <AlertCircle className="w-5 h-5 text-[#D97706] shrink-0 mt-0.5" />
+            <AlertCircle className="w-5 h-5 text-[var(--warn)] shrink-0 mt-0.5" />
             <div>
-              <p className="text-xs font-bold text-[#091b36]">
+              <p className="text-xs font-bold text-[var(--text)]">
                 {criticalParts.length} {criticalParts.length === 1 ? 'item abaixo' : 'itens abaixo'} do estoque mínimo de segurança
               </p>
-              <p className="text-[11px] text-[#414752]">
+              <p className="text-[11px] text-[var(--text-soft)] tabular-nums">
                 {criticalParts
                   .map((p) => `${p.name} (${formatStockQty(p.stock, p.unit)}/${formatStockQty(p.minStock, p.unit)})`)
                   .join(' · ')}
@@ -357,7 +357,7 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
           <button
             type="button"
             onClick={handleOpenReplenishment}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#D97706] text-white px-3.5 py-2 text-xs font-semibold hover:bg-[#b45309] cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--warn)] text-[var(--warn-fg)] px-3.5 py-2 text-xs font-semibold hover:brightness-110 cursor-pointer whitespace-nowrap shrink-0"
           >
             <ShoppingCart className="w-4 h-4" />
             <span>Gerar Pedido de Reposição</span>
@@ -370,23 +370,23 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
         <div
           className={`rounded-2xl p-4 border flex items-start gap-2.5 ${
             expiringParts.some((x) => x.exp.status === 'expired')
-              ? 'bg-[#FEF2F2] border-[#DC2626]/35'
-              : 'bg-[#FFF7E6] border-[#D97706]/35'
+              ? 'bg-[var(--err-soft)] border-[var(--err)]/35'
+              : 'bg-[var(--warn-soft)] border-[var(--warn)]/35'
           }`}
         >
           <AlertTriangle
             className={`w-5 h-5 shrink-0 mt-0.5 ${
               expiringParts.some((x) => x.exp.status === 'expired')
-                ? 'text-[#DC2626]'
-                : 'text-[#D97706]'
+                ? 'text-[var(--err)]'
+                : 'text-[var(--warn)]'
             }`}
           />
           <div className="space-y-1">
-            <p className="text-xs font-bold text-[#091b36]">
+            <p className="text-xs font-bold text-[var(--text)]">
               Alerta de Validade ({expiringParts.length}{' '}
               {expiringParts.length === 1 ? 'insumo' : 'insumos'})
             </p>
-            <p className="text-[11px] text-[#414752]">
+            <p className="text-[11px] text-[var(--text-soft)]">
               {expiringParts.map(({ part, exp }) => `${part.name} · ${exp.label}`).join(' | ')}
             </p>
           </div>
@@ -394,7 +394,7 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
       )}
 
       {toastMsg && (
-        <div className="rounded-xl bg-[#DCFCE7] border border-[#16A34A]/30 px-4 py-2.5 text-xs font-semibold text-[#16A34A] flex flex-wrap items-center justify-between gap-2">
+        <div className="rounded-xl bg-[var(--ok-soft)] border border-[var(--ok)]/30 px-4 py-2.5 text-xs font-semibold text-[var(--ok)] flex flex-wrap items-center justify-between gap-2">
           <span className="flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             <span>{toastMsg.text}</span>
@@ -403,7 +403,7 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
             <button
               type="button"
               onClick={onGoSuppliers}
-              className="rounded-lg bg-white border border-[#16A34A]/30 px-2.5 py-1 text-[11px] font-bold text-[#091b36] hover:bg-[#F3F6FB] cursor-pointer"
+              className="rounded-lg bg-[var(--card)] border border-[var(--ok)]/30 px-2.5 py-1 text-[11px] font-bold text-[var(--text)] hover:bg-[var(--bg-soft)] cursor-pointer"
             >
               Ver Pedidos de Compra
             </button>
@@ -412,13 +412,13 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
       )}
 
       {/* Sub-tabs: Estoque | Giro 90 dias */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 rounded-2xl bg-white p-3.5 border border-[#D9E0EC]">
-        <div className="inline-flex items-center gap-1 bg-[#F3F6FB] p-1 rounded-xl border border-[#D9E0EC] self-start">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 rounded-2xl bg-[var(--card)] p-3.5 border border-[var(--line)]">
+        <div className="inline-flex items-center gap-1 bg-[var(--bg-soft)] p-1 rounded-xl border border-[var(--line)] self-start">
           <button
             type="button"
             onClick={() => setViewTab('estoque')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap ${
-              viewTab === 'estoque' ? 'bg-white text-[#0056ab] shadow-xs' : 'text-[#414752]'
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap tabular-nums ${
+              viewTab === 'estoque' ? 'bg-[var(--card)] text-[var(--accent)] shadow-xs' : 'text-[var(--text-soft)]'
             }`}
           >
             Itens em Estoque ({state.parts.length})
@@ -427,7 +427,7 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
             type="button"
             onClick={() => setViewTab('giro')}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap ${
-              viewTab === 'giro' ? 'bg-white text-[#0056ab] shadow-xs' : 'text-[#414752]'
+              viewTab === 'giro' ? 'bg-[var(--card)] text-[var(--accent)] shadow-xs' : 'text-[var(--text-soft)]'
             }`}
           >
             <Activity className="w-3.5 h-3.5" />
@@ -438,18 +438,18 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
         {viewTab === 'estoque' && (
           <div className="flex flex-col sm:flex-row gap-2 flex-1 md:max-w-xl">
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-[#727784] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[var(--muted)] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Buscar SKU, modelo compatível ou gaveta..."
-                className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] pl-9 pr-3 py-2 text-xs"
+                className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] pl-9 pr-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
               />
             </div>
             <select
               value={catFilter}
               onChange={(e) => setCatFilter(e.target.value)}
-              className="rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs font-medium"
+              className="rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-medium text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
             >
               <option value="Todas">Todas Categorias</option>
               <option value="Telas LCD/OLED">Telas LCD/OLED</option>
@@ -463,11 +463,11 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
       </div>
 
       {viewTab === 'estoque' ? (
-        <div className="rounded-2xl bg-white border border-[#D9E0EC] overflow-hidden">
+        <div className="rounded-2xl bg-[var(--card)] border border-[var(--line)] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#D9E0EC] bg-[#F3F6FB] text-[11px] font-semibold text-[#727784]">
+                <tr className="border-b border-[var(--line)] bg-[var(--bg-soft)] text-[11px] font-semibold text-[var(--muted)]">
                   <th className="py-3 px-4">Peça / Compatibilidade</th>
                   <th className="py-3 px-3">Gaveta</th>
                   <th className="py-3 px-3">Custo / Venda</th>
@@ -476,7 +476,7 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
                   <th className="py-3 px-4 text-right">Ações</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#D9E0EC] text-xs">
+              <tbody className="divide-y divide-[var(--line)] text-xs">
                 {filtered.map((p) => {
                   const ratio = Math.min(100, Math.round((p.stock / Math.max(0.001, p.minStock * 2)) * 100));
                   const autoCurvePrice = precoVendaPeca(p.costPrice, state.cfg.margem, state.cfg.arred);
@@ -488,15 +488,15 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
                       ? p.fractionalConsumptionPerOs
                       : 1;
                   return (
-                    <tr key={p.id} className="hover:bg-[#F3F6FB]/60">
+                    <tr key={p.id} className="hover:bg-[var(--bg-soft)]/60">
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-2">
-                          <Package className="w-4 h-4 text-[#0056ab] shrink-0" />
+                          <Package className="w-4 h-4 text-[var(--accent)] shrink-0" />
                           <div>
                             <div className="flex flex-wrap items-center gap-1.5">
-                              <p className="font-bold text-[#091b36]">{p.name}</p>
+                              <p className="font-bold text-[var(--text)]">{p.name}</p>
                               {p.fractionalConsumptionPerOs && p.fractionalConsumptionPerOs > 0 && (
-                                <span className="px-1.5 py-0.5 rounded bg-[#EAF2FD] text-[#0056ab] text-[10px] font-semibold tabular-nums">
+                                <span className="px-1.5 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent)] text-[10px] font-semibold tabular-nums">
                                   −{formatStockQty(p.fractionalConsumptionPerOs, p.unit)}/OS
                                 </span>
                               )}
@@ -504,10 +504,10 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
                                 <span
                                   className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold ${
                                     exp.status === 'expired'
-                                      ? 'bg-[#FEE2E2] text-[#DC2626]'
+                                      ? 'bg-[var(--err-soft)] text-[var(--err)]'
                                       : exp.status === 'expiring30'
-                                      ? 'bg-[#FFF7E6] text-[#D97706]'
-                                      : 'bg-[#F3F6FB] text-[#414752]'
+                                      ? 'bg-[var(--warn-soft)] text-[var(--warn)]'
+                                      : 'bg-[var(--bg-soft)] text-[var(--text-soft)]'
                                   }`}
                                 >
                                   <Calendar className="w-2.5 h-2.5" />
@@ -515,22 +515,22 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
                                 </span>
                               )}
                             </div>
-                            <p className="text-[11px] text-[#727784]">
+                            <p className="text-[11px] text-[var(--muted)] tabular-nums">
                               <span className="font-mono">{p.sku}</span> · {p.compatibility} · Mín:{' '}
                               {formatStockQty(p.minStock, p.unit)}
                             </p>
                           </div>
                         </div>
                       </td>
-                      <td className="py-3 px-3 text-[#414752]">{p.location}</td>
+                      <td className="py-3 px-3 text-[var(--text-soft)]">{p.location}</td>
                       <td className="py-3 px-3 tabular-nums">
-                        <div className="text-[11px] text-[#727784]">Custo: {formatBRL(p.costPrice)}</div>
-                        <div className="font-bold text-[#091b36] flex items-center gap-1">
+                        <div className="text-[11px] text-[var(--muted)]">Custo: {formatBRL(p.costPrice)}</div>
+                        <div className="font-bold text-[var(--text)] flex items-center gap-1">
                           <span>Venda: {formatBRL(p.sellPrice)}</span>
                           {isManualPrice && (
                             <span
                               title="Preço ajustado manualmente (preservado no recebimento de compras)"
-                              className="px-1 py-0.2 rounded bg-[#F3F6FB] border border-[#D9E0EC] text-[9px] font-semibold text-[#727784]"
+                              className="px-1 py-0.2 rounded bg-[var(--bg-soft)] border border-[var(--line)] text-[9px] font-semibold text-[var(--muted)]"
                             >
                               Manual
                             </span>
@@ -545,14 +545,14 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
                         >
                           {p.status}
                         </span>
-                        <div className="w-24 h-1.5 bg-[#F3F6FB] rounded-full mt-1.5 overflow-hidden">
+                        <div className="w-24 h-1.5 bg-[var(--bg-soft)] rounded-full mt-1.5 overflow-hidden">
                           <div
                             className={`h-full rounded-full ${
                               p.stock === 0
-                                ? 'bg-[#DC2626]'
+                                ? 'bg-[var(--err)]'
                                 : isLowStock(p)
-                                ? 'bg-[#D97706]'
-                                : 'bg-[#16A34A]'
+                                ? 'bg-[var(--warn)]'
+                                : 'bg-[var(--ok)]'
                             }`}
                             style={{ width: `${ratio}%` }}
                           />
@@ -564,18 +564,18 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
                             type="button"
                             onClick={() => adjustPartStock(p.id, -adjustStep)}
                             title={`Subtrair ${formatStockQty(adjustStep, p.unit)}`}
-                            className="w-7 h-7 rounded-lg border border-[#D9E0EC] bg-white flex items-center justify-center hover:bg-[#F3F6FB] cursor-pointer"
+                            className="w-7 h-7 rounded-lg border border-[var(--line)] bg-[var(--card)] text-[var(--text)] flex items-center justify-center hover:bg-[var(--bg-soft)] cursor-pointer"
                           >
                             <Minus className="w-3.5 h-3.5" />
                           </button>
-                          <span className="min-w-12 text-center font-bold text-[#091b36] tabular-nums">
+                          <span className="min-w-12 text-center font-bold text-[var(--text)] tabular-nums">
                             {formatStockQty(p.stock, p.unit)}
                           </span>
                           <button
                             type="button"
                             onClick={() => adjustPartStock(p.id, adjustStep)}
                             title={`Somar ${formatStockQty(adjustStep, p.unit)}`}
-                            className="w-7 h-7 rounded-lg border border-[#D9E0EC] bg-white flex items-center justify-center hover:bg-[#F3F6FB] cursor-pointer"
+                            className="w-7 h-7 rounded-lg border border-[var(--line)] bg-[var(--card)] text-[var(--text)] flex items-center justify-center hover:bg-[var(--bg-soft)] cursor-pointer"
                           >
                             <Plus className="w-3.5 h-3.5" />
                           </button>
@@ -587,7 +587,7 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
                             type="button"
                             onClick={() => openEditModal(p)}
                             title="Editar peça"
-                            className="p-1.5 rounded-lg border border-[#D9E0EC] bg-white text-[#414752] hover:bg-[#EAF2FD] hover:text-[#0056ab] cursor-pointer"
+                            className="p-1.5 rounded-lg border border-[var(--line)] bg-[var(--card)] text-[var(--text-soft)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)] cursor-pointer"
                           >
                             <Edit3 className="w-3.5 h-3.5" />
                           </button>
@@ -599,14 +599,14 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
                                   deletePart(p.id);
                                   setConfirmDeleteId(null);
                                 }}
-                                className="px-2 py-1 rounded-lg bg-[#DC2626] text-[10px] font-bold text-white cursor-pointer"
+                                className="px-2 py-1 rounded-lg bg-[var(--err)] text-[10px] font-bold text-[var(--err-fg)] hover:brightness-110 cursor-pointer"
                               >
                                 Excluir
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(null)}
-                                className="px-1.5 py-1 rounded-lg border border-[#D9E0EC] bg-white text-[10px] text-[#414752] cursor-pointer"
+                                className="px-1.5 py-1 rounded-lg border border-[var(--line)] bg-[var(--card)] text-[10px] text-[var(--text-soft)] cursor-pointer"
                               >
                                 Não
                               </button>
@@ -616,7 +616,7 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
                               type="button"
                               onClick={() => setConfirmDeleteId(p.id)}
                               title="Excluir peça"
-                              className="p-1.5 rounded-lg border border-[#D9E0EC] bg-white text-[#DC2626] hover:bg-[#FEE2E2] cursor-pointer"
+                              className="p-1.5 rounded-lg border border-[var(--line)] bg-[var(--card)] text-[var(--err)] hover:bg-[var(--err-soft)] cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -628,7 +628,7 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
                 })}
                 {filtered.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="py-10 px-4 text-center text-xs text-[#727784]">
+                    <td colSpan={6} className="py-10 px-4 text-center text-xs text-[var(--muted)]">
                       {state.parts.length === 0
                         ? 'Nenhuma peça cadastrada ainda. Clique em "Nova Peça" para iniciar seu estoque técnico.'
                         : 'Nenhuma peça encontrada com os filtros atuais.'}
@@ -641,17 +641,17 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
         </div>
       ) : (
         /* Giro de Estoque (90 dias) */
-        <div className="rounded-2xl bg-white border border-[#D9E0EC] p-5 space-y-3">
+        <div className="rounded-2xl bg-[var(--card)] border border-[var(--line)] p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-sm font-bold text-[#091b36]">Giro do Estoque (Últimos 90 dias)</h2>
-              <p className="text-[11px] text-[#727784]">
+              <h2 className="text-sm font-bold text-[var(--text)]">Giro do Estoque (Últimos 90 dias)</h2>
+              <p className="text-[11px] text-[var(--muted)]">
                 Considera peças baixadas em OS Entregues e vendas não estornadas nos últimos 90 dias.
               </p>
             </div>
-            <div className="rounded-xl bg-[#F3F6FB] border border-[#D9E0EC] px-3 py-1.5 text-xs">
+            <div className="rounded-xl bg-[var(--bg-soft)] border border-[var(--line)] px-3 py-1.5 text-xs text-[var(--text-soft)]">
               Valor parado em custo:{' '}
-              <strong className="text-[#091b36] tabular-nums">
+              <strong className="text-[var(--text)] tabular-nums">
                 {formatBRL(turnover90.totalStockCost)}
               </strong>
             </div>
@@ -660,7 +660,7 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#D9E0EC] bg-[#F3F6FB] text-[11px] font-semibold text-[#727784]">
+                <tr className="border-b border-[var(--line)] bg-[var(--bg-soft)] text-[11px] font-semibold text-[var(--muted)]">
                   <th className="py-2.5 px-3">Item</th>
                   <th className="py-2.5 px-3 text-right">Em estoque</th>
                   <th className="py-2.5 px-3 text-right">Mínimo</th>
@@ -668,31 +668,31 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
                   <th className="py-2.5 px-3 text-right">Dura cerca de</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#D9E0EC] text-xs">
+              <tbody className="divide-y divide-[var(--line)] text-xs">
                 {turnover90.rows.map(({ part, sold90d, estimatedDaysRemaining }) => (
-                  <tr key={part.id} className="hover:bg-[#F3F6FB]/50">
+                  <tr key={part.id} className="hover:bg-[var(--bg-soft)]/50">
                     <td className="py-2.5 px-3">
-                      <span className="font-semibold text-[#091b36]">{part.name}</span>
-                      <span className="ml-2 text-[10px] font-mono text-[#727784]">{part.sku}</span>
+                      <span className="font-semibold text-[var(--text)]">{part.name}</span>
+                      <span className="ml-2 text-[10px] font-mono text-[var(--muted)]">{part.sku}</span>
                     </td>
-                    <td className="py-2.5 px-3 text-right font-bold tabular-nums">{part.stock}</td>
-                    <td className="py-2.5 px-3 text-right text-[#727784] tabular-nums">
+                    <td className="py-2.5 px-3 text-right font-bold text-[var(--text)] tabular-nums">{part.stock}</td>
+                    <td className="py-2.5 px-3 text-right text-[var(--muted)] tabular-nums">
                       {part.minStock || '-'}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-semibold text-[#0056ab] tabular-nums">
+                    <td className="py-2.5 px-3 text-right font-semibold text-[var(--accent)] tabular-nums">
                       {sold90d}
                     </td>
                     <td className="py-2.5 px-3 text-right tabular-nums">
                       {estimatedDaysRemaining === null ? (
-                        <span className="text-[#727784]">sem saída</span>
+                        <span className="text-[var(--muted)]">sem saída</span>
                       ) : (
                         <span
                           className={`font-bold ${
                             estimatedDaysRemaining <= 15
-                              ? 'text-[#DC2626]'
+                              ? 'text-[var(--err)]'
                               : estimatedDaysRemaining <= 30
-                              ? 'text-[#D97706]'
-                              : 'text-[#16A34A]'
+                              ? 'text-[var(--warn)]'
+                              : 'text-[var(--ok)]'
                           }`}
                         >
                           {estimatedDaysRemaining} dias
@@ -703,7 +703,7 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
                 ))}
                 {turnover90.rows.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="py-8 text-center text-xs text-[#727784]">
+                    <td colSpan={5} className="py-8 text-center text-xs text-[var(--muted)]">
                       Nenhum item no estoque.
                     </td>
                   </tr>
@@ -717,42 +717,43 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
       {/* Add / Edit Part Modal */}
       {showPartModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#091b36]/55 backdrop-blur-xs p-4"
+          style={{ backgroundColor: 'var(--scrim)' }}
+          className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-xs p-4"
           onClick={() => setShowPartModal(false)}
         >
           <form
             onSubmit={handleSavePart}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl border border-[#D9E0EC] space-y-3"
+            className="w-full max-w-md rounded-2xl bg-[var(--card)] p-6 shadow-xl border border-[var(--line)] space-y-3"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-[#091b36]">
+              <h3 className="text-base font-bold text-[var(--text)]">
                 {editingPartId ? 'Editar Peça / Insumo' : 'Cadastrar Peça / Insumo'}
               </h3>
               <button
                 type="button"
                 onClick={() => setShowPartModal(false)}
-                className="p-1.5 rounded-lg text-[#727784] hover:bg-[#F3F6FB] cursor-pointer"
+                className="p-1.5 rounded-lg text-[var(--muted)] hover:bg-[var(--bg-soft)] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-[11px] font-semibold text-[#414752] mb-1">SKU</label>
+                <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">SKU</label>
                 <input
                   value={pSku}
                   onChange={(e) => setPSku(e.target.value)}
                   placeholder="IC-PMIC-99"
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs font-mono"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-mono text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-[#414752] mb-1">Categoria</label>
+                <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Categoria</label>
                 <select
                   value={pCat}
                   onChange={(e) => setPCat(e.target.value as PartItem['category'])}
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-2 py-2 text-xs"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-2 py-2 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                 >
                   <option value="CIs SMD & PMICs">CIs SMD &amp; PMICs</option>
                   <option value="Telas LCD/OLED">Telas LCD/OLED</option>
@@ -763,91 +764,91 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
               </div>
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+              <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                 Nome do Componente *
               </label>
               <input
                 required
                 value={pName}
                 onChange={(e) => setPName(e.target.value)}
-                className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs"
+                className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
               />
             </div>
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+                <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                   Compatibilidade
                 </label>
                 <input
                   value={pComp}
                   onChange={(e) => setPComp(e.target.value)}
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+                <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                   Gaveta / Local
                 </label>
                 <input
                   value={pLoc}
                   onChange={(e) => setPLoc(e.target.value)}
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
             </div>
             <div className="grid grid-cols-4 gap-2">
               <div>
-                <label className="block text-[10px] font-semibold text-[#414752] mb-1">Qtd</label>
+                <label className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1">Qtd</label>
                 <input
                   type="number"
                   step="any"
                   min="0"
                   value={pStock}
                   onChange={(e) => setPStock(e.target.value)}
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-2.5 py-2 text-xs tabular-nums"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-2.5 py-2 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)] tabular-nums"
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-semibold text-[#414752] mb-1">Mín</label>
+                <label className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1">Mín</label>
                 <input
                   type="number"
                   step="0.001"
                   min="0"
                   value={pMin}
                   onChange={(e) => setPMin(e.target.value)}
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-2.5 py-2 text-xs tabular-nums"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-2.5 py-2 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)] tabular-nums"
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-semibold text-[#414752] mb-1">Custo R$</label>
+                <label className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1">Custo R$</label>
                 <input
                   type="number"
                   step="0.001"
                   min="0"
                   value={pCost}
                   onChange={(e) => handleCostChange(e.target.value)}
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-2.5 py-2 text-xs tabular-nums"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-2.5 py-2 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)] tabular-nums"
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-semibold text-[#414752] mb-1">Venda R$</label>
+                <label className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1">Venda R$</label>
                 <input
                   type="number"
                   step="0.01"
                   min="0"
                   value={pSell}
                   onChange={(e) => setPSell(e.target.value)}
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-2.5 py-2 text-xs tabular-nums"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-2.5 py-2 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)] tabular-nums"
                 />
               </div>
             </div>
             <div className="grid grid-cols-3 gap-2">
               <div>
-                <label className="block text-[10px] font-semibold text-[#414752] mb-1">Unidade</label>
+                <label className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1">Unidade</label>
                 <select
                   value={pUnit}
                   onChange={(e) => setPUnit(e.target.value)}
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-2 py-2 text-xs"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-2 py-2 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                 >
                   <option value="un">un (unidade)</option>
                   <option value="g">g (gramas)</option>
@@ -857,17 +858,17 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
                 </select>
               </div>
               <div>
-                <label className="block text-[10px] font-semibold text-[#414752] mb-1">Validade</label>
+                <label className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1">Validade</label>
                 <input
                   type="date"
                   value={pExpiryDate}
                   onChange={(e) => setPExpiryDate(e.target.value)}
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-2 py-2 text-xs"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-2 py-2 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
               <div>
                 <label
-                  className="block text-[10px] font-semibold text-[#414752] mb-1"
+                  className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1"
                   title="Quantidade descontada automaticamente do estoque a cada OS entregue"
                 >
                   Consumo / OS
@@ -879,11 +880,11 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
                   value={pFracConsumption}
                   onChange={(e) => setPFracConsumption(e.target.value)}
                   placeholder="0 (manual)"
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-2.5 py-2 text-xs tabular-nums"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-2.5 py-2 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)] tabular-nums"
                 />
               </div>
             </div>
-            <p className="text-[11px] text-[#0056ab] bg-[#EAF2FD]/70 border border-[#D9E0EC] rounded-lg px-2.5 py-1.5 tabular-nums">
+            <p className="text-[11px] text-[var(--accent)] bg-[var(--accent-soft)] border border-[var(--line)] rounded-lg px-2.5 py-1.5 tabular-nums">
               Margem da curva ({state.cfg.margem.limite}):{' '}
               <strong>{margemPctPeca(parseFloat(pCost) || 0, state.cfg.margem).toFixed(1)}%</strong> ·
               Sugestão:{' '}
@@ -898,13 +899,13 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
               <button
                 type="button"
                 onClick={() => setShowPartModal(false)}
-                className="flex-1 rounded-xl border border-[#D9E0EC] py-2.5 text-xs font-semibold text-[#414752] cursor-pointer"
+                className="flex-1 rounded-xl border border-[var(--line)] bg-[var(--card)] py-2.5 text-xs font-semibold text-[var(--text-soft)] cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
-                className="flex-1 rounded-xl bg-[#0056ab] py-2.5 text-xs font-semibold text-white cursor-pointer"
+                className="flex-1 rounded-xl bg-[var(--accent)] py-2.5 text-xs font-semibold text-[var(--accent-fg)] hover:brightness-110 cursor-pointer"
               >
                 Salvar Peça
               </button>
@@ -916,26 +917,27 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
       {/* Batch Readjustment Modal (`reaj`) */}
       {showReadjustModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#091b36]/55 backdrop-blur-xs p-4"
+          style={{ backgroundColor: 'var(--scrim)' }}
+          className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-xs p-4"
           onClick={() => setShowReadjustModal(false)}
         >
           <form
             onSubmit={handleApplyReadjust}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl border border-[#D9E0EC] space-y-3"
+            className="w-full max-w-sm rounded-2xl bg-[var(--card)] p-6 shadow-xl border border-[var(--line)] space-y-3"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-[#091b36]">Reajuste de Preços em Lote</h3>
+              <h3 className="text-base font-bold text-[var(--text)]">Reajuste de Preços em Lote</h3>
               <button
                 type="button"
                 onClick={() => setShowReadjustModal(false)}
-                className="p-1.5 rounded-lg text-[#727784] hover:bg-[#F3F6FB] cursor-pointer"
+                className="p-1.5 rounded-lg text-[var(--muted)] hover:bg-[var(--bg-soft)] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-1.5 bg-[#F3F6FB] p-1 rounded-xl border border-[#D9E0EC]">
+            <div className="grid grid-cols-2 gap-1.5 bg-[var(--bg-soft)] p-1 rounded-xl border border-[var(--line)]">
               <button
                 type="button"
                 onClick={() => {
@@ -943,7 +945,7 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
                   setReajConfirming(false);
                 }}
                 className={`py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
-                  reajMode === 'percent' ? 'bg-white text-[#0056ab] shadow-xs' : 'text-[#414752]'
+                  reajMode === 'percent' ? 'bg-[var(--card)] text-[var(--accent)] shadow-xs' : 'text-[var(--text-soft)]'
                 }`}
               >
                 Reajuste %
@@ -956,7 +958,7 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
                   setReajConfirming(false);
                 }}
                 className={`py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
-                  reajMode === 'curve' ? 'bg-white text-[#0056ab] shadow-xs' : 'text-[#414752]'
+                  reajMode === 'curve' ? 'bg-[var(--card)] text-[var(--accent)] shadow-xs' : 'text-[var(--text-soft)]'
                 }`}
               >
                 Curva da Loja
@@ -966,7 +968,7 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
             {reajMode === 'percent' ? (
               <>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+                  <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                     Percentual (%, negativo reduz)
                   </label>
                   <input
@@ -978,12 +980,12 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
                       setReajPct(e.target.value);
                       setReajConfirming(false);
                     }}
-                    className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs font-bold tabular-nums"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-bold text-[var(--text)] focus:outline-none focus:border-[var(--accent)] tabular-nums"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+                  <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                     Aplicar em
                   </label>
                   <select
@@ -992,7 +994,7 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
                       setReajField(e.target.value as 'sellPrice' | 'costPrice');
                       setReajConfirming(false);
                     }}
-                    className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                   >
                     <option value="sellPrice">Preço de venda</option>
                     <option value="costPrice">Custo</option>
@@ -1000,30 +1002,31 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
                 </div>
               </>
             ) : (
-              <div className="rounded-xl bg-[#EAF2FD]/70 border border-[#0056ab]/25 p-3 text-[11px] text-[#091b36] leading-relaxed">
+              <div className="rounded-xl bg-[var(--accent-soft)] border border-[var(--accent)]/25 p-3 text-[11px] text-[var(--text)] leading-relaxed tabular-nums">
                 Recalcula o <strong>Preço de Venda</strong> de todas as peças com custo &gt; R$ 0,00 usando a curva oficial da loja (limite {formatBRL(state.cfg.margem.limite)} · {state.cfg.margem.baixaMax}%→{state.cfg.margem.baixaMin}% / {state.cfg.margem.altaMax}%→{state.cfg.margem.altaMin}%).
               </div>
             )}
 
             {(reajMode === 'curve' || reajField === 'sellPrice') && (
-              <label className="flex items-center gap-2 text-xs text-[#414752] cursor-pointer">
+              <label className="flex items-center gap-2 text-xs text-[var(--text-soft)] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={reajRound}
                   onChange={(e) => setReajRound(e.target.checked)}
+                  className="accent-[var(--accent)]"
                 />
-                <span>
+                <span className="tabular-nums">
                   Preservar arredondamento da loja (R$ {state.cfg.arred.baixo} / R$ {state.cfg.arred.alto})
                 </span>
               </label>
             )}
 
-            <p className="text-[11px] text-[#727784]">
+            <p className="text-[11px] text-[var(--muted)]">
               Vale para todos os {state.parts.length} itens do estoque. Recomendado fazer backup antes.
             </p>
 
             {reajConfirming && (
-              <div className="rounded-xl bg-[#FFFBEB] border border-[#FDE68A] p-2.5 text-xs font-semibold text-[#92400E]">
+              <div className="rounded-xl bg-[var(--warn-soft)] border border-[var(--warn)]/30 p-2.5 text-xs font-semibold text-[var(--warn)]">
                 {reajMode === 'curve'
                   ? `Confirmar recálculo do Preço de Venda pela curva oficial em ${state.parts.length} itens?`
                   : `Confirmar reajuste de ${reajPct}% em ${state.parts.length} itens (${reajField === 'sellPrice' ? 'Preço de venda' : 'Custo'})?`}
@@ -1037,14 +1040,14 @@ export const InventoryView: React.FC<{ onGoSuppliers: () => void }> = ({ onGoSup
                   if (reajConfirming) setReajConfirming(false);
                   else setShowReadjustModal(false);
                 }}
-                className="flex-1 rounded-xl border border-[#D9E0EC] py-2.5 text-xs font-semibold text-[#414752] cursor-pointer"
+                className="flex-1 rounded-xl border border-[var(--line)] bg-[var(--card)] py-2.5 text-xs font-semibold text-[var(--text-soft)] cursor-pointer"
               >
                 {reajConfirming ? 'Voltar' : 'Cancelar'}
               </button>
               <button
                 type="submit"
                 disabled={reajMode === 'percent' && (parseFloat(reajPct) || 0) === 0}
-                className="flex-1 rounded-xl bg-[#0056ab] py-2.5 text-xs font-semibold text-white disabled:opacity-40 cursor-pointer"
+                className="flex-1 rounded-xl bg-[var(--accent)] py-2.5 text-xs font-semibold text-[var(--accent-fg)] hover:brightness-110 disabled:opacity-40 cursor-pointer"
               >
                 {reajConfirming ? 'Sim, Aplicar' : 'Revisar'}
               </button>

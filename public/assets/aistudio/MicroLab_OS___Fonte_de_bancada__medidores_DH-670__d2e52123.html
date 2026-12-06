@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MicroLab OS — Fonte de bancada ZK-SK150C</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Poppins:wght@500;600;700&display=swap">
+<style>
+:root{--bg:#060a12;--card:#0d1524;--line:#1a2640;--txt:#e9edf5;--mut:#8591a8;--cy:#22b8e0;--am:#f59e0b;--gr:#10b981;--rd:#ef4444;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:13px/1.45 Inter,system-ui,sans-serif}
+.top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:14px 24px;border-bottom:1px solid #121a2b;font-size:12px}
+.who{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.who b{font-family:Poppins,sans-serif}.ok{color:var(--gr)}
+.wrap{max-width:1260px;margin:0 auto;padding:22px 18px 40px}
+.chip{font:600 10px Inter,sans-serif;font-style:normal;letter-spacing:.05em;padding:3px 8px;border-radius:6px;background:#1c2536;border:1px solid #2a3750;color:#b8c2d6}
+.chip.cy{color:var(--cy);border-color:#22b8e044;background:#0a2230}.chip.on{color:#fbbf24;border-color:#f59e0b66;background:#2a1c04}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:600 12px Inter,sans-serif;padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:#0f192b;color:#cbd5e6;cursor:pointer}
+.btn.bt{background:#0b57b0;border-color:#0b57b0;color:#fff}.btn.usb{color:var(--cy);border-color:#22b8e055}.btn.sim{color:var(--am);border-color:#f59e0b66}.btn.sim.on{background:#2a1c04}.btn.rd{background:#3a1216;border-color:#7f1d1d;color:#fca5a5}
+button:focus-visible{outline:2px solid var(--am);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+h1{margin:0;font:700 21px Poppins,sans-serif;display:flex;gap:10px;align-items:center;flex-wrap:wrap;letter-spacing:-.01em}
+h1 svg{width:22px;height:22px;stroke:var(--cy);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sub{color:var(--mut);font-size:12px;margin-top:4px}
+.bar{display:flex;justify-content:flex-end;margin-bottom:12px}
+.seg{display:inline-flex;background:#0a111f;border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.seg button{font:600 12px Inter,sans-serif;padding:7px 16px;border:0;border-radius:7px;background:none;color:var(--mut);cursor:pointer}
+.seg button[aria-pressed=true]{background:#1b2a45;color:#fff;box-shadow:inset 0 0 0 1px #2f4468}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.two{display:grid;grid-template-columns:5fr 7fr;gap:16px;margin-top:16px}
+@media(max-width:900px){.grid,.two{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.ch,.ph{display:flex;justify-content:space-between;align-items:center;gap:8px;font:600 12px Poppins,sans-serif;color:#b3bed3;min-height:22px}
+.ph b{font-size:14px;color:#fff}
+.tag{font:700 11px "JetBrains Mono",monospace;color:var(--c)}
+.rg{display:inline-flex;gap:2px;margin-right:8px}
+.rg b{font:700 10px "JetBrains Mono",monospace;padding:2px 6px;border-radius:5px;color:#6a7894;border:1px solid #243452;transition:all .2s}
+.rg b.on{color:#0a0f1c;background:var(--am);border-color:var(--am);box-shadow:0 0 8px #f59e0b88}
+body[data-mode=ana] .dig,body[data-mode=dig] .ana{display:none}
+.scope{height:96px;border:1px solid var(--line);border-radius:10px;background:#080e1a;margin:12px 0 6px;overflow:hidden}
+.scope canvas{width:100%;height:100%;display:block}
+.dv,.mono{font:11px "JetBrains Mono",monospace;color:var(--mut)}
+.read{font:700 40px/1 "JetBrains Mono",monospace;color:var(--c);margin-top:14px;font-variant-numeric:tabular-nums}
+.read.s{font-size:24px;text-align:center;margin-top:12px}
+.u{font-size:14px;color:var(--mut);margin-left:8px;font-weight:500}
+.mt{width:100%;aspect-ratio:4/3;margin:10px 0 0;border-radius:3%;box-shadow:0 12px 22px #000b,0 2px 0 #000}
+.mt svg{width:100%;height:100%;display:block}
+.sc{opacity:0;transition:opacity .3s}.sc.on{opacity:1}
+.strip{display:flex;flex-wrap:wrap;gap:16px 40px;margin-top:16px}
+.strip div small{display:block;font-size:10px;letter-spacing:.06em;color:var(--mut)}.strip div b{font:600 14px "JetBrains Mono",monospace}
+.strip .sep{border-left:1px solid var(--line);padding-left:32px}
+.pn{display:flex;flex-direction:column;gap:12px}.sm{font-size:12px}.xs{font-size:11px}.mut{color:var(--mut)}p{margin:0}
+.inp{background:#080e1a;border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:10px 12px;font:12px Inter,sans-serif;width:100%}
+.lock{font:600 11px Inter;padding:5px 10px;border-radius:8px;border:1px solid #3a2f12;color:#8a7440}.lock.on{color:var(--gr);border-color:#10b98155}
+.dials{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dc{background:#080e1a;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.dh{display:flex;justify-content:space-between;font:700 11px "JetBrains Mono",monospace;color:var(--c)}.dh span{color:var(--mut);font-weight:500}
+.dc svg{width:150px;height:150px;cursor:ns-resize;touch-action:none;outline-offset:2px}.dc small{font-size:10px;color:var(--mut)}
+.ctl{display:flex;gap:6px;align-items:center;margin:4px 0}.ctl button{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:#0f192b;color:#fff;cursor:pointer}
+.ctl output{flex:1;text-align:center;font:700 14px "JetBrains Mono",monospace;color:var(--c);background:#050a14;border:1px solid var(--line);border-radius:9px;padding:8px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.acts .btn{padding:12px}
+.det{background:#080e1a;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:12px}
+.sim-panel{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;margin-top:16px;padding:14px 16px;border:1px dashed #2a3750;border-radius:12px;color:var(--mut);font-size:12px}
+.sim-panel label{display:flex;gap:10px;align-items:center}.sim-panel output{font:600 12px "JetBrains Mono",monospace;color:var(--txt);min-width:76px}
+input[type=range]{accent-color:var(--am);width:170px}.dis{opacity:.45;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body data-mode="ana">
+<div class="top"><div class="who"><b>Amado Neto</b><i class="chip cy">Administrador</i><span class="ok">✓ Nuvem às <span id="clk"></span></span></div><div class="btns"><button class="btn" type="button">Sincronizar Nuvem</button><button class="btn bt" type="button">+ Nova OS</button><button class="btn rd" type="button">Sair / Trocar</button></div></div>
+<div class="wrap">
+<header><div><h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Fonte de bancada · ZK-SK150C · 48 V / 8,2 A <span class="chip on" id="st">SIMULAÇÃO</span></h1><div class="sub" id="sub"></div></div>
+<div class="btns"><button class="btn bt" type="button">Conectar Bluetooth</button><button class="btn usb" type="button">Conectar USB</button><button class="btn sim on" id="bsim" type="button">Simulação</button><button class="btn" type="button">Opções &amp; Proteções</button><button class="btn" type="button">Cores: visor</button></div></header>
+<div class="bar"><div class="seg" role="group" aria-label="Tipo de visor"><button id="m-dig" type="button" aria-pressed="false">Digital</button><button id="m-ana" type="button" aria-pressed="true">Analógico</button></div></div>
+<main class="grid" id="grid"></main>
+<section class="card strip"><div><small>ENTRADA</small><b id="i-in">-- V</b></div><div><small>CAPACIDADE</small><b id="i-ah">-- Ah</b></div><div><small>ENERGIA</small><b id="i-wh">-- Wh</b></div><div><small>TEMPO LIGADA</small><b id="i-tm">--:--:--</b></div><div><small>MODELO / FIRMWARE</small><b id="i-md">-- / --</b></div><div class="sep"><small>TEMPERATURA</small><b id="i-t">-- °C</b><div class="mono" id="i-mm">Mín -- · Máx --</div></div></section>
+<div class="two">
+<section class="card pn"><div class="ph"><b>Memórias salvas</b><span class="mono">0 presets</span></div><p class="mut sm">Nenhuma memória salva. Ajuste a tensão e a corrente e toque em “Salvar como memória”.</p><input class="inp" placeholder="Nome da memória (ex.: Boot Placa 4,2V)" aria-label="Nome da memória"><div><button class="btn bt" type="button">Salvar como memória</button></div><p class="mut xs">Tocar em uma memória só preenche os campos de controle. Nada é enviado à fonte e a saída não liga sozinha.</p></section>
+<section class="card pn" id="ctrl"><div class="ph"><b>Controle da Fonte</b><span class="lock" id="lock">Liberar controle</span></div>
+<div class="dials"><div class="dc" style="--c:var(--cy)"><div class="dh">V-SET<span>0–48 V</span></div><div id="dl-v"></div><div class="ctl"><button id="vm" type="button" aria-label="Diminuir tensão">−</button><output id="vo"></output><button id="vpl" type="button" aria-label="Aumentar tensão">+</button></div><small>Roda do mouse · Arrastar · Setas</small></div>
+<div class="dc" style="--c:var(--am)"><div class="dh">I-SET<span>0–8,2 A</span></div><div id="dl-i"></div><div class="ctl"><button id="im" type="button" aria-label="Diminuir corrente">−</button><output id="io"></output><button id="ipl" type="button" aria-label="Aumentar corrente">+</button></div><small>Roda do mouse · Arrastar · Setas</small></div></div>
+<div class="acts"><button class="btn bt" id="bapl" type="button">Aplicar V e I</button><button class="btn rd" id="bout" type="button">Ligar saída</button></div>
+<p class="mut xs" id="hint">Ligar a saída pede uma segunda confirmação no próprio botão (expira em 6 segundos).</p></section></div>
+<section class="card pn" style="margin-top:16px"><div class="ph"><b>Detector de assinatura elétrica da sessão</b><span class="mono">0 eventos</span></div><div class="det">Conecte a fonte (Bluetooth, USB ou Simulação) para detectar automaticamente fuga de corrente (&gt;20 mA), pulso de boot (≥150 mA), disparo de curto/CC e consumo sustentado elevado (≥800 mA).</div></section>
+<section class="sim-panel" aria-label="Controles da simulação"><span>Carga simulada</span><label>Resistência <input id="sr" type="range" min="0" max="1000" value="500"><output id="or"></output></label><label><input id="sa" type="checkbox" checked> Ciclo automático (de 2 Ω a 12 kΩ)</label></section>
+</div>
+<script>
+const $=id=>document.getElementById(id),fm=(x,d)=>x.toFixed(d).replace('.',','),pad=n=>String(n).padStart(2,'0'),nice=x=>{const e=Math.pow(10,Math.floor(Math.log10(x))),f=x/e;return(f<=1?1:f<=2?2:f<=5?5:10)*e};
+const PX=160,PY=158,R=124,SW=56,P=(r,a)=>{const t=a*Math.PI/180;return[PX+r*Math.sin(t),PY-r*Math.cos(t)]};
+const CH=[
+{k:'v',name:'Tensão de saída',col:'cy',unit:'V',ph:'--,--',sc:[{id:'V',u:'V',max:50,major:10,mid:5,step:1,red:48}]},
+{k:'i',name:'Corrente de saída',col:'am',unit:'A',ph:'-,---',sc:[{id:'A',u:'A',max:10,major:2,mid:1,step:.5,red:8.2},{id:'mA',u:'mA',max:1000,major:200,mid:100,step:50}]},
+{k:'w',name:'Potência',col:'gr',unit:'W',ph:'---,-',sc:[{id:'W',u:'W',max:400,major:100,mid:50,step:10,red:393.6}]}];
+function scale(k,s){const n=Math.round(s.max/s.step),mj=Math.round(s.major/s.step),md=Math.round(s.mid/s.step),A=v=>-SW+v/s.max*2*SW,[x1,y1]=P(R,-SW),[x2,y2]=P(R,SW);
+let o=`<g class="sc${s.id==='mA'?'':' on'}" id="sc-${k}-${s.id}"><path d="M${x1} ${y1}A${R} ${R} 0 0 1 ${x2} ${y2}" fill="none" stroke="#161616" stroke-width="1.5"/>`;
+if(s.red){const[a,b]=P(R-2.5,A(s.red)),[c,d]=P(R-2.5,SW);o+=`<path d="M${a} ${b}A${R-2.5} ${R-2.5} 0 0 1 ${c} ${d}" fill="none" stroke="#c4161b" stroke-width="4"/>`}
+for(let j=0;j<=n;j++){const a=-SW+j/n*2*SW,M=j%mj===0,D=!M&&j%md===0,l=M?12:D?8:5,[x,y]=P(R,a),[u,w]=P(R-l,a);
+o+=`<path d="M${x} ${y}L${u} ${w}" stroke="#161616" stroke-width="${M?1.8:.9}"/>`;
+if(M){const[tx,ty]=P(R+11,a);o+=`<text x="${tx}" y="${ty}" font-size="11" font-family="Arial,sans-serif" text-anchor="middle" dominant-baseline="central" fill="#161616">${j*s.step}</text>`}}
+return o+`<text x="160" y="106" font-size="${s.u.length>1?28:32}" font-weight="700" font-family="Arial,sans-serif" text-anchor="middle" fill="#161616">${s.u}</text><path d="M146 116H174" stroke="#161616" stroke-width="1.6"/><path d="M146 121H174" stroke="#161616" stroke-width="1.6" stroke-dasharray="4 3"/><text x="300" y="148" font-size="8.5" font-family="Arial" text-anchor="end" fill="#161616">C.T. DC ${s.max} ${s.u}</text></g>`}
+function meter(c){const k=c.k,id='m'+k;
+return`<svg viewBox="0 0 320 240" role="img" aria-label="${c.name} analógico"><defs>
+<linearGradient id="fc${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f9ff"/><stop offset="1" stop-color="#dde5f2"/></linearGradient>
+<linearGradient id="gl${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".5" stop-color="#fff" stop-opacity=".08"/><stop offset=".51" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<clipPath id="cp${id}"><rect x="10" y="10" width="300" height="150" rx="2"/></clipPath></defs>
+<rect width="320" height="240" rx="9" fill="#0b0b0c"/><rect x="5" y="5" width="310" height="156" rx="4" fill="#c9d1de" stroke="#6b7280"/><rect x="10" y="10" width="300" height="150" rx="2" fill="url(#fc${id})"/>
+<g clip-path="url(#cp${id})">${c.sc.map(s=>scale(k,s)).join('')}
+<text x="22" y="128" font-size="13" font-weight="700" font-style="italic" font-family="Arial" fill="#161616">MICROLAB<tspan font-size="6" dy="-5">®</tspan></text><text x="22" y="146" font-size="8.5" font-family="Arial" fill="#161616">MODEL ML-670</text>
+<text x="300" y="130" font-size="9" font-family="Arial" text-anchor="end" fill="#161616">CE   CLASS 1.5</text>
+<g id="p-${k}" style="transform-origin:160px 158px"><path d="M158.9 168L160 32L161.1 168Z" fill="#000" opacity=".22" transform="translate(3 3)"/><path d="M158.9 168L160 32L161.1 168Z" fill="#e32219"/></g>
+<path d="M10 10H210L120 160H10Z" fill="url(#gl${id})"/></g>
+<path d="M134 160L146 146H174L186 160Z" fill="#0b0b0c"/><path d="M0 160.5H320" stroke="#2c2d31"/><circle cx="160" cy="205" r="11" fill="#020202" stroke="#2f3034" stroke-width="1.5"/><path d="M153 205H167" stroke="#1c1d20" stroke-width="2"/></svg>`}
+$('grid').innerHTML=CH.map(c=>`<article class="card" style="--c:var(--${c.col})"><div class="ch"><span>${c.name}</span><span>${c.k==='i'?'<span class="rg" aria-label="Faixa automática"><b id="r-mA">mA</b><b id="r-A">A</b></span>':''}<span class="tag" id="tg-${c.k}"></span></span></div>
+<div class="dig"><div class="scope"><canvas id="cv-${c.k}"></canvas></div><div class="dv" id="dv-${c.k}"></div><div class="read"><span id="n-${c.k}">${c.ph}</span><span class="u" id="u-${c.k}">${c.unit}</span></div></div>
+<div class="ana"><div class="mt">${meter(c)}</div><div class="read s"><span id="na-${c.k}">${c.ph}</span><span class="u" id="ua-${c.k}">${c.unit}</span></div></div></article>`).join('');
+const S={sim:true,auto:true,out:true,vs:12,is:3,vp:12,ip:3,R:12,rng:'mA',ah:0,wh:0,t0:performance.now(),tmn:99,tmx:0},COL={v:'#22b8e0',i:'#f59e0b',w:'#10b981'},H={v:[],i:[],w:[]},NE={};
+CH.forEach(c=>NE[c.k]={a:-SW,v:0});
+const d0=new Date();$('clk').textContent=pad(d0.getHours())+':'+pad(d0.getMinutes());
+function draw(c){const k=c.k,cv=$('cv-'+k),dp=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(!w)return;cv.width=w*dp;cv.height=h*dp;const g=cv.getContext('2d');g.scale(dp,dp);
+g.strokeStyle='#14203a';g.lineWidth=1;for(let x=1;x<8;x++){g.beginPath();g.moveTo(x*w/8,0);g.lineTo(x*w/8,h);g.stroke()}for(let y=1;y<4;y++){g.beginPath();g.moveTo(0,y*h/4);g.lineTo(w,y*h/4);g.stroke()}
+g.strokeStyle='#2a3a58';g.beginPath();g.moveTo(w/2,0);g.lineTo(w/2,h);g.stroke();
+const f=k==='i'&&S.rng==='mA'?1000:1,u=k==='v'?'V':k==='w'?'W':(f>1?'mA':'A'),d=H[k].map(x=>x*f),mx=Math.max(1e-9,...d),dv=nice(mx*1.15/4);
+$('dv-'+k).textContent=String(+dv.toFixed(3)).replace('.',',')+' '+u+'/div · 6 s/div';
+if(d.length<2)return;g.strokeStyle=COL[k];g.lineWidth=2;g.shadowColor=COL[k];g.shadowBlur=6;g.beginPath();
+d.forEach((y,j)=>{const X=w-(d.length-1-j)*w/160,Y=h-y/(dv*4)*h;j?g.lineTo(X,Y):g.moveTo(X,Y)});g.stroke()}
+function paint(v,i,w,md){const on=S.sim,A=S.rng==='A';
+const t={v:on?fm(v,2):'--,--',i:on?(A?fm(i,3):String(Math.round(i*1000))):(A?'-,---':'---'),w:on?fm(w,1):'---,-'},un={v:'V',i:A?'A':'mA',w:'W'};
+for(const k in t){$('n-'+k).textContent=t[k];$('na-'+k).textContent=t[k];$('u-'+k).textContent=un[k];$('ua-'+k).textContent=un[k]}
+$('r-mA').classList.toggle('on',!A);$('r-A').classList.toggle('on',A);$('sc-i-A').classList.toggle('on',A);$('sc-i-mA').classList.toggle('on',!A);
+$('tg-v').textContent='V-SET '+(on?fm(S.vs,2):'--');$('tg-i').textContent='I-SET '+(on?fm(S.is,3):'--');
+const tp=24+w*.045;if(on){S.tmn=Math.min(S.tmn,tp);S.tmx=Math.max(S.tmx,tp)}
+$('tg-w').textContent=on?Math.round(tp)+' °C':'-- °C';
+const e=(performance.now()-S.t0)/1000;
+$('i-in').textContent=on?'48,0 V':'-- V';$('i-ah').textContent=on?fm(S.ah,3)+' Ah':'-- Ah';$('i-wh').textContent=on?fm(S.wh,2)+' Wh':'-- Wh';
+$('i-tm').textContent=on?pad(Math.floor(e/3600))+':'+pad(Math.floor(e/60)%60)+':'+pad(Math.floor(e)%60):'--:--:--';$('i-md').textContent=on?'ZK-SK150C / SIM':'-- / --';
+$('i-t').textContent=on?fm(tp,1)+' °C':'-- °C';$('i-mm').textContent=on?'Mín '+fm(S.tmn,1)+' · Máx '+fm(S.tmx,1):'Mín -- · Máx --';
+$('sub').textContent=on?`Modo: ${S.out?md:'--'} · Saída: ${S.out?'ligada':'desligada'} · Proteção: ok · Simulação`:'Modo: -- · Saída: -- · Proteção: -- · Desconectado';
+$('bout').textContent=S.out?'Desligar saída':(Date.now()<arm?'Confirmar (toque de novo)':'Ligar saída');
+$('or').textContent=S.R<1000?fm(S.R,1)+' Ω':fm(S.R/1000,2)+' kΩ';if(S.auto)$('sr').value=1000*Math.log(S.R/.5)/Math.log(20000);
+if(document.body.dataset.mode==='dig')CH.forEach(draw)}
+let last=0,acc=0,samp=0,arm=0;
+function frame(t){const dt=Math.min(50,t-last);last=t;
+if(S.sim&&S.auto){const k=(Math.sin(t/4300-1.2)+1)/2;S.R=Math.exp(Math.log(2)+k*(Math.log(12000)-Math.log(2)))}
+const nz=a=>1+(Math.random()-.5)*a;let v=0,i=0,md='--';
+if(S.sim&&S.out){const il=S.vs/S.R;if(il<=S.is){v=S.vs;i=il;md='CV'}else{i=S.is;v=S.is*S.R;md='CC'}v*=nz(.002);i*=nz(.01)}
+const w=v*i;S.ah+=i*dt/3.6e6;S.wh+=w*dt/3.6e6;
+if(S.sim&&S.out){if(i>1)S.rng='A';else if(i<.9)S.rng='mA'}
+const T={v:v/50,i:S.rng==='A'?i/10:i,w:w/400};
+for(const k in T){const n=NE[k],tg=-SW+Math.min(1.06,Math.max(0,T[k]))*2*SW;n.v+=(tg-n.a)*.09;n.v*=.8;n.a+=n.v;$('p-'+k).style.transform=`rotate(${n.a.toFixed(2)}deg)`}
+acc+=dt;samp+=dt;if(acc>110){acc=0;if(samp>300){samp=0;if(S.sim){H.v.push(v);H.i.push(i);H.w.push(w);for(const k in H)if(H[k].length>161)H[k].shift()}}paint(v,i,w,md)}
+requestAnimationFrame(frame)}
+/* dials de controle */
+const D={v:{max:48,st:.1,d:2,col:'#22b8e0'},i:{max:8.2,st:.01,d:3,col:'#f59e0b'}},pp=(r,a)=>{const t=a*Math.PI/180;return[60+r*Math.sin(t),60-r*Math.cos(t)]},ar=(a0,a1)=>{const[x,y]=pp(48,a0),[X,Y]=pp(48,a1);return`M${x} ${y}A48 48 0 ${a1-a0>180?1:0} 1 ${X} ${Y}`};
+function setD(k,val){const q=D[k];val=Math.min(q.max,Math.max(0,Math.round(val/q.st)*q.st));S[k+'p']=val;const a=-135+val/q.max*270;
+$('da-'+k).setAttribute('d',ar(-135,Math.max(-134.9,a)));$('dn-'+k).style.transform=`rotate(${a}deg)`;$((k==='v'?'vo':'io')).textContent=fm(val,q.d);$('dl-'+k).firstChild.setAttribute('aria-valuenow',val)}
+for(const k in D){const q=D[k],el=$('dl-'+k);let tk='';for(let j=0;j<=10;j++){const[x,y]=pp(54,-135+j*27),[u,w]=pp(58,-135+j*27);tk+=`<path d="M${x} ${y}L${u} ${w}" stroke="#3a4a68" stroke-width="1.5"/>`}
+el.innerHTML=`<svg viewBox="0 0 120 120" tabindex="0" role="slider" aria-label="${k==='v'?'Tensão':'Corrente'} de ajuste" aria-valuemin="0" aria-valuemax="${q.max}"><defs><radialGradient id="kn-${k}" cx="38%" cy="32%"><stop offset="0" stop-color="#fbfcff"/><stop offset="1" stop-color="#c3ccdb"/></radialGradient></defs><path d="${ar(-135,135)}" fill="none" stroke="#1a2640" stroke-width="6" stroke-linecap="round"/><path id="da-${k}" fill="none" stroke="${q.col}" stroke-width="6" stroke-linecap="round"/>${tk}<circle cx="60" cy="60" r="33" fill="url(#kn-${k})" stroke="#0006"/><g id="dn-${k}" style="transform-origin:60px 60px"><path d="M60 60V38" stroke="${q.col}" stroke-width="3.5" stroke-linecap="round"/></g></svg>`;
+const sv=el.firstChild;sv.addEventListener('wheel',e=>{e.preventDefault();setD(k,S[k+'p']+(e.deltaY<0?1:-1)*q.st*(k==='v'?5:10))},{passive:false});
+sv.addEventListener('keydown',e=>{const s=(e.key==='ArrowUp'||e.key==='ArrowRight')?1:(e.key==='ArrowDown'||e.key==='ArrowLeft')?-1:0;if(s){e.preventDefault();setD(k,S[k+'p']+s*q.st)}});
+let y0=null,v0=0;sv.addEventListener('pointerdown',e=>{y0=e.clientY;v0=S[k+'p'];sv.setPointerCapture(e.pointerId)});sv.addEventListener('pointermove',e=>{if(y0!==null)setD(k,v0+(y0-e.clientY)/150*q.max)});sv.addEventListener('pointerup',()=>y0=null);
+$(k==='v'?'vm':'im').onclick=()=>setD(k,S[k+'p']-q.st);$(k==='v'?'vpl':'ipl').onclick=()=>setD(k,S[k+'p']+q.st);setD(k,S[k+'p'])}
+$('bapl').onclick=()=>{S.vs=S.vp;S.is=S.ip};
+$('bout').onclick=()=>{if(!S.sim)return;if(S.out){S.out=false;return}if(Date.now()<arm){S.out=true;arm=0}else arm=Date.now()+6000};
+function info(){const on=S.sim;$('st').textContent=on?'SIMULAÇÃO':'DESCONECTADO';$('st').classList.toggle('on',on);$('bsim').classList.toggle('on',on);$('ctrl').classList.toggle('dis',!on);$('lock').textContent=on?'Controle liberado':'Liberar controle';$('lock').classList.toggle('on',on)}
+$('bsim').onclick=()=>{S.sim=!S.sim;H.v=[];H.i=[];H.w=[];if(S.sim){S.ah=S.wh=0;S.t0=performance.now();S.tmn=99;S.tmx=0}info()};info();
+const sa=$('sa');$('sr').oninput=e=>{S.auto=false;sa.checked=false;S.R=.5*Math.pow(20000,+e.target.value/1000)};sa.onchange=()=>S.auto=sa.checked;
+function setMode(m){document.body.dataset.mode=m;$('m-dig').setAttribute('aria-pressed',m==='dig');$('m-ana').setAttribute('aria-pressed',m==='ana');try{localStorage.setItem('mlos-visor',m)}catch(e){}}
+$('m-dig').onclick=()=>setMode('dig');$('m-ana').onclick=()=>setMode('ana');
+let m0='ana';try{m0=localStorage.getItem('mlos-visor')||'ana'}catch(e){}setMode(m0);
+requestAnimationFrame(frame);
+</script></body></html>

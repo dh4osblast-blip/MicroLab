@@ -134,11 +134,11 @@ export const WarrantiesView: React.FC<WarrantiesViewProps> = ({
   const statusBadge = (st: WarrantyCase['status']) => {
     switch (st) {
       case 'Em Análise':
-        return 'bg-[#FFF7E6] text-[#D97706]';
+        return 'bg-[var(--warn-soft)] text-[var(--warn)]';
       case 'RMA Fornecedor':
-        return 'bg-[#EAF2FD] text-[#0056ab]';
+        return 'bg-[var(--accent-soft)] text-[var(--accent)]';
       default:
-        return 'bg-[#DCFCE7] text-[#16A34A]';
+        return 'bg-[var(--ok-soft)] text-[var(--ok)]';
     }
   };
 
@@ -193,15 +193,15 @@ export const WarrantiesView: React.FC<WarrantiesViewProps> = ({
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-lg sm:text-xl font-bold text-[#091b36]">Garantias, Retornos &amp; RMA</h1>
-          <p className="text-xs text-[#727784]">
+          <h1 className="text-lg sm:text-xl font-bold text-[var(--text)]">Garantias, Retornos &amp; RMA</h1>
+          <p className="text-xs text-[var(--muted)]">
             Contagem regressiva de garantia por OS entregue, auditoria de lacre técnico e retorno sem custo
           </p>
         </div>
         <button
           type="button"
           onClick={openNewRmaModal}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0056ab] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#1b6fd1] cursor-pointer whitespace-nowrap self-start"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)] px-3.5 py-2 text-xs font-semibold text-[var(--accent-fg)] hover:brightness-110 cursor-pointer whitespace-nowrap self-start"
         >
           <Plus className="w-4 h-4" />
           <span>+ Novo Protocolo RMA</span>
@@ -210,44 +210,44 @@ export const WarrantiesView: React.FC<WarrantiesViewProps> = ({
 
       {/* KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="rounded-2xl bg-white p-4 border border-[#D9E0EC]">
-          <span className="text-[11px] text-[#727784] block">OS em Garantia Ativa</span>
-          <span className="text-xl font-bold text-[#16A34A] tabular-nums">{activeWarrantiesCount}</span>
+        <div className="rounded-2xl bg-[var(--card)] p-4 border border-[var(--line)]">
+          <span className="text-[11px] text-[var(--muted)] block">OS em Garantia Ativa</span>
+          <span className="text-xl font-bold text-[var(--ok)] tabular-nums">{activeWarrantiesCount}</span>
         </div>
-        <div className="rounded-2xl bg-white p-4 border border-[#D9E0EC]">
-          <span className="text-[11px] text-[#727784] block">Protocolos em Análise</span>
-          <span className="text-xl font-bold text-[#D97706] tabular-nums">
+        <div className="rounded-2xl bg-[var(--card)] p-4 border border-[var(--line)]">
+          <span className="text-[11px] text-[var(--muted)] block">Protocolos em Análise</span>
+          <span className="text-xl font-bold text-[var(--warn)] tabular-nums">
             {state.warranties.filter((w) => w.status === 'Em Análise').length}
           </span>
         </div>
-        <div className="rounded-2xl bg-white p-4 border border-[#D9E0EC]">
-          <span className="text-[11px] text-[#727784] block">RMA Fornecedor</span>
-          <span className="text-xl font-bold text-[#0056ab] tabular-nums">
+        <div className="rounded-2xl bg-[var(--card)] p-4 border border-[var(--line)]">
+          <span className="text-[11px] text-[var(--muted)] block">RMA Fornecedor</span>
+          <span className="text-xl font-bold text-[var(--accent)] tabular-nums">
             {state.warranties.filter((w) => w.status === 'RMA Fornecedor').length}
           </span>
         </div>
-        <div className="rounded-2xl bg-white p-4 border border-[#D9E0EC]">
-          <span className="text-[11px] text-[#727784] block">Reserva Garantia Inter</span>
-          <span className="text-xl font-bold text-[#091b36] tabular-nums">
+        <div className="rounded-2xl bg-[var(--card)] p-4 border border-[var(--line)]">
+          <span className="text-[11px] text-[var(--muted)] block">Reserva Garantia Inter</span>
+          <span className="text-xl font-bold text-[var(--text)] tabular-nums">
             {formatBRL(state.interBalances.garantiaReserve)}
           </span>
         </div>
       </div>
 
       {feedback && (
-        <div className="rounded-xl bg-[#DCFCE7] border border-[#16A34A]/30 px-4 py-2.5 text-xs font-semibold text-[#16A34A] flex items-center gap-2">
+        <div className="rounded-xl bg-[var(--ok-soft)] border border-[var(--ok)]/30 px-4 py-2.5 text-xs font-semibold text-[var(--ok)] flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{feedback}</span>
         </div>
       )}
 
       {/* OS Entregues & Contagem Regressiva de Garantia (v17) */}
-      <section className="rounded-2xl bg-white p-5 border border-[#D9E0EC] space-y-3">
+      <section className="rounded-2xl bg-[var(--card)] p-5 border border-[var(--line)] space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-bold text-[#091b36]">
+          <h2 className="text-sm font-bold text-[var(--text)] tabular-nums">
             Controle de Garantia por OS Entregue ({deliveredOrdersWithWarranty.length})
           </h2>
-          <span className="text-[11px] text-[#727784]">
+          <span className="text-[11px] text-[var(--muted)] tabular-nums">
             Prazo padrão: {state.cfg.garantiaDias} dias após entrega
           </span>
         </div>
@@ -257,31 +257,31 @@ export const WarrantiesView: React.FC<WarrantiesViewProps> = ({
             {deliveredOrdersWithWarranty.map(({ order, badge, until, daysLeft }) => (
               <div
                 key={order.id}
-                className="rounded-xl border border-[#D9E0EC] bg-[#F3F6FB]/50 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs"
+                className="rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs"
               >
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => onSelectOrder?.(order.id)}
-                      className="font-bold text-[#0056ab] hover:underline cursor-pointer"
+                      className="font-bold text-[var(--accent)] hover:underline cursor-pointer tabular-nums"
                     >
                       {order.code}
                     </button>
-                    <span className="font-bold text-[#091b36] truncate">{order.device}</span>
+                    <span className="font-bold text-[var(--text)] truncate">{order.device}</span>
                     <span
                       className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                         badge.tone === 'ok'
-                          ? 'bg-[#DCFCE7] text-[#16A34A]'
+                          ? 'bg-[var(--ok-soft)] text-[var(--ok)]'
                           : badge.tone === 'warn'
-                          ? 'bg-[#FFF7E6] text-[#D97706]'
-                          : 'bg-white text-[#727784] border border-[#D9E0EC]'
+                          ? 'bg-[var(--warn-soft)] text-[var(--warn)]'
+                          : 'bg-[var(--card)] text-[var(--muted)] border border-[var(--line)]'
                       }`}
                     >
                       {badge.label}
                     </span>
                   </div>
-                  <p className="text-[11px] text-[#414752] truncate">
+                  <p className="text-[11px] text-[var(--text-soft)] truncate">
                     {order.clientName} · Entrega: {formatDateBR(order.deliveredAt || order.createdDate)}
                     {until ? ` · Garantia até ${formatDateBR(until)}` : ''}
                   </p>
@@ -291,7 +291,7 @@ export const WarrantiesView: React.FC<WarrantiesViewProps> = ({
                   <button
                     type="button"
                     onClick={() => handleTriggerReturnWarrantyOs(order)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#0056ab] px-3 py-2 text-[11px] font-semibold text-white hover:bg-[#1b6fd1] shrink-0 cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)] px-3 py-2 text-[11px] font-semibold text-[var(--accent-fg)] hover:brightness-110 shrink-0 cursor-pointer whitespace-nowrap"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Retorno de garantia</span>
@@ -301,21 +301,21 @@ export const WarrantiesView: React.FC<WarrantiesViewProps> = ({
             ))}
           </div>
         ) : (
-          <p className="text-xs text-[#727784]">
+          <p className="text-xs text-[var(--muted)]">
             Nenhuma OS entregue ainda. Quando uma OS é marcada como Entregue, a contagem regressiva da garantia aparece aqui.
           </p>
         )}
       </section>
 
       {/* Filter Bar for RMA Cases */}
-      <div className="rounded-2xl bg-white p-3.5 border border-[#D9E0EC] flex flex-col md:flex-row gap-2.5">
+      <div className="rounded-2xl bg-[var(--card)] p-3.5 border border-[var(--line)] flex flex-col md:flex-row gap-2.5">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-[#727784] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[var(--muted)] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar protocolo #GAR, cliente ou modelo..."
-            className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] pl-9 pr-3 py-2 text-xs"
+            className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] pl-9 pr-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
           />
         </div>
         <div className="flex items-center gap-1.5 overflow-x-auto">
@@ -325,7 +325,9 @@ export const WarrantiesView: React.FC<WarrantiesViewProps> = ({
               type="button"
               onClick={() => setFilter(tab)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer ${
-                filter === tab ? 'bg-[#0056ab] text-white' : 'bg-[#F3F6FB] text-[#414752]'
+                filter === tab
+                  ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
+                  : 'bg-[var(--bg-soft)] text-[var(--text-soft)]'
               }`}
             >
               {tab}
@@ -344,27 +346,27 @@ export const WarrantiesView: React.FC<WarrantiesViewProps> = ({
               onClick={() => setSelectedId(w.id)}
               className={`w-full text-left rounded-2xl p-4 border transition-colors cursor-pointer ${
                 activeCase?.id === w.id
-                  ? 'bg-[#EAF2FD]/70 border-[#0056ab]'
-                  : 'bg-white border-[#D9E0EC] hover:border-[#0056ab]/40'
+                  ? 'bg-[var(--accent-soft)] border-[var(--accent)]'
+                  : 'bg-[var(--card)] border-[var(--line)] hover:border-[var(--accent)]/40'
               }`}
             >
               <div className="flex items-center justify-between gap-2 mb-1.5">
-                <span className="text-xs font-bold text-[#0056ab] tabular-nums">
+                <span className="text-xs font-bold text-[var(--accent)] tabular-nums">
                   {w.code} · {w.originOs}
                 </span>
                 <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${statusBadge(w.status)}`}>
                   {w.status}
                 </span>
               </div>
-              <p className="text-xs font-bold text-[#091b36]">{w.device}</p>
-              <p className="text-[11px] text-[#414752] mt-0.5">
+              <p className="text-xs font-bold text-[var(--text)]">{w.device}</p>
+              <p className="text-[11px] text-[var(--text-soft)] mt-0.5">
                 {w.clientName} · {w.service}
               </p>
-              <p className="text-[10px] text-[#727784] mt-1">{w.openedAt}</p>
+              <p className="text-[10px] text-[var(--muted)] mt-1">{w.openedAt}</p>
             </button>
           ))}
           {filtered.length === 0 && (
-            <div className="rounded-2xl bg-white p-8 border border-[#D9E0EC] text-center text-xs text-[#727784]">
+            <div className="rounded-2xl bg-[var(--card)] p-8 border border-[var(--line)] text-center text-xs text-[var(--muted)]">
               {state.warranties.length === 0
                 ? 'Nenhum protocolo de RMA registrado.'
                 : 'Nenhum protocolo encontrado para os filtros aplicados.'}
@@ -372,38 +374,44 @@ export const WarrantiesView: React.FC<WarrantiesViewProps> = ({
           )}
         </div>
 
-        <div className="lg:col-span-7 rounded-2xl bg-white p-5 border border-[#D9E0EC] space-y-4">
+        <div className="lg:col-span-7 rounded-2xl bg-[var(--card)] p-5 border border-[var(--line)] space-y-4">
           {activeCase ? (
             <>
-              <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#D9E0EC]">
+              <div className="flex items-start justify-between gap-3 pb-3 border-b border-[var(--line)]">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-base font-bold text-[#0056ab]">{activeCase.code}</span>
+                    <span className="text-base font-bold text-[var(--accent)] tabular-nums">{activeCase.code}</span>
                     <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${statusBadge(activeCase.status)}`}>
                       {activeCase.status}
                     </span>
                   </div>
-                  <h2 className="text-sm font-bold text-[#091b36] mt-1">
+                  <h2 className="text-sm font-bold text-[var(--text)] mt-1">
                     {activeCase.device} — {activeCase.clientName}
                   </h2>
-                  <p className="text-xs text-[#727784]">
+                  <p className="text-xs text-[var(--muted)]">
                     {activeCase.batchCode} · Lacre {activeCase.sealCode}
                   </p>
                 </div>
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#DCFCE7] text-[#16A34A] text-[11px] font-bold">
+                <span
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold ${
+                    activeCase.sealIntact
+                      ? 'bg-[var(--ok-soft)] text-[var(--ok)]'
+                      : 'bg-[var(--warn-soft)] text-[var(--warn)]'
+                  }`}
+                >
                   <ShieldCheck className="w-4 h-4" />
                   {activeCase.sealIntact ? 'Lacre Intacto' : 'Verificar Lacre'}
                 </span>
               </div>
 
               <div className="space-y-2.5 text-xs">
-                <div className="rounded-xl bg-[#F3F6FB] p-3.5 border border-[#D9E0EC]">
-                  <p className="font-bold text-[#091b36] mb-1">Sintoma Relatado no Retorno</p>
-                  <p className="text-[#414752]">{activeCase.symptom}</p>
+                <div className="rounded-xl bg-[var(--bg-soft)] p-3.5 border border-[var(--line)]">
+                  <p className="font-bold text-[var(--text)] mb-1">Sintoma Relatado no Retorno</p>
+                  <p className="text-[var(--text-soft)]">{activeCase.symptom}</p>
                 </div>
-                <div className="rounded-xl bg-[#EAF2FD]/50 p-3.5 border border-[#0056ab]/20">
-                  <p className="font-bold text-[#091b36] mb-1">Laudo Técnico Preliminar</p>
-                  <p className="text-[#414752]">{activeCase.preliminaryReport}</p>
+                <div className="rounded-xl bg-[var(--accent-soft)] p-3.5 border border-[var(--accent)]/20">
+                  <p className="font-bold text-[var(--text)] mb-1">Laudo Técnico Preliminar</p>
+                  <p className="text-[var(--text-soft)]">{activeCase.preliminaryReport}</p>
                 </div>
               </div>
 
@@ -426,11 +434,11 @@ export const WarrantiesView: React.FC<WarrantiesViewProps> = ({
                 );
               })()}
 
-              <div className="flex flex-wrap gap-2 pt-2 border-t border-[#D9E0EC]">
+              <div className="flex flex-wrap gap-2 pt-2 border-t border-[var(--line)]">
                 <button
                   type="button"
                   onClick={() => handleReopenFreeOs(activeCase)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#0056ab] px-3.5 py-2.5 text-xs font-semibold text-white hover:bg-[#1b6fd1] cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)] px-3.5 py-2.5 text-xs font-semibold text-[var(--accent-fg)] hover:brightness-110 cursor-pointer whitespace-nowrap"
                 >
                   <RotateCcw className="w-4 h-4" />
                   <span>Reabrir OS sem Custo</span>
@@ -438,15 +446,15 @@ export const WarrantiesView: React.FC<WarrantiesViewProps> = ({
                 <button
                   type="button"
                   onClick={() => updateWarrantyStatus(activeCase.id, 'RMA Fornecedor')}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#D9E0EC] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#091b36] hover:bg-[#F3F6FB] cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3.5 py-2.5 text-xs font-semibold text-[var(--text)] hover:bg-[var(--bg-soft)] cursor-pointer whitespace-nowrap"
                 >
-                  <Truck className="w-4 h-4 text-[#0056ab]" />
+                  <Truck className="w-4 h-4 text-[var(--accent)]" />
                   <span>Acionar RMA Fornecedor</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => updateWarrantyStatus(activeCase.id, 'Concluída')}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#DCFCE7] px-3.5 py-2.5 text-xs font-semibold text-[#16A34A] hover:bg-[#bbf7d0] cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--ok-soft)] px-3.5 py-2.5 text-xs font-semibold text-[var(--ok)] hover:brightness-95 cursor-pointer whitespace-nowrap"
                 >
                   <CheckCircle2 className="w-4 h-4" />
                   <span>Concluir</span>
@@ -454,7 +462,7 @@ export const WarrantiesView: React.FC<WarrantiesViewProps> = ({
               </div>
             </>
           ) : (
-            <p className="py-10 text-center text-xs text-[#727784]">Nenhum protocolo selecionado.</p>
+            <p className="py-10 text-center text-xs text-[var(--muted)]">Nenhum protocolo selecionado.</p>
           )}
         </div>
       </div>
@@ -463,20 +471,21 @@ export const WarrantiesView: React.FC<WarrantiesViewProps> = ({
       {showNewModal && (
         <div
           data-modal-open="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#091b36]/55 backdrop-blur-xs p-4"
+          style={{ backgroundColor: 'var(--scrim)' }}
+          className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-xs p-4"
           onClick={() => setShowNewModal(false)}
         >
           <form
             onSubmit={handleCreateRma}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl border border-[#D9E0EC] space-y-3"
+            className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-[var(--card)] p-6 shadow-xl border border-[var(--line)] space-y-3"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-[#091b36]">Novo Protocolo de Garantia / RMA</h3>
+              <h3 className="text-base font-bold text-[var(--text)]">Novo Protocolo de Garantia / RMA</h3>
               <button
                 type="button"
                 onClick={() => setShowNewModal(false)}
-                className="p-1.5 rounded-lg text-[#727784] hover:bg-[#F3F6FB] cursor-pointer"
+                className="p-1.5 rounded-lg text-[var(--muted)] hover:bg-[var(--bg-soft)] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -484,13 +493,13 @@ export const WarrantiesView: React.FC<WarrantiesViewProps> = ({
 
             {state.orders.length > 0 && (
               <div>
-                <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+                <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                   Vincular à OS existente (opcional — preenche cliente e aparelho)
                 </label>
                 <select
                   value={rmaOsId}
                   onChange={(e) => handleSelectLinkedOs(e.target.value)}
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs text-[#091b36]"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                 >
                   <option value="">Selecionar OS ou preencher manualmente...</option>
                   {state.orders.map((o) => (
@@ -504,24 +513,24 @@ export const WarrantiesView: React.FC<WarrantiesViewProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+                <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                   OS de Origem
                 </label>
                 <input
                   value={rmaOriginOs}
                   onChange={(e) => setRmaOriginOs(e.target.value)}
                   placeholder="Ex: OS-1042"
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+                <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                   Status Inicial
                 </label>
                 <select
                   value={rmaStatus}
                   onChange={(e) => setRmaStatus(e.target.value as WarrantyCase['status'])}
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                 >
                   <option value="Em Análise">Em Análise</option>
                   <option value="RMA Fornecedor">RMA Fornecedor</option>
@@ -532,7 +541,7 @@ export const WarrantiesView: React.FC<WarrantiesViewProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+                <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                   Cliente *
                 </label>
                 <input
@@ -540,11 +549,11 @@ export const WarrantiesView: React.FC<WarrantiesViewProps> = ({
                   value={rmaClientName}
                   onChange={(e) => setRmaClientName(e.target.value)}
                   placeholder="Nome completo do cliente"
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+                <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                   Aparelho *
                 </label>
                 <input
@@ -552,60 +561,60 @@ export const WarrantiesView: React.FC<WarrantiesViewProps> = ({
                   value={rmaDevice}
                   onChange={(e) => setRmaDevice(e.target.value)}
                   placeholder="Ex: iPhone 13 Pro"
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+              <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                 Serviço / Peça vinculada
               </label>
               <input
                 value={rmaService}
                 onChange={(e) => setRmaService(e.target.value)}
                 placeholder="Ex: Troca de Display OLED Soft"
-                className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs"
+                className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+                <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                   Lote / Fornecedor
                 </label>
                 <input
                   value={rmaBatchCode}
                   onChange={(e) => setRmaBatchCode(e.target.value)}
                   placeholder="Ex: LOTE-2026-04"
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+                <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                   Código do Lacre / IMEI
                 </label>
                 <input
                   value={rmaSealCode}
                   onChange={(e) => setRmaSealCode(e.target.value)}
                   placeholder="Ex: ML-9912"
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
             </div>
 
-            <label className="flex items-center gap-2 text-xs font-medium text-[#091b36] cursor-pointer pt-1">
+            <label className="flex items-center gap-2 text-xs font-medium text-[var(--text)] cursor-pointer pt-1">
               <input
                 type="checkbox"
                 checked={rmaSealIntact}
                 onChange={(e) => setRmaSealIntact(e.target.checked)}
-                className="rounded border-[#D9E0EC] accent-[#0056ab]"
+                className="rounded border-[var(--line)] accent-[var(--accent)]"
               />
               <span>Lacre técnico MicroLab intacto e sem sinais de violação / mau uso</span>
             </label>
 
             <div>
-              <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+              <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                 Sintoma Relatado no Retorno *
               </label>
               <textarea
@@ -614,12 +623,12 @@ export const WarrantiesView: React.FC<WarrantiesViewProps> = ({
                 value={rmaSymptom}
                 onChange={(e) => setRmaSymptom(e.target.value)}
                 placeholder="Descreva o sintoma apresentado no retorno..."
-                className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs"
+                className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+              <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                 Laudo Técnico Preliminar
               </label>
               <textarea
@@ -627,7 +636,7 @@ export const WarrantiesView: React.FC<WarrantiesViewProps> = ({
                 value={rmaReport}
                 onChange={(e) => setRmaReport(e.target.value)}
                 placeholder="Observações de bancada, inspeção visual ou análise RMA..."
-                className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs"
+                className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
               />
             </div>
 
@@ -635,13 +644,13 @@ export const WarrantiesView: React.FC<WarrantiesViewProps> = ({
               <button
                 type="button"
                 onClick={() => setShowNewModal(false)}
-                className="flex-1 rounded-xl border border-[#D9E0EC] py-2.5 text-xs font-semibold text-[#414752] cursor-pointer"
+                className="flex-1 rounded-xl border border-[var(--line)] bg-[var(--card)] py-2.5 text-xs font-semibold text-[var(--text-soft)] cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
-                className="flex-1 rounded-xl bg-[#0056ab] py-2.5 text-xs font-semibold text-white hover:bg-[#1b6fd1] cursor-pointer"
+                className="flex-1 rounded-xl bg-[var(--accent)] py-2.5 text-xs font-semibold text-[var(--accent-fg)] hover:brightness-110 cursor-pointer"
               >
                 Registrar Protocolo
               </button>

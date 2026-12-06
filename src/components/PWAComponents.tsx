@@ -22,7 +22,7 @@ export const PWAInstallButton: React.FC<{ variant?: 'header' | 'settings' }> = (
   if (isInstalled) {
     if (variant === 'settings') {
       return (
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#16A34A] bg-[#DCFCE7] px-3 py-1.5 rounded-lg whitespace-nowrap shrink-0">
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--ok)] bg-[var(--ok-soft)] px-3 py-1.5 rounded-lg whitespace-nowrap shrink-0">
           Aplicativo Instalado (Standalone)
         </span>
       );
@@ -35,7 +35,7 @@ export const PWAInstallButton: React.FC<{ variant?: 'header' | 'settings' }> = (
       <button
         type="button"
         onClick={install}
-        className="flex items-center gap-1.5 rounded-lg bg-[#0056ab] px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-[#1b6fd1] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+        className="flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-fg)] shadow-sm hover:brightness-110 transition-all whitespace-nowrap shrink-0 cursor-pointer"
       >
         <Download className="w-4 h-4 shrink-0" />
         <span>Instalar App</span>
@@ -51,7 +51,7 @@ export const PWAInstallButton: React.FC<{ variant?: 'header' | 'settings' }> = (
       <button
         type="button"
         onClick={() => setShowGuide(true)}
-        className="flex items-center gap-1.5 rounded-lg bg-[#EAF2FD] px-3 py-1.5 text-xs font-semibold text-[#0056ab] hover:bg-[#dfe8ff] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+        className="flex items-center gap-1.5 rounded-lg bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--accent)] hover:brightness-110 transition-all whitespace-nowrap shrink-0 cursor-pointer"
       >
         {isIOS ? <Smartphone className="w-4 h-4 shrink-0" /> : <Download className="w-4 h-4 shrink-0" />}
         <span>{isIOS ? 'Instalar no iOS' : 'Como Instalar PWA'}</span>
@@ -60,45 +60,46 @@ export const PWAInstallButton: React.FC<{ variant?: 'header' | 'settings' }> = (
       {showGuide && (
         <div
           data-modal-open="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#091b36]/50 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm p-4"
+          style={{ backgroundColor: 'var(--scrim)' }}
         >
-          <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl border border-[#D9E0EC]">
+          <div className="w-full max-w-sm rounded-2xl bg-[var(--card)] text-[var(--text)] p-6 shadow-xl border border-[var(--line)]">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-base font-bold text-[#091b36]">
+              <h3 className="text-base font-bold text-[var(--text)]">
                 {isIOS ? 'Instalar MicroLab OS no iPhone/iPad' : 'Instalar MicroLab OS (PWA)'}
               </h3>
               <button
                 type="button"
                 onClick={() => setShowGuide(false)}
-                className="p-1.5 rounded-lg text-[#727784] hover:bg-[#F3F6FB] cursor-pointer"
+                className="p-1.5 rounded-lg text-[var(--muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--text)] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             {isIOS ? (
-              <ol className="space-y-3 text-sm text-[#414752]">
+              <ol className="space-y-3 text-sm text-[var(--text-soft)]">
                 <li className="flex items-center gap-2.5">
-                  <span className="w-6 h-6 rounded-full bg-[#EAF2FD] text-[#0056ab] font-bold text-xs flex items-center justify-center shrink-0">1</span>
+                  <span className="w-6 h-6 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] font-bold text-xs flex items-center justify-center shrink-0">1</span>
                   <span>
-                    Toque em <strong className="inline-flex items-center gap-1"><Share className="w-3.5 h-3.5" /> Compartilhar</strong> na barra do Safari.
+                    Toque em <strong className="inline-flex items-center gap-1 text-[var(--text)]"><Share className="w-3.5 h-3.5" /> Compartilhar</strong> na barra do Safari.
                   </span>
                 </li>
                 <li className="flex items-center gap-2.5">
-                  <span className="w-6 h-6 rounded-full bg-[#EAF2FD] text-[#0056ab] font-bold text-xs flex items-center justify-center shrink-0">2</span>
+                  <span className="w-6 h-6 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] font-bold text-xs flex items-center justify-center shrink-0">2</span>
                   <span>
-                    Role e toque em <strong className="inline-flex items-center gap-1"><PlusSquare className="w-3.5 h-3.5" /> Adicionar à Tela de Início</strong>.
+                    Role e toque em <strong className="inline-flex items-center gap-1 text-[var(--text)]"><PlusSquare className="w-3.5 h-3.5" /> Adicionar à Tela de Início</strong>.
                   </span>
                 </li>
               </ol>
             ) : (
-              <div className="space-y-3 text-sm text-[#414752]">
+              <div className="space-y-3 text-sm text-[var(--text-soft)]">
                 <div className="flex items-start gap-2.5">
-                  <Monitor className="w-5 h-5 text-[#0056ab] shrink-0 mt-0.5" />
+                  <Monitor className="w-5 h-5 text-[var(--accent)] shrink-0 mt-0.5" />
                   <p>
-                    No Google Chrome ou Edge, clique no ícone de instalação <strong>(⊕)</strong> na barra de endereços ou abra o menu <strong>⋮ → Salvar e compartilhar → Instalar MicroLab OS</strong>.
+                    No Google Chrome ou Edge, clique no ícone de instalação <strong className="text-[var(--text)]">(⊕)</strong> na barra de endereços ou abra o menu <strong className="text-[var(--text)]">⋮ → Salvar e compartilhar → Instalar MicroLab OS</strong>.
                   </p>
                 </div>
-                <p className="text-xs text-[#727784]">
+                <p className="text-xs text-[var(--muted)]">
                   Após instalado, o sistema abre em janela própria e mantém todos os dados disponíveis offline no navegador.
                 </p>
               </div>
@@ -106,7 +107,7 @@ export const PWAInstallButton: React.FC<{ variant?: 'header' | 'settings' }> = (
             <button
               type="button"
               onClick={() => setShowGuide(false)}
-              className="mt-5 w-full rounded-xl bg-[#0056ab] py-2.5 text-sm font-semibold text-white hover:bg-[#1b6fd1] transition-colors cursor-pointer"
+              className="mt-5 w-full rounded-xl bg-[var(--accent)] py-2.5 text-sm font-semibold text-[var(--accent-fg)] hover:brightness-110 transition-all cursor-pointer"
             >
               Entendi
             </button>
@@ -126,7 +127,7 @@ export const OfflineIndicator: React.FC = () => {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-20 lg:bottom-5 left-4 z-40 flex items-center gap-2 rounded-xl bg-[#D97706] px-3.5 py-2 text-xs font-semibold text-white shadow-lg print:hidden"
+      className="fixed bottom-20 lg:bottom-5 left-4 z-40 flex items-center gap-2 rounded-xl bg-[var(--warn)] px-3.5 py-2 text-xs font-semibold text-[var(--warn-fg)] shadow-lg print:hidden"
     >
       <WifiOff className="w-4 h-4 shrink-0" />
       <span>Modo Offline — Dados salvos localmente na bancada</span>
@@ -180,11 +181,11 @@ export const PWAUpdateBanner: React.FC = () => {
       role="status"
       aria-live="polite"
       data-pwa-banner="true"
-      className="fixed bottom-16 lg:bottom-5 left-4 right-4 sm:right-auto sm:max-w-md z-40 rounded-2xl bg-[#091b36] text-white p-3.5 shadow-2xl border border-[#2A3954] space-y-2 print:hidden"
+      className="fixed bottom-16 lg:bottom-5 left-4 right-4 sm:right-auto sm:max-w-md z-40 rounded-2xl bg-[var(--card)] text-[var(--text)] p-3.5 shadow-2xl border border-[var(--line)] space-y-2 print:hidden"
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0">
-          <RefreshCw className={`w-4 h-4 text-[#06B6D4] shrink-0 ${updating ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`w-4 h-4 text-[var(--accent)] shrink-0 ${updating ? 'animate-spin' : ''}`} />
           <span className="text-xs font-semibold truncate">Nova versão disponível</span>
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
@@ -192,7 +193,7 @@ export const PWAUpdateBanner: React.FC = () => {
             type="button"
             disabled={updating}
             onClick={() => void handleUpdateClick(false)}
-            className="rounded-lg bg-[#06B6D4] text-[#091b36] px-2.5 py-1 text-[11px] font-bold hover:bg-[#22d3ee] transition-colors cursor-pointer disabled:opacity-60"
+            className="rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] px-2.5 py-1 text-[11px] font-bold hover:brightness-110 transition-all cursor-pointer disabled:opacity-60"
           >
             {updating ? 'Atualizando…' : 'Atualizar'}
           </button>
@@ -203,7 +204,7 @@ export const PWAUpdateBanner: React.FC = () => {
               setBlockedMsg('');
               setNeedsModalConfirm(false);
             }}
-            className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer"
+            className="p-1 rounded-lg text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--bg-soft)] cursor-pointer"
             title="Adiar atualização"
             aria-label="Adiar atualização"
           >
@@ -213,29 +214,29 @@ export const PWAUpdateBanner: React.FC = () => {
       </div>
 
       {blockedMsg && (
-        <div className="flex items-start gap-1.5 rounded-xl bg-[#D97706]/20 border border-[#D97706]/40 px-2.5 py-1.5 text-[11px] text-amber-200">
-          <AlertTriangle className="w-3.5 h-3.5 text-[#F59E0B] shrink-0 mt-0.5" />
+        <div className="flex items-start gap-1.5 rounded-xl bg-[var(--warn-soft)] border border-[var(--warn)]/40 px-2.5 py-1.5 text-[11px] text-[var(--warn)]">
+          <AlertTriangle className="w-3.5 h-3.5 text-[var(--warn)] shrink-0 mt-0.5" />
           <span>{blockedMsg}</span>
         </div>
       )}
 
       {needsModalConfirm && !blockedMsg && (
-        <div className="rounded-xl bg-white/10 px-2.5 py-2 text-[11px] space-y-1.5">
-          <p className="text-slate-200">
+        <div className="rounded-xl bg-[var(--bg-soft)] border border-[var(--line)] px-2.5 py-2 text-[11px] space-y-1.5">
+          <p className="text-[var(--text-soft)]">
             Há um formulário ou diálogo aberto. Atualizar agora recarregará a página.
           </p>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => void handleUpdateClick(true)}
-              className="rounded-lg bg-white text-[#091b36] px-2.5 py-1 text-[11px] font-bold cursor-pointer"
+              className="rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] px-2.5 py-1 text-[11px] font-bold cursor-pointer"
             >
               Confirmar Atualização
             </button>
             <button
               type="button"
               onClick={() => setNeedsModalConfirm(false)}
-              className="rounded-lg px-2 py-1 text-[11px] text-slate-300 hover:text-white cursor-pointer"
+              className="rounded-lg px-2 py-1 text-[11px] text-[var(--muted)] hover:text-[var(--text)] cursor-pointer"
             >
               Cancelar
             </button>

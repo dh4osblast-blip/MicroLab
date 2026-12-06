@@ -28,6 +28,7 @@ import { useLabStore } from '../store/useLabStore';
 import { OfflineIndicator, PWAInstallButton, PWAUpdateBanner } from './PWAComponents';
 import { FloatingCalculator } from './FloatingCalculator';
 import { PendingSyncModal } from './PendingSyncModal';
+import { resolveSysThemeState } from '../services/benchPowerTheme';
 
 interface AppShellProps {
   currentRoute: RouteId;
@@ -48,18 +49,18 @@ interface NavGroup {
   items: NavItem[];
 }
 
-export const MicroLabLogo: React.FC<{ dark?: boolean }> = ({ dark = false }) => (
+export const MicroLabLogo: React.FC = () => (
   <div className="flex items-center gap-2.5">
     <img
       src="/pwa-192x192.png"
       alt="MicroLab OS"
-      className="w-9 h-9 rounded-xl object-cover shadow-sm shrink-0"
+      className="w-9 h-9 rounded-xl object-cover shadow-sm shrink-0 border border-[var(--line)]"
     />
     <div className="leading-tight">
-      <span className={`block text-sm font-bold tracking-tight ${dark ? 'text-white' : 'text-[#091b36]'}`}>
+      <span className="block text-sm font-bold tracking-tight text-[var(--text)]">
         MicroLab OS
       </span>
-      <span className={`block text-[10px] font-medium ${dark ? 'text-slate-400' : 'text-[#727784]'}`}>
+      <span className="block text-[10px] font-medium text-[var(--muted)]">
         Bancada &amp; Gestão SMD
       </span>
     </div>
@@ -85,7 +86,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   ).length;
   const activeWarrantyCount = state.warranties.filter((w) => w.status !== 'Concluída').length;
 
-  const isHardwareDark = currentRoute === 'fonte' && state.cfg.fonteTema !== 'br';
+  const isGlobalDark = resolveSysThemeState(state.cfg.sysTheme).isDark;
 
   const allNavGroups: NavGroup[] = [
     {
@@ -168,31 +169,17 @@ export const AppShell: React.FC<AppShellProps> = ({
   const userDisplayRole = currentUser?.nivel || state.labProfile.role;
 
   return (
-    <div
-      className={`min-h-screen flex transition-colors duration-200 ${
-        isHardwareDark ? 'bg-[#0B0F17] text-slate-100' : 'bg-[#F3F6FB] text-[#091b36]'
-      }`}
-    >
+    <div className="min-h-screen flex bg-[var(--bg)] text-[var(--text)] transition-colors duration-200">
       {/* Desktop Fixed Sidebar (240px) */}
-      <aside
-        className={`hidden lg:flex lg:w-60 lg:flex-col lg:fixed lg:inset-y-0 z-30 border-r print:hidden ${
-          isHardwareDark
-            ? 'bg-[#0E1422] border-[#2A3954]'
-            : 'bg-white border-[#D9E0EC]'
-        }`}
-      >
-        <div className={`h-16 px-4 flex items-center border-b ${isHardwareDark ? 'border-[#2A3954]' : 'border-[#D9E0EC]'}`}>
-          <MicroLabLogo dark={isHardwareDark} />
+      <aside className="hidden lg:flex lg:w-60 lg:flex-col lg:fixed lg:inset-y-0 z-30 border-r border-[var(--line)] bg-[var(--sidebar-bg)] print:hidden">
+        <div className="h-16 px-4 flex items-center border-b border-[var(--line)]">
+          <MicroLabLogo />
         </div>
 
         <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
           {navGroups.map((group) => (
             <div key={group.title}>
-              <p
-                className={`px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider ${
-                  isHardwareDark ? 'text-slate-500' : 'text-[#727784]'
-                }`}
-              >
+              <p className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">
                 {group.title}
               </p>
               <div className="space-y-0.5">
@@ -206,12 +193,8 @@ export const AppShell: React.FC<AppShellProps> = ({
                       onClick={() => handleNavClick(item.id)}
                       className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
                         active
-                          ? isHardwareDark
-                            ? 'bg-[#06B6D4]/15 text-[#06B6D4] font-semibold'
-                            : 'bg-[#EAF2FD] text-[#0056ab] font-semibold'
-                          : isHardwareDark
-                          ? 'text-slate-300 hover:bg-[#131B2E] hover:text-white'
-                          : 'text-[#414752] hover:bg-[#F3F6FB] hover:text-[#091b36]'
+                          ? 'bg-[var(--accent-soft)] text-[var(--accent)] font-semibold'
+                          : 'text-[var(--text-soft)] hover:bg-[var(--bg-soft)] hover:text-[var(--text)]'
                       }`}
                     >
                       <span className="flex items-center gap-2.5 truncate">
@@ -222,10 +205,8 @@ export const AppShell: React.FC<AppShellProps> = ({
                         <span
                           className={`ml-2 px-1.5 py-0.5 rounded-md text-[10px] font-bold tabular-nums ${
                             active
-                              ? 'bg-[#0056ab] text-white'
-                              : isHardwareDark
-                              ? 'bg-[#2A3954] text-slate-300'
-                              : 'bg-[#F3F6FB] text-[#414752]'
+                              ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
+                              : 'bg-[var(--bg-soft)] text-[var(--text-soft)] border border-[var(--line)]'
                           }`}
                         >
                           {item.badge}
@@ -239,17 +220,15 @@ export const AppShell: React.FC<AppShellProps> = ({
           ))}
         </nav>
 
-        <div className={`p-3 border-t space-y-1 ${isHardwareDark ? 'border-[#2A3954]' : 'border-[#D9E0EC]'}`}>
+        <div className="p-3 border-t border-[var(--line)] space-y-1">
           {canAccessRoute('configuracoes') && (
             <button
               type="button"
               onClick={() => handleNavClick('configuracoes')}
               className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
                 currentRoute === 'configuracoes'
-                  ? 'bg-[#EAF2FD] text-[#0056ab] font-semibold'
-                  : isHardwareDark
-                  ? 'text-slate-300 hover:bg-[#131B2E]'
-                  : 'text-[#414752] hover:bg-[#F3F6FB]'
+                  ? 'bg-[var(--accent-soft)] text-[var(--accent)] font-semibold'
+                  : 'text-[var(--text-soft)] hover:bg-[var(--bg-soft)] hover:text-[var(--text)]'
               }`}
             >
               <Settings className="w-4 h-4 shrink-0" />
@@ -259,11 +238,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           <button
             type="button"
             onClick={handleLogoutClick}
-            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-              isHardwareDark
-                ? 'text-rose-300 hover:bg-[#131B2E]'
-                : 'text-[#DC2626] hover:bg-[#FEE2E2]/60'
-            }`}
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[var(--err)] hover:bg-[var(--err-soft)] transition-colors cursor-pointer"
           >
             <LogOut className="w-4 h-4 shrink-0" />
             <span>Sair / Trocar Usuário</span>
@@ -275,29 +250,30 @@ export const AppShell: React.FC<AppShellProps> = ({
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-[#091b36]/60 backdrop-blur-xs"
+            className="fixed inset-0 backdrop-blur-xs"
+            style={{ backgroundColor: 'var(--scrim)' }}
             onClick={() => setMobileMenuOpen(false)}
           />
-          <aside className="relative w-72 max-w-[85vw] bg-white h-full flex flex-col shadow-2xl z-10 text-[#091b36]">
-            <div className="h-14 px-4 flex items-center justify-between border-b border-[#D9E0EC]">
+          <aside className="relative w-72 max-w-[85vw] bg-[var(--card)] border-r border-[var(--line)] h-full flex flex-col shadow-2xl z-10 text-[var(--text)]">
+            <div className="h-14 px-4 flex items-center justify-between border-b border-[var(--line)]">
               <MicroLabLogo />
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
-                className="p-2 rounded-lg text-[#727784] hover:bg-[#F3F6FB]"
+                className="p-2 rounded-lg text-[var(--muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--text)] cursor-pointer"
                 aria-label="Fechar menu"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="px-4 py-2.5 bg-[#F3F6FB] border-b border-[#D9E0EC] text-xs">
-              <p className="font-bold text-[#091b36] truncate">{userDisplayName}</p>
-              <p className="text-[11px] font-semibold text-[#0056ab]">{userDisplayRole}</p>
+            <div className="px-4 py-2.5 bg-[var(--bg-soft)] border-b border-[var(--line)] text-xs">
+              <p className="font-bold text-[var(--text)] truncate">{userDisplayName}</p>
+              <p className="text-[11px] font-semibold text-[var(--accent)]">{userDisplayRole}</p>
             </div>
             <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
               {navGroups.map((group) => (
                 <div key={group.title}>
-                  <p className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#727784]">
+                  <p className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">
                     {group.title}
                   </p>
                   <div className="space-y-0.5">
@@ -309,10 +285,10 @@ export const AppShell: React.FC<AppShellProps> = ({
                           key={item.id}
                           type="button"
                           onClick={() => handleNavClick(item.id)}
-                          className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium ${
+                          className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium cursor-pointer ${
                             active
-                              ? 'bg-[#EAF2FD] text-[#0056ab] font-semibold'
-                              : 'text-[#414752] hover:bg-[#F3F6FB]'
+                              ? 'bg-[var(--accent-soft)] text-[var(--accent)] font-semibold'
+                              : 'text-[var(--text-soft)] hover:bg-[var(--bg-soft)] hover:text-[var(--text)]'
                           }`}
                         >
                           <span className="flex items-center gap-2.5">
@@ -320,7 +296,13 @@ export const AppShell: React.FC<AppShellProps> = ({
                             <span>{item.label}</span>
                           </span>
                           {typeof item.badge === 'number' && item.badge > 0 && (
-                            <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#F3F6FB] text-[#414752] tabular-nums">
+                            <span
+                              className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold tabular-nums ${
+                                active
+                                  ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
+                                  : 'bg-[var(--bg-soft)] text-[var(--text-soft)] border border-[var(--line)]'
+                              }`}
+                            >
                               {item.badge}
                             </span>
                           )}
@@ -335,7 +317,11 @@ export const AppShell: React.FC<AppShellProps> = ({
                   <button
                     type="button"
                     onClick={() => handleNavClick('configuracoes')}
-                    className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-[#414752] hover:bg-[#F3F6FB]"
+                    className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium cursor-pointer ${
+                      currentRoute === 'configuracoes'
+                        ? 'bg-[var(--accent-soft)] text-[var(--accent)] font-semibold'
+                        : 'text-[var(--text-soft)] hover:bg-[var(--bg-soft)] hover:text-[var(--text)]'
+                    }`}
                   >
                     <Settings className="w-4 h-4 shrink-0" />
                     <span>Configurações &amp; PWA</span>
@@ -343,11 +329,11 @@ export const AppShell: React.FC<AppShellProps> = ({
                 </div>
               )}
             </nav>
-            <div className="p-3 border-t border-[#D9E0EC]">
+            <div className="p-3 border-t border-[var(--line)]">
               <button
                 type="button"
                 onClick={handleLogoutClick}
-                className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-[#DC2626] hover:bg-[#FEE2E2]"
+                className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-[var(--err)] hover:bg-[var(--err-soft)] cursor-pointer"
               >
                 <LogOut className="w-4 h-4 shrink-0" />
                 <span>Sair / Trocar Usuário</span>
@@ -361,49 +347,36 @@ export const AppShell: React.FC<AppShellProps> = ({
       <div className="flex-1 lg:pl-60 print:pl-0 flex flex-col min-w-0">
         {/* Compact Top Header */}
         <header
-          className={`sticky top-0 z-20 h-14 lg:h-16 px-4 lg:px-6 flex items-center justify-between border-b backdrop-blur-md print:hidden ${
-            isHardwareDark
-              ? 'bg-[#0E1422]/90 border-[#2A3954]'
-              : 'bg-white/90 border-[#D9E0EC]'
-          }`}
+          className="sticky top-0 z-20 h-14 lg:h-16 px-4 lg:px-6 flex items-center justify-between border-b border-[var(--line)] backdrop-blur-md print:hidden"
+          style={{ backgroundColor: 'var(--header-bg)' }}
         >
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className={`lg:hidden p-2 rounded-lg cursor-pointer ${
-                isHardwareDark ? 'text-slate-200 hover:bg-[#131B2E]' : 'text-[#091b36] hover:bg-[#F3F6FB]'
-              }`}
+              className="lg:hidden p-2 rounded-lg text-[var(--text)] hover:bg-[var(--bg-soft)] cursor-pointer"
               aria-label="Abrir navegação"
             >
               <Menu className="w-5 h-5" />
             </button>
             <div className="lg:hidden">
-              <MicroLabLogo dark={isHardwareDark} />
+              <MicroLabLogo />
             </div>
             <div className="hidden lg:flex items-center gap-2 text-xs min-w-0">
-              <span className={`font-semibold truncate ${isHardwareDark ? 'text-white' : 'text-[#091b36]'}`}>
+              <span className="font-semibold truncate text-[var(--text)]">
                 {userDisplayName}
               </span>
-              <span
-                className={`px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 ${
-                  isHardwareDark
-                    ? 'bg-[#06B6D4]/20 text-[#06B6D4]'
-                    : 'bg-[#EAF2FD] text-[#0056ab]'
-                }`}
-              >
+              <span className="px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 bg-[var(--accent-soft)] text-[var(--accent)]">
                 {userDisplayRole}
               </span>
-              <span className={isHardwareDark ? 'text-slate-500' : 'text-[#727784]'}>·</span>
+              <span className="text-[var(--muted)]">·</span>
               <span
                 className={`inline-flex items-center gap-1 font-medium truncate ${
                   syncStatus.error
-                    ? 'text-[#DC2626]'
+                    ? 'text-[var(--err)]'
                     : syncStatus.loggedIn
-                    ? 'text-[#16A34A]'
-                    : isHardwareDark
-                    ? 'text-slate-300'
-                    : 'text-[#414752]'
+                    ? 'text-[var(--ok)]'
+                    : 'text-[var(--text-soft)]'
                 }`}
               >
                 <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
@@ -436,11 +409,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               disabled={syncStatus.busy}
               onClick={() => void syncNow()}
               title={syncStatus.loggedIn ? 'Sincronizar com Firestore' : 'Salvar estado local'}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60 ${
-                isHardwareDark
-                  ? 'border-[#2A3954] bg-[#131B2E] text-slate-200 hover:bg-[#1a243b]'
-                  : 'border-[#D9E0EC] bg-white text-[#414752] hover:bg-[#F3F6FB]'
-              }`}
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium border border-[var(--line)] bg-[var(--card)] text-[var(--text-soft)] hover:text-[var(--text)] hover:bg-[var(--bg-soft)] transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${syncStatus.busy ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">
@@ -452,7 +421,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               <button
                 type="button"
                 onClick={() => handleNavClick('nova-os')}
-                className="hidden sm:inline-flex items-center gap-1.5 rounded-lg bg-[#0056ab] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1b6fd1] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-fg)] hover:brightness-110 transition-all whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>Nova OS</span>
@@ -463,11 +432,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               type="button"
               onClick={handleLogoutClick}
               title="Sair / Trocar Usuário"
-              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                isHardwareDark
-                  ? 'border-[#2A3954] bg-[#131B2E] text-rose-300 hover:bg-[#23192d]'
-                  : 'border-[#D9E0EC] bg-white text-[#DC2626] hover:bg-[#FEE2E2]/60'
-              }`}
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold border border-[var(--line)] bg-[var(--card)] text-[var(--err)] hover:bg-[var(--err-soft)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span className="hidden md:inline">Sair / Trocar</span>
@@ -476,8 +441,8 @@ export const AppShell: React.FC<AppShellProps> = ({
         </header>
 
         {logoutWarning && (
-          <div className="mx-4 lg:mx-6 mt-3 rounded-xl bg-[#FFF7E6] border border-[#D97706]/40 px-4 py-2.5 text-xs font-semibold text-[#92400E] flex items-center gap-2 print:hidden">
-            <AlertTriangle className="w-4 h-4 text-[#D97706] shrink-0" />
+          <div className="mx-4 lg:mx-6 mt-3 rounded-xl bg-[var(--warn-soft)] border border-[var(--warn)]/40 px-4 py-2.5 text-xs font-semibold text-[var(--warn)] flex items-center gap-2 print:hidden">
+            <AlertTriangle className="w-4 h-4 text-[var(--warn)] shrink-0" />
             <span>{logoutWarning}</span>
           </div>
         )}
@@ -489,12 +454,9 @@ export const AppShell: React.FC<AppShellProps> = ({
 
       {/* Mobile Bottom Navigation Bar */}
       <nav
-        className={`lg:hidden fixed bottom-0 inset-x-0 z-30 h-14 border-t grid print:hidden ${
-          isHardwareDark
-            ? 'bg-[#0E1422]/95 border-[#2A3954]'
-            : 'bg-white/95 border-[#D9E0EC]'
-        } backdrop-blur-md`}
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 h-14 border-t border-[var(--line)] grid print:hidden backdrop-blur-md"
         style={{
+          backgroundColor: 'var(--header-bg)',
           gridTemplateColumns: `repeat(${Math.max(1, visibleMobileTabs.length)}, minmax(0, 1fr))`,
         }}
         aria-label="Navegação rápida"
@@ -508,13 +470,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               type="button"
               onClick={() => handleNavClick(tab.id)}
               className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium cursor-pointer ${
-                active
-                  ? isHardwareDark
-                    ? 'text-[#06B6D4]'
-                    : 'text-[#0056ab] font-semibold'
-                  : isHardwareDark
-                  ? 'text-slate-400'
-                  : 'text-[#727784]'
+                active ? 'text-[var(--accent)] font-semibold' : 'text-[var(--muted)]'
               }`}
             >
               <Icon className="w-4 h-4 shrink-0" />
@@ -526,7 +482,7 @@ export const AppShell: React.FC<AppShellProps> = ({
 
       <OfflineIndicator />
       <PWAUpdateBanner />
-      <FloatingCalculator isDark={isHardwareDark} />
+      <FloatingCalculator isDark={isGlobalDark} />
       <PendingSyncModal open={pendingModalOpen} onClose={() => setPendingModalOpen(false)} />
     </div>
   );

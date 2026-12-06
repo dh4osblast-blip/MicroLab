@@ -193,10 +193,10 @@ export const FloatingCalculator: React.FC<{ isDark?: boolean }> = ({ isDark = fa
         onClick={() => setOpen((o) => !o)}
         title="Calculadora rápida"
         aria-label="Abrir calculadora"
-        className={`fixed bottom-18 lg:bottom-5 right-4 z-[65] w-11 h-11 rounded-2xl shadow-lg flex items-center justify-center transition-transform hover:scale-105 cursor-pointer print:hidden ${
+        className={`fixed bottom-18 lg:bottom-5 right-4 z-[65] w-11 h-11 rounded-2xl shadow-lg flex items-center justify-center transition-transform hover:scale-105 cursor-pointer print:hidden border ${
           isDark
-            ? 'bg-[#131B2E] border border-[#06B6D4]/60 text-[#06B6D4] hover:bg-[#1a243b]'
-            : 'bg-[#091b36] text-white hover:bg-[#0056ab]'
+            ? 'bg-[var(--card)] border-[var(--accent)]/60 text-[var(--accent)] hover:bg-[var(--bg-soft)]'
+            : 'bg-[var(--accent)] border-[var(--accent)] text-[var(--accent-fg)] hover:brightness-110'
         }`}
       >
         <Calculator className="w-5 h-5" />
@@ -207,18 +207,18 @@ export const FloatingCalculator: React.FC<{ isDark?: boolean }> = ({ isDark = fa
           role="dialog"
           aria-modal="false"
           aria-label="Calculadora"
-          className="fixed bottom-32 lg:bottom-20 right-4 z-[70] w-72 rounded-2xl bg-white border border-[#D9E0EC] shadow-2xl overflow-hidden text-[#091b36] print:hidden"
+          className="fixed bottom-32 lg:bottom-20 right-4 z-[70] w-72 rounded-2xl bg-[var(--card)] border border-[var(--line)] shadow-2xl overflow-hidden text-[var(--text)] print:hidden"
         >
-          <div className="px-4 py-2.5 bg-[#091b36] text-white flex items-center justify-between">
+          <div className="px-4 py-2.5 bg-[var(--bg-soft)] border-b border-[var(--line)] text-[var(--text)] flex items-center justify-between">
             <span className="text-xs font-bold flex items-center gap-1.5">
-              <Calculator className="w-3.5 h-3.5 text-[#06B6D4]" />
+              <Calculator className="w-3.5 h-3.5 text-[var(--accent)]" />
               <span>Calculadora</span>
             </span>
             <button
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Fechar calculadora"
-              className="p-1 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer"
+              className="p-1 rounded-lg text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--card)] cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -226,12 +226,12 @@ export const FloatingCalculator: React.FC<{ isDark?: boolean }> = ({ isDark = fa
 
           <div
             aria-live="polite"
-            className="px-4 py-3 bg-[#F3F6FB] border-b border-[#D9E0EC] text-right font-mono"
+            className="px-4 py-3 bg-[var(--bg-soft)] border-b border-[var(--line)] text-right font-mono"
           >
-            <div className="text-[11px] text-[#727784] min-h-[16px] truncate">
+            <div className="text-[11px] text-[var(--muted)] min-h-[16px] truncate">
               {exprDisplay || '\u00a0'}
             </div>
-            <div className="text-2xl font-bold text-[#091b36] tabular-nums truncate">
+            <div className="text-2xl font-bold text-[var(--text)] tabular-nums truncate">
               {resultDisplay}
             </div>
           </div>
@@ -240,20 +240,20 @@ export const FloatingCalculator: React.FC<{ isDark?: boolean }> = ({ isDark = fa
             {KEYS.map((item) => {
               const spanClass =
                 item.style === 'eq'
-                  ? 'row-span-2 bg-[#0056ab] text-white hover:bg-[#1b6fd1]'
+                  ? 'row-span-2 bg-[var(--accent)] text-[var(--accent-fg)] hover:brightness-110'
                   : item.style === 'zero'
-                    ? 'col-span-2 bg-[#F3F6FB] text-[#091b36] hover:bg-[#e5ebf5]'
+                    ? 'col-span-2 bg-[var(--bg-soft)] text-[var(--text)] border border-[var(--line)] hover:border-[var(--accent)]/50'
                     : item.style === 'clear'
-                      ? 'bg-[#FEE2E2]/70 text-[#B91C1C] hover:bg-[#FEE2E2]'
+                      ? 'bg-[var(--err-soft)] text-[var(--err)] hover:brightness-110'
                       : item.style === 'op'
-                        ? 'bg-[#EAF2FD] text-[#0056ab] hover:bg-[#d8e7fb]'
-                        : 'bg-[#F3F6FB] text-[#091b36] hover:bg-[#e5ebf5]';
+                        ? 'bg-[var(--accent-soft)] text-[var(--accent)] hover:brightness-110'
+                        : 'bg-[var(--bg-soft)] text-[var(--text)] border border-[var(--line)] hover:border-[var(--accent)]/50';
               return (
                 <button
                   key={item.k}
                   type="button"
                   onClick={() => setCalc((prev) => stepCalc(prev, item.k))}
-                  className={`h-10 rounded-xl font-bold text-sm transition-colors cursor-pointer ${spanClass}`}
+                  className={`h-10 rounded-xl font-bold text-sm transition-all cursor-pointer ${spanClass}`}
                 >
                   {item.label}
                 </button>

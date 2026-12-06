@@ -469,19 +469,19 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
       {/* Header & Tabs */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-lg sm:text-xl font-bold text-[#091b36]">
+          <h1 className="text-lg sm:text-xl font-bold text-[var(--text)]">
             Check-in / Check-out &amp; Protocolo Digital LGPD
           </h1>
-          <p className="text-xs text-[#727784]">
+          <p className="text-xs text-[var(--muted)]">
             Precificação oficial conectada, triagem IMEI/ESD, checklist 7 itens e senha volátil em RAM
           </p>
         </div>
-        <div className="flex items-center gap-1 bg-white p-1 rounded-xl border border-[#D9E0EC] self-start">
+        <div className="flex items-center gap-1 bg-[var(--card)] p-1 rounded-xl border border-[var(--line)] self-start">
           <button
             type="button"
             onClick={() => setActiveTab('checkin')}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-              activeTab === 'checkin' ? 'bg-[#0056ab] text-white' : 'text-[#414752] hover:text-[#091b36]'
+              activeTab === 'checkin' ? 'bg-[var(--accent)] text-[var(--accent-fg)]' : 'text-[var(--text-soft)] hover:text-[var(--text)]'
             }`}
           >
             Check-in (Nova OS)
@@ -490,7 +490,7 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
             type="button"
             onClick={() => setActiveTab('checkout')}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-              activeTab === 'checkout' ? 'bg-[#0056ab] text-white' : 'text-[#414752] hover:text-[#091b36]'
+              activeTab === 'checkout' ? 'bg-[var(--accent)] text-[var(--accent-fg)]' : 'text-[var(--text-soft)] hover:text-[var(--text)]'
             }`}
           >
             Check-out ({readyForPickup.length} prontas)
@@ -499,18 +499,18 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
       </div>
 
       {createdOrder && activeTab === 'checkin' && (
-        <div className="rounded-2xl bg-[#DCFCE7] border border-[#16A34A]/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 text-[#16A34A]">
+        <div className="rounded-2xl bg-[var(--ok-soft)] border border-[var(--ok)]/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 text-[var(--ok)]">
             <CheckCircle2 className="w-5 h-5 shrink-0" />
             <div>
-              <p className="text-xs font-bold text-[#091b36]">
+              <p className="text-xs font-bold text-[var(--text)]">
                 OS {createdOrder.code} gerada! Campos sensíveis do formulário limpos com segurança LGPD.
               </p>
-              <p className="text-[11px] text-[#414752]">
+              <p className="text-[11px] text-[var(--text-soft)]">
                 {createdOrder.clientName} · {createdOrder.device} · Total{' '}
-                <strong>{formatBRL(calcOrderTotalAmount(createdOrder))}</strong>
+                <strong className="tabular-nums">{formatBRL(calcOrderTotalAmount(createdOrder))}</strong>
                 {createdVolatileSecret && (
-                  <span className="ml-2 font-mono text-[#0056ab]">
+                  <span className="ml-2 font-mono text-[var(--accent)]">
                     (Credencial temporária em RAM desta aba · apagada no check-out ou F5)
                   </span>
                 )}
@@ -522,7 +522,7 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
               <button
                 type="button"
                 onClick={() => clearVolatileSecret(createdOrder.id)}
-                className="inline-flex items-center gap-1 rounded-xl border border-[#D9E0EC] bg-white px-3 py-2 text-xs font-semibold text-[#DC2626] hover:bg-[#FEE2E2] cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-xs font-semibold text-[var(--err)] hover:bg-[var(--err-soft)] cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Limpar RAM</span>
@@ -534,7 +534,7 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
                 onSelectOrder(createdOrder.id);
                 onNavigate('ordens-de-servico');
               }}
-              className="rounded-xl bg-[#16A34A] text-white px-3.5 py-2 text-xs font-semibold hover:bg-[#15803d] whitespace-nowrap cursor-pointer"
+              className="rounded-xl bg-[var(--ok)] text-[var(--ok-fg)] px-3.5 py-2 text-xs font-semibold hover:brightness-110 whitespace-nowrap cursor-pointer"
             >
               Abrir OS {createdOrder.code} →
             </button>
@@ -546,13 +546,13 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
         <form onSubmit={handleSubmitCheckIn} className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           {/* Left Column */}
           <div className="lg:col-span-7 space-y-4">
-            <div className="rounded-2xl bg-white p-5 border border-[#D9E0EC] space-y-4">
+            <div className="rounded-2xl bg-[var(--card)] p-5 border border-[var(--line)] space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-sm font-bold text-[#091b36] flex items-center gap-2">
-                  <UserCheck className="w-4 h-4 text-[#0056ab]" />
+                <h2 className="text-sm font-bold text-[var(--text)] flex items-center gap-2">
+                  <UserCheck className="w-4 h-4 text-[var(--accent)]" />
                   <span>1. Dados do Cliente &amp; Equipamento</span>
                 </h2>
-                <div className="inline-flex items-center rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] p-0.5">
+                <div className="inline-flex items-center rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] p-0.5">
                   {(
                     [
                       { id: 'smartphone', label: 'Smartphone', Icon: Smartphone },
@@ -568,8 +568,8 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
                         onClick={() => setDeviceCategory(id)}
                         className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
                           active
-                            ? 'bg-[#0056ab] text-white'
-                            : 'text-[#414752] hover:text-[#091b36]'
+                            ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
+                            : 'text-[var(--text-soft)] hover:text-[var(--text)]'
                         }`}
                       >
                         <Icon className="w-3.5 h-3.5" />
@@ -582,7 +582,7 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-2">
-                  <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+                  <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                     Cliente Cadastrado
                   </label>
                   <select
@@ -597,7 +597,7 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
                         setDeliveryFee(0);
                       }
                     }}
-                    className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs text-[#091b36]"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                   >
                     <option value="">Cliente Avulso / Balcão</option>
                     {state.clients.map((c) => (
@@ -608,13 +608,13 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+                  <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                     Situação Inicial
                   </label>
                   <select
                     value={initialStatus}
                     onChange={(e) => setInitialStatus(e.target.value as OrderStatus)}
-                    className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs font-semibold text-[#091b36]"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-semibold text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                   >
                     <option value="Orçamento">Orçamento</option>
                     <option value="Aprovado">Aprovado</option>
@@ -626,18 +626,18 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+                  <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                     Nome Avulso (opcional)
                   </label>
                   <input
                     value={customClientName}
                     onChange={(e) => setCustomClientName(e.target.value)}
                     placeholder="Sobrescrever cliente..."
-                    className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs text-[#091b36]"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#414752] mb-1">Modelo do Aparelho *</label>
+                  <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Modelo do Aparelho *</label>
                   <input
                     required
                     value={device}
@@ -649,15 +649,15 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
                         ? 'Ex: Galaxy Tab S9 / iPad 10'
                         : 'Ex: Galaxy A14 / iPhone 13'
                     }
-                    className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs text-[#091b36]"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#414752] mb-1">Técnico</label>
+                  <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Técnico</label>
                   <select
                     value={technician}
                     onChange={(e) => setTechnician(e.target.value)}
-                    className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs text-[#091b36]"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                   >
                     {techOptions.map((techName) => (
                       <option key={techName} value={techName}>
@@ -670,18 +670,18 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+                  <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                     {deviceCategory === 'notebook' ? 'Número de Série / Serial (S/N)' : 'IMEI / Serial'}
                   </label>
                   <input
                     value={imei}
                     onChange={(e) => setImei(e.target.value)}
                     placeholder={deviceCategory === 'notebook' ? 'S/N na etiqueta inferior ou BIOS' : '*#06#'}
-                    className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs font-mono text-[#091b36]"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-mono text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#414752] mb-1">Acessórios Deixados</label>
+                  <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Acessórios Deixados</label>
                   <input
                     value={accessories}
                     onChange={(e) => setAccessories(e.target.value)}
@@ -690,11 +690,11 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
                         ? 'Carregador / Fonte, Mochila, Mouse...'
                         : 'Chip, capa...'
                     }
-                    className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs text-[#091b36]"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+                  <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                     PIN / Senha (Volátil RAM)
                   </label>
                   <input
@@ -703,7 +703,7 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
                     value={passcode}
                     onChange={(e) => setPasscode(e.target.value)}
                     placeholder="Não será persistida"
-                    className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs font-mono text-[#091b36]"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-mono text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
               </div>
@@ -733,8 +733,8 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
                 />
               </div>
 
-              <div className="rounded-xl bg-[#FFF7E6] border border-[#D97706]/25 px-3 py-2 flex items-start gap-2 text-[11px] text-[#414752]">
-                <ShieldAlert className="w-4 h-4 text-[#D97706] shrink-0 mt-0.5" />
+              <div className="rounded-xl bg-[var(--warn-soft)] border border-[var(--warn)]/25 px-3 py-2 flex items-start gap-2 text-[11px] text-[var(--text-soft)]">
+                <ShieldAlert className="w-4 h-4 text-[var(--warn)] shrink-0 mt-0.5" />
                 <span>
                   <strong>Proteção LGPD:</strong> O PIN e o padrão gráfico 3×3 ficam{' '}
                   <strong>apenas na memória temporária da sessão</strong> — nunca são salvos no{' '}
@@ -743,14 +743,14 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-[#414752] mb-1">Queixa Principal *</label>
+                <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Queixa Principal *</label>
                 <textarea
                   required
                   rows={2}
                   value={issue}
                   onChange={(e) => setIssue(e.target.value)}
                   placeholder="Descreva o defeito relatado pelo cliente..."
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs text-[#091b36]"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
 
@@ -763,11 +763,11 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
             </div>
 
             {/* Precificação Conectada */}
-            <div className="rounded-2xl bg-white p-5 border border-[#D9E0EC] space-y-3">
-              <h2 className="text-sm font-bold text-[#091b36]">2. Precificação Conectada ao Catálogo</h2>
+            <div className="rounded-2xl bg-[var(--card)] p-5 border border-[var(--line)] space-y-3">
+              <h2 className="text-sm font-bold text-[var(--text)]">2. Precificação Conectada ao Catálogo</h2>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#414752] mb-1">Serviço do catálogo</label>
+                  <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Serviço do catálogo</label>
                   <select
                     value={serviceCatalogId}
                     onChange={(e) => {
@@ -786,7 +786,7 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
                         }
                       }
                     }}
-                    className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                   >
                     <option value="">— Selecionar —</option>
                     {state.servicos.map((s) => (
@@ -798,7 +798,7 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
                 </div>
                 {!isAtendente && (
                   <div>
-                    <label className="block text-[11px] font-semibold text-[#414752] mb-1">Peça do estoque</label>
+                    <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Peça do estoque</label>
                     <select
                       value={partId}
                       disabled={clientSuppliedPart}
@@ -808,7 +808,7 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
                         const pt = state.parts.find((p) => p.id === pid);
                         if (pt && !clientSuppliedPart) setPartCost(pt.costPrice);
                       }}
-                      className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs disabled:opacity-50"
+                      className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)] disabled:opacity-50"
                     >
                       <option value="">— Opcional —</option>
                       {state.parts.map((p) => (
@@ -820,14 +820,14 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
                   </div>
                 )}
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#414752] mb-1">Tempo estimado (h)</label>
+                  <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Tempo estimado (h)</label>
                   <input
                     type="number"
                     step="0.25"
                     min="0"
                     value={estimatedHours}
                     onChange={(e) => setEstimatedHours(Math.max(0, Number(e.target.value) || 0))}
-                    className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs font-bold tabular-nums"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-bold tabular-nums text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
               </div>
@@ -836,7 +836,7 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
                 {!isAtendente && (
                   <>
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#414752] mb-1">Custo Peça (R$)</label>
+                      <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Custo Peça (R$)</label>
                       <input
                         type="number"
                         step="0.01"
@@ -844,11 +844,11 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
                         disabled={clientSuppliedPart}
                         value={partCost}
                         onChange={(e) => setPartCost(Math.max(0, Number(e.target.value) || 0))}
-                        className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs font-bold tabular-nums disabled:opacity-50"
+                        className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-bold tabular-nums text-[var(--text)] focus:outline-none focus:border-[var(--accent)] disabled:opacity-50"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#414752] mb-1">Frete Peça (R$)</label>
+                      <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Frete Peça (R$)</label>
                       <input
                         type="number"
                         step="0.01"
@@ -856,58 +856,58 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
                         disabled={clientSuppliedPart}
                         value={partFreight}
                         onChange={(e) => setPartFreight(Math.max(0, Number(e.target.value) || 0))}
-                        className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs font-bold tabular-nums disabled:opacity-50"
+                        className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-bold tabular-nums text-[var(--text)] focus:outline-none focus:border-[var(--accent)] disabled:opacity-50"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#414752] mb-1">Consumíveis (R$)</label>
+                      <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Consumíveis (R$)</label>
                       <input
                         type="number"
                         step="0.5"
                         min="0"
                         value={consumables}
                         onChange={(e) => setConsumables(Math.max(0, Number(e.target.value) || 0))}
-                        className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs font-bold tabular-nums"
+                        className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-bold tabular-nums text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                       />
                     </div>
                   </>
                 )}
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#414752] mb-1">Preço Serviço (R$)</label>
+                  <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Preço Serviço (R$)</label>
                   <input
                     type="number"
                     step="0.01"
                     min="0"
                     value={servicePrice}
                     onChange={(e) => setServicePrice(Math.max(0, Number(e.target.value) || 0))}
-                    className="w-full rounded-xl border border-[#0056ab] bg-[#F3F6FB] px-3 py-2 text-xs font-bold tabular-nums"
+                    className="w-full rounded-xl border border-[var(--accent)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-bold tabular-nums text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#414752] mb-1">Entrega (R$)</label>
+                  <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Entrega (R$)</label>
                   <input
                     type="number"
                     step="0.01"
                     min="0"
                     value={deliveryFee}
                     onChange={(e) => setDeliveryFee(Math.max(0, Number(e.target.value) || 0))}
-                    className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs font-bold tabular-nums"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-bold tabular-nums text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#414752] mb-1">Sinal Pago (R$)</label>
+                  <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Sinal Pago (R$)</label>
                   <input
                     type="number"
                     step="0.01"
                     min="0"
                     value={signalPaid}
                     onChange={(e) => setSignalPaid(Math.max(0, Number(e.target.value) || 0))}
-                    className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs font-bold tabular-nums"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-bold tabular-nums text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text)]">
                 <label className="inline-flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
@@ -929,7 +929,7 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setServicePrice(quotePreview.suggested)}
-                    className="rounded-lg bg-[#0056ab] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#1b6fd1] cursor-pointer"
+                    className="rounded-lg bg-[var(--accent)] px-3 py-1.5 text-[11px] font-bold text-[var(--accent-fg)] hover:brightness-110 cursor-pointer tabular-nums"
                   >
                     Usar Sugerido {formatBRL(quotePreview.suggested)}
                   </button>
@@ -937,13 +937,13 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
               </div>
 
               {!isAtendente && quotePreview.dupla.cd > 0 && (
-                <div className="rounded-xl bg-[#F3F6FB] p-2.5 border border-[#D9E0EC] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#414752]">
+                <div className="rounded-xl bg-[var(--bg-soft)] p-2.5 border border-[var(--line)] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-soft)] tabular-nums">
                   <span>
                     Custo direto <strong>{formatBRL(quotePreview.dupla.cd)}</strong> · Piso{' '}
                     <strong>{formatBRL(quotePreview.floor)}</strong>
                   </span>
                   {servicePrice > 0 && (
-                    <span className={quotePreview.dupla.lu >= 0 ? 'text-[#16A34A] font-bold' : 'text-[#DC2626] font-bold'}>
+                    <span className={quotePreview.dupla.lu >= 0 ? 'text-[var(--ok)] font-bold' : 'text-[var(--err)] font-bold'}>
                       Lucro {formatBRL(quotePreview.dupla.lu)} · Ganho téc. {formatBRL(quotePreview.dupla.ganho)}
                     </span>
                   )}
@@ -952,14 +952,14 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
             </div>
 
             {/* Hardware Checklist (7 itens) + Pattern Lock */}
-            <div className="rounded-2xl bg-white p-5 border border-[#D9E0EC] grid grid-cols-1 md:grid-cols-12 gap-5">
+            <div className="rounded-2xl bg-[var(--card)] p-5 border border-[var(--line)] grid grid-cols-1 md:grid-cols-12 gap-5">
               <div className="md:col-span-8 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-bold text-[#091b36]">3. Checklist de Entrada (7 itens)</h2>
+                  <h2 className="text-sm font-bold text-[var(--text)]">3. Checklist de Entrada (7 itens)</h2>
                   <button
                     type="button"
                     onClick={handleMarkAllOk}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0056ab] hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent)] hover:underline cursor-pointer"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>Marcar Tudo Sim</span>
@@ -971,9 +971,9 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
                     return (
                       <div
                         key={item.key}
-                        className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-[#F3F6FB] text-xs"
+                        className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-[var(--bg-soft)] text-xs"
                       >
-                        <span className="font-medium text-[#091b36] truncate">{item.label}</span>
+                        <span className="font-medium text-[var(--text)] truncate">{item.label}</span>
                         <div className="flex items-center gap-1 shrink-0">
                           {(
                             [
@@ -988,8 +988,8 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
                               onClick={() => setEntry7((p) => ({ ...p, [item.key]: code }))}
                               className={`px-2 py-0.5 rounded border text-[10px] font-bold cursor-pointer ${
                                 val === code
-                                  ? 'bg-[#0056ab] border-[#0056ab] text-white'
-                                  : 'bg-white border-[#D9E0EC] text-[#414752]'
+                                  ? 'bg-[var(--accent)] border-[var(--accent)] text-[var(--accent-fg)]'
+                                  : 'bg-[var(--card)] border-[var(--line)] text-[var(--text-soft)]'
                               }`}
                             >
                               {lbl}
@@ -1003,7 +1003,7 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
               </div>
 
               {/* 3x3 Interactive Touch Pattern Grid (Volatile RAM Only) */}
-              <div className="md:col-span-4 flex flex-col items-center justify-center rounded-xl bg-[#F3F6FB] p-3 border border-[#D9E0EC]">
+              <div className="md:col-span-4 flex flex-col items-center justify-center rounded-xl bg-[var(--bg-soft)] p-3 border border-[var(--line)]">
                 <AndroidPatternLock
                   value={patternNodes}
                   onChange={setPatternNodes}
@@ -1017,8 +1017,8 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
           {/* Right Column */}
           <div className="lg:col-span-5 space-y-4">
             {/* Triagem IMEI & Segurança */}
-            <div className="rounded-2xl bg-white p-5 border border-[#D9E0EC] space-y-3">
-              <h2 className="text-sm font-bold text-[#091b36]">
+            <div className="rounded-2xl bg-[var(--card)] p-5 border border-[var(--line)] space-y-3">
+              <h2 className="text-sm font-bold text-[var(--text)]">
                 4. {deviceCategory === 'notebook' ? 'Triagem & Segurança ESD' : 'Triagem IMEI & Segurança ESD'}
               </h2>
               {deviceCategory !== 'notebook' && (
@@ -1031,13 +1031,13 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
                       className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer ${
                         (triage.imeiSt || '') === opt.value
                           ? opt.value === 'impedido'
-                            ? 'bg-[#DC2626] border-[#DC2626] text-white'
+                            ? 'bg-[var(--err)] border-[var(--err)] text-[var(--err-fg)]'
                             : opt.value === 'suspeito'
-                            ? 'bg-[#D97706] border-[#D97706] text-white'
+                            ? 'bg-[var(--warn)] border-[var(--warn)] text-[var(--warn-fg)]'
                             : opt.value === 'regular'
-                            ? 'bg-[#16A34A] border-[#16A34A] text-white'
-                            : 'bg-[#091b36] border-[#091b36] text-white'
-                          : 'bg-[#F3F6FB] border-[#D9E0EC] text-[#414752]'
+                            ? 'bg-[var(--ok)] border-[var(--ok)] text-[var(--ok-fg)]'
+                            : 'bg-[var(--text)] border-[var(--text)] text-[var(--card)]'
+                          : 'bg-[var(--bg-soft)] border-[var(--line)] text-[var(--text-soft)]'
                       }`}
                     >
                       {opt.label}
@@ -1045,7 +1045,7 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
                   ))}
                 </div>
               )}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-[var(--text)]">
                 <label className="inline-flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
@@ -1072,30 +1072,30 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
                 </label>
               </div>
               {triage.bat && (
-                <div className="rounded-lg bg-[#FEE2E2] p-2 text-[11px] font-bold text-[#DC2626]">
+                <div className="rounded-lg bg-[var(--err-soft)] p-2 text-[11px] font-bold text-[var(--err)]">
                   PROIBIDO aplicar choque de ativação na fonte (5,2V) ou usar espátula metálica.
                 </div>
               )}
               {triage.oxi && (
-                <div className="rounded-lg bg-[#FFF7E6] p-2 text-[11px] font-semibold text-[#D97706]">
+                <div className="rounded-lg bg-[var(--warn-soft)] p-2 text-[11px] font-semibold text-[var(--warn)]">
                   Remover periféricos e isolar microfones com fita de alumínio antes do ultrassom.
                 </div>
               )}
             </div>
 
             {/* Visual Evidence 4-Slot Real Photo Capture */}
-            <div className="rounded-2xl bg-white p-5 border border-[#D9E0EC] space-y-3">
+            <div className="rounded-2xl bg-[var(--card)] p-5 border border-[var(--line)] space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-sm font-bold text-[#091b36] flex items-center gap-2">
-                  <Camera className="w-4 h-4 text-[#0056ab]" />
+                <h2 className="text-sm font-bold text-[var(--text)] flex items-center gap-2">
+                  <Camera className="w-4 h-4 text-[var(--accent)]" />
                   <span>5. Registro Visual de Evidências (4 Ângulos)</span>
                 </h2>
-                <span className="text-[11px] font-semibold text-[#0056ab] tabular-nums">
+                <span className="text-[11px] font-semibold text-[var(--accent)] tabular-nums">
                   {Object.keys(evidencePhotos).length}/4 fotos
                 </span>
               </div>
               {evidenceError && (
-                <div className="rounded-xl bg-[#FEE2E2] border border-[#DC2626]/30 px-3 py-2 text-[11px] font-semibold text-[#DC2626]">
+                <div className="rounded-xl bg-[var(--err-soft)] border border-[var(--err)]/30 px-3 py-2 text-[11px] font-semibold text-[var(--err)]">
                   {evidenceError}
                 </div>
               )}
@@ -1108,8 +1108,8 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
                       key={slot.id}
                       className={`p-3 rounded-xl border text-left transition-colors flex flex-col justify-between gap-2 ${
                         photo
-                          ? 'bg-[#F3F6FB] border-[#0056ab]/35'
-                          : 'bg-white border-dashed border-[#D9E0EC]'
+                          ? 'bg-[var(--bg-soft)] border-[var(--accent)]/40'
+                          : 'bg-[var(--card)] border-dashed border-[var(--line)]'
                       }`}
                     >
                       <input
@@ -1122,17 +1122,17 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
                       />
                       <div>
                         <div className="flex items-center justify-between mb-1.5">
-                          <Smartphone className="w-4 h-4 text-[#0056ab]" />
+                          <Smartphone className="w-4 h-4 text-[var(--accent)]" />
                           <span
                             className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
-                              photo ? 'bg-[#DCFCE7] text-[#16A34A]' : 'bg-[#F3F6FB] text-[#727784]'
+                              photo ? 'bg-[var(--ok-soft)] text-[var(--ok)]' : 'bg-[var(--bg-soft)] text-[var(--muted)]'
                             }`}
                           >
                             {photo ? 'CAPTURADA' : 'PENDENTE'}
                           </span>
                         </div>
-                        <p className="text-xs font-semibold text-[#091b36]">{slot.title}</p>
-                        <p className="text-[10px] text-[#727784] mt-0.5">{slot.note}</p>
+                        <p className="text-xs font-semibold text-[var(--text)]">{slot.title}</p>
+                        <p className="text-[10px] text-[var(--muted)] mt-0.5">{slot.note}</p>
                       </div>
 
                       {photo ? (
@@ -1140,12 +1140,12 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
                           <img
                             src={photo}
                             alt={slot.title}
-                            className="w-full h-24 object-cover rounded-lg border border-[#D9E0EC]"
+                            className="w-full h-24 object-cover rounded-lg border border-[var(--line)]"
                           />
                           <div className="flex items-center gap-1.5">
                             <label
                               htmlFor={inputId}
-                              className="flex-1 text-center rounded-lg border border-[#D9E0EC] bg-white py-1 text-[10px] font-semibold text-[#0056ab] hover:bg-[#EAF2FD] cursor-pointer"
+                              className="flex-1 text-center rounded-lg border border-[var(--line)] bg-[var(--card)] py-1 text-[10px] font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)] cursor-pointer"
                             >
                               Trocar foto
                             </label>
@@ -1153,7 +1153,7 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
                               type="button"
                               onClick={() => removeEvidencePhoto(slot.id)}
                               title="Remover foto"
-                              className="p-1 rounded-lg border border-[#DC2626]/30 bg-white text-[#DC2626] hover:bg-[#FEE2E2] cursor-pointer"
+                              className="p-1 rounded-lg border border-[var(--err)]/30 bg-[var(--card)] text-[var(--err)] hover:bg-[var(--err-soft)] cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -1162,7 +1162,7 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
                       ) : (
                         <label
                           htmlFor={inputId}
-                          className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#0056ab]/30 bg-[#EAF2FD]/70 py-1.5 text-[11px] font-semibold text-[#0056ab] hover:bg-[#EAF2FD] cursor-pointer"
+                          className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--accent)]/35 bg-[var(--accent-soft)] py-1.5 text-[11px] font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft-hover)] cursor-pointer"
                         >
                           <Camera className="w-3.5 h-3.5" />
                           <span>Fotografar / Anexar</span>
@@ -1196,14 +1196,14 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
             )}
 
             {/* Modalidades de Aceite do Cliente (etapa 6) */}
-            <div className="rounded-2xl bg-white p-5 border border-[#D9E0EC] space-y-3">
+            <div className="rounded-2xl bg-[var(--card)] p-5 border border-[var(--line)] space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-sm font-bold text-[#091b36]">6. Aceite do Cliente</h2>
+                <h2 className="text-sm font-bold text-[var(--text)]">6. Aceite do Cliente</h2>
                 {acceptanceType === 'screen_signature' && (
                   <button
                     type="button"
                     onClick={clearSignature}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#727784] hover:text-[#DC2626] cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--muted)] hover:text-[var(--err)] cursor-pointer"
                   >
                     <Eraser className="w-3.5 h-3.5" />
                     <span>Limpar</span>
@@ -1244,30 +1244,30 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
                       }}
                       className={`w-full text-left rounded-xl border px-3 py-2.5 transition-colors cursor-pointer ${
                         selected
-                          ? 'bg-[#EAF2FD]/75 border-[#0056ab]'
-                          : 'bg-[#F3F6FB]/70 border-[#D9E0EC] hover:border-[#0056ab]/40'
+                          ? 'bg-[var(--accent-soft)] border-[var(--accent)]'
+                          : 'bg-[var(--bg-soft)] border-[var(--line)] hover:border-[var(--accent)]/40'
                       }`}
                     >
                       <div className="flex items-center gap-2">
                         <span
                           className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center shrink-0 ${
-                            selected ? 'border-[#0056ab] bg-[#0056ab]' : 'border-[#727784] bg-white'
+                            selected ? 'border-[var(--accent)] bg-[var(--accent)]' : 'border-[var(--muted)] bg-[var(--card)]'
                           }`}
                         >
-                          {selected && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                          {selected && <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-fg)]" />}
                         </span>
-                        <span className="text-xs font-bold text-[#091b36]">{opt.title}</span>
+                        <span className="text-xs font-bold text-[var(--text)]">{opt.title}</span>
                       </div>
-                      <p className="text-[11px] text-[#727784] pl-5.5 mt-0.5">{opt.desc}</p>
+                      <p className="text-[11px] text-[var(--muted)] pl-5.5 mt-0.5">{opt.desc}</p>
                     </button>
                   );
                 })}
               </div>
 
               {acceptanceType === 'digital_channel' && (
-                <div className="rounded-xl bg-[#F3F6FB] border border-[#D9E0EC] p-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="rounded-xl bg-[var(--bg-soft)] border border-[var(--line)] p-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div>
-                    <label className="block text-[10px] font-semibold text-[#414752] mb-1">
+                    <label className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1">
                       Canal de confirmação
                     </label>
                     <select
@@ -1277,7 +1277,7 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
                           e.target.value as 'WhatsApp' | 'E-mail' | 'Instagram' | 'Presencial'
                         )
                       }
-                      className="w-full rounded-lg border border-[#D9E0EC] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#091b36]"
+                      className="w-full rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1.5 text-xs font-semibold text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                     >
                       <option value="WhatsApp">WhatsApp</option>
                       <option value="E-mail">E-mail</option>
@@ -1286,21 +1286,21 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-semibold text-[#414752] mb-1">
+                    <label className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1">
                       Data / hora da confirmação
                     </label>
                     <input
                       value={acceptanceAt}
                       onChange={(e) => setAcceptanceAt(e.target.value)}
                       placeholder={formatNowPtBr()}
-                      className="w-full rounded-lg border border-[#D9E0EC] bg-white px-2.5 py-1.5 text-xs text-[#091b36]"
+                      className="w-full rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1.5 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
                     />
                   </div>
                 </div>
               )}
 
               {acceptanceType === 'screen_signature' && (
-                <div className="rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] overflow-hidden relative">
+                <div className="rounded-xl border border-[var(--line)] bg-white overflow-hidden relative">
                   <canvas
                     ref={canvasRef}
                     width={420}
@@ -1312,19 +1312,19 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
                     className="w-full h-28 touch-none cursor-crosshair block"
                   />
                   {!hasSigned && (
-                    <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-[#727784]/70">
+                    <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-[#727784]/80">
                       Assine com o dedo ou mouse aqui (opcional)
                     </span>
                   )}
                 </div>
               )}
 
-              <label className="flex items-start gap-2 text-[11px] text-[#414752] cursor-pointer">
+              <label className="flex items-start gap-2 text-[11px] text-[var(--text-soft)] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={lgpdAccepted}
                   onChange={(e) => setLgpdAccepted(e.target.checked)}
-                  className="mt-0.5 rounded border-[#D9E0EC]"
+                  className="mt-0.5 rounded border-[var(--line)]"
                 />
                 <span>
                   Autorizo a inspeção técnica e tratamento de dados conforme LGPD e termo de garantia legal de{' '}
@@ -1332,15 +1332,15 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
                 </span>
               </label>
 
-              <div className="rounded-xl bg-[#EAF2FD] px-3 py-2 flex items-center justify-between text-xs font-bold text-[#091b36]">
+              <div className="rounded-xl bg-[var(--accent-soft)] px-3 py-2 flex items-center justify-between text-xs font-bold text-[var(--text)]">
                 <span>Total Previsto OS</span>
-                <span className="text-sm text-[#0056ab] tabular-nums">{formatBRL(quotePreview.totalOs)}</span>
+                <span className="text-sm text-[var(--accent)] tabular-nums">{formatBRL(quotePreview.totalOs)}</span>
               </div>
 
               <button
                 type="submit"
                 disabled={!lgpdAccepted}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#0056ab] py-3 text-xs font-bold text-white hover:bg-[#1b6fd1] transition-colors cursor-pointer disabled:opacity-50"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent)] py-3 text-xs font-bold text-[var(--accent-fg)] hover:brightness-110 transition-colors cursor-pointer disabled:opacity-50"
               >
                 <Check className="w-4 h-4" />
                 <span>Concluir Check-in e Gerar OS</span>
@@ -1358,26 +1358,26 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
             return (
               <div
                 key={order.id}
-                className="rounded-2xl bg-white p-5 border border-[#D9E0EC] flex flex-col justify-between gap-4"
+                className="rounded-2xl bg-[var(--card)] p-5 border border-[var(--line)] flex flex-col justify-between gap-4"
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-bold text-[#0056ab] tabular-nums">{order.code}</span>
-                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#DCFCE7] text-[#16A34A]">
+                    <span className="text-sm font-bold text-[var(--accent)] tabular-nums">{order.code}</span>
+                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[var(--ok-soft)] text-[var(--ok)]">
                       Pronto para Retirada
                     </span>
                   </div>
-                  <h3 className="text-sm font-bold text-[#091b36]">{order.device}</h3>
-                  <p className="text-xs text-[#414752]">
+                  <h3 className="text-sm font-bold text-[var(--text)]">{order.device}</h3>
+                  <p className="text-xs text-[var(--text-soft)]">
                     {order.clientName} · {order.clientPhone}
                   </p>
-                  <div className="text-xs text-[#414752] bg-[#F3F6FB] p-2.5 rounded-xl border border-[#D9E0EC] space-y-1">
+                  <div className="text-xs text-[var(--text-soft)] bg-[var(--bg-soft)] p-2.5 rounded-xl border border-[var(--line)] space-y-1">
                     {getOrderNotesList(order).length > 0 ? (
                       getOrderNotesList(order).map((entry) => {
                         const dt = formatOrderNoteShortDate(entry.createdAt);
                         return (
                           <div key={entry.id} className="leading-snug">
-                            <span className="text-[#727784] font-mono text-[10px]">
+                            <span className="text-[var(--muted)] font-mono text-[10px]">
                               {dt ? `[${dt}] ` : '• '}
                             </span>
                             <span>{entry.text}</span>
@@ -1385,29 +1385,29 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
                         );
                       })
                     ) : (
-                      <span className="text-[#727784]">
+                      <span className="text-[var(--muted)]">
                         {order.diagnosis || 'Sem observações técnicas'}
                       </span>
                     )}
                   </div>
-                  <div className="flex items-center gap-2 text-[11px] text-[#16A34A] font-medium">
+                  <div className="flex items-center gap-2 text-[11px] text-[var(--ok)] font-medium">
                     <ShieldCheck className="w-4 h-4" />
                     <span>CQ Aprovado · Garantia {state.cfg.garantiaDias} dias · RAM limpa na entrega</span>
                   </div>
                 </div>
-                <div className="pt-3 border-t border-[#D9E0EC] flex items-center justify-between">
+                <div className="pt-3 border-t border-[var(--line)] flex items-center justify-between">
                   <div>
-                    <span className="text-[10px] text-[#727784] block">
+                    <span className="text-[10px] text-[var(--muted)] block">
                       {paid > 0 ? `Saldo (Total ${formatBRL(total)})` : 'Total a Receber'}
                     </span>
-                    <span className="text-base font-bold text-[#091b36] tabular-nums">
+                    <span className="text-base font-bold text-[var(--text)] tabular-nums">
                       {saldo > 0.004 ? formatBRL(saldo) : 'Quitado'}
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleReleaseCheckout(order)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#16A34A] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#15803d] cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--ok)] px-3.5 py-2 text-xs font-semibold text-[var(--ok-fg)] hover:brightness-110 cursor-pointer whitespace-nowrap"
                   >
                     <CheckCircle2 className="w-4 h-4" />
                     <span>Liberar Aparelho</span>
@@ -1417,7 +1417,7 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
             );
           })}
           {readyForPickup.length === 0 && (
-            <div className="col-span-full rounded-2xl bg-white p-10 border border-[#D9E0EC] text-center text-xs text-[#727784]">
+            <div className="col-span-full rounded-2xl bg-[var(--card)] p-10 border border-[var(--line)] text-center text-xs text-[var(--muted)]">
               Todas as Ordens prontas já foram entregues!
             </div>
           )}

@@ -835,21 +835,21 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     switch (status) {
       case 'Em reparo':
       case 'Em Reparo SMD':
-        return 'bg-[#EAF2FD] text-[#0056ab]';
+        return 'bg-[var(--accent-soft)] text-[var(--accent)]';
       case 'Aguardando Peça':
-        return 'bg-[#FFF7E6] text-[#D97706]';
+        return 'bg-[var(--warn-soft)] text-[var(--warn)]';
       case 'Aprovado':
       case 'Aprovado / Fila':
-        return 'bg-[#E0F2FE] text-[#0369A1]';
+        return 'bg-[var(--accent-soft)] text-[var(--accent)]';
       case 'Pronto':
       case 'Pronto Retirada':
-        return 'bg-[#DCFCE7] text-[#16A34A]';
+        return 'bg-[var(--ok-soft)] text-[var(--ok)]';
       case 'Cancelado':
-        return 'bg-[#FEE2E2] text-[#DC2626]';
+        return 'bg-[var(--err-soft)] text-[var(--err)]';
       case 'Entregue':
-        return 'bg-[#F3F6FB] text-[#727784]';
+        return 'bg-[var(--bg-soft)] text-[var(--muted)]';
       default:
-        return 'bg-[#e8eeff] text-[#4f5e81]';
+        return 'bg-[var(--accent-soft)] text-[var(--text-soft)]';
     }
   };
 
@@ -1501,8 +1501,8 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         {/* Header & Controls */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h1 className="text-lg sm:text-xl font-bold text-[#091b36]">Ordens de Serviço (OS)</h1>
-            <p className="text-xs text-[#727784]">
+            <h1 className="text-lg sm:text-xl font-bold text-[var(--text)]">Ordens de Serviço (OS)</h1>
+            <p className="text-xs text-[var(--muted)]">
               Precificação conectada ao Simulador, triagem IMEI/ESD, encomenda de peças e impressão A4
             </p>
           </div>
@@ -1511,15 +1511,15 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
               <button
                 type="button"
                 onClick={onGoToCheckIn}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#D9E0EC] bg-white px-3 py-2 text-xs font-semibold text-[#091b36] hover:bg-[#F3F6FB] whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-xs font-semibold text-[var(--text)] hover:bg-[var(--bg-soft)] whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <ClipboardList className="w-4 h-4 text-[#0056ab]" />
+                <ClipboardList className="w-4 h-4 text-[var(--accent)]" />
                 <span>Check-in Assinado</span>
               </button>
               <button
                 type="button"
                 onClick={() => openNewOsModal()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0056ab] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#1b6fd1] whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)] px-3.5 py-2 text-xs font-semibold text-[var(--accent-fg)] hover:brightness-110 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>+ Nova OS Completa</span>
@@ -1529,9 +1529,9 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         </div>
 
         {/* View Tabs + Filters */}
-        <div className="rounded-2xl bg-white p-3.5 border border-[#D9E0EC] space-y-2.5">
+        <div className="rounded-2xl bg-[var(--card)] p-3.5 border border-[var(--line)] space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-1 bg-[#F3F6FB] p-1 rounded-xl border border-[#D9E0EC] overflow-x-auto">
+            <div className="flex items-center gap-1 bg-[var(--bg-soft)] p-1 rounded-xl border border-[var(--line)] overflow-x-auto">
               {(['Todas', 'Abertas', 'Vencidos', 'Contas a Receber'] as ViewTab[]).map((tab) => (
                 <button
                   key={tab}
@@ -1539,8 +1539,8 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                   onClick={() => setViewTab(tab)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                     viewTab === tab
-                      ? 'bg-white text-[#0056ab] shadow-xs'
-                      : 'text-[#414752] hover:text-[#091b36]'
+                      ? 'bg-[var(--card)] text-[var(--accent)] shadow-xs'
+                      : 'text-[var(--text-soft)] hover:text-[var(--text)]'
                   }`}
                 >
                   {tab}
@@ -1548,7 +1548,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
               ))}
             </div>
             {viewTab === 'Contas a Receber' && (
-              <div className="rounded-xl bg-[#EAF2FD] px-3 py-1.5 text-xs font-bold text-[#0056ab] tabular-nums">
+              <div className="rounded-xl bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-bold text-[var(--accent)] tabular-nums">
                 Saldo a receber: {formatBRL(receivableTotal)}
               </div>
             )}
@@ -1556,7 +1556,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 
           <div className="flex flex-col md:flex-row gap-2.5">
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-[#727784] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[var(--muted)] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={search}
@@ -1572,14 +1572,14 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                   setSearch(val);
                 }}
                 placeholder="Buscar por #OS, cliente, modelo ou IMEI..."
-                className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] pl-9 pr-3 py-2 text-xs text-[#091b36] focus:outline-none focus:border-[#0056ab]"
+                className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] pl-9 pr-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
               />
             </div>
             <div className="flex items-center gap-2">
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs font-medium text-[#091b36] focus:outline-none"
+                className="rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-medium text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
               >
                 <option value="Todos">Todos os Status</option>
                 {allFilterStatuses.map((s) => (
@@ -1591,7 +1591,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
               <select
                 value={techFilter}
                 onChange={(e) => setTechFilter(e.target.value)}
-                className="rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs font-medium text-[#091b36] focus:outline-none"
+                className="rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-medium text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
               >
                 <option value="Todos">Todos Técnicos</option>
                 {techOptions.map((techName) => (
@@ -1607,18 +1607,18 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         {/* Split Table + Inspector Drawer */}
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
           {/* Table */}
-          <div className="xl:col-span-7 rounded-2xl bg-white border border-[#D9E0EC] overflow-hidden">
+          <div className="xl:col-span-7 rounded-2xl bg-[var(--card)] border border-[var(--line)] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-[#D9E0EC] bg-[#F3F6FB] text-[11px] font-semibold text-[#727784]">
+                  <tr className="border-b border-[var(--line)] bg-[var(--bg-soft)] text-[11px] font-semibold text-[var(--muted)]">
                     <th className="py-3 px-4">OS / Cliente</th>
                     <th className="py-3 px-3">Aparelho</th>
                     <th className="py-3 px-3">Status</th>
                     <th className="py-3 px-4 text-right">Total / Saldo</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#D9E0EC] text-xs">
+                <tbody className="divide-y divide-[var(--line)] text-xs">
                   {filtered.map((order) => {
                     const isSelected = activeOrder?.id === order.id;
                     const total = calcOrderTotalAmount(order);
@@ -1631,26 +1631,26 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                         key={order.id}
                         onClick={() => onSelectOrder(order.id)}
                         className={`cursor-pointer transition-colors ${
-                          isSelected ? 'bg-[#EAF2FD]/70' : 'hover:bg-[#F3F6FB]/70'
+                          isSelected ? 'bg-[var(--accent-soft)]' : 'hover:bg-[var(--bg-soft)]'
                         }`}
                       >
                         <td className="py-3 px-4">
                           <div className="flex items-center gap-1.5">
-                            <span className="font-bold text-[#0056ab] tabular-nums">{order.code}</span>
+                            <span className="font-bold text-[var(--accent)] tabular-nums">{order.code}</span>
                             {order.returnWarrantyFromId && (
-                              <span className="px-1.5 py-0.5 rounded bg-[#EAF2FD] text-[#0056ab] text-[9px] font-bold">
+                              <span className="px-1.5 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent)] text-[9px] font-bold">
                                 Garantia
                               </span>
                             )}
                           </div>
-                          <div className="font-medium text-[#091b36]">{order.clientName}</div>
-                          <div className="text-[10px] text-[#727784]">
+                          <div className="font-medium text-[var(--text)]">{order.clientName}</div>
+                          <div className="text-[10px] text-[var(--muted)]">
                             {order.createdDate ? formatDateBR(order.createdDate) : order.createdAt}
                           </div>
                         </td>
                         <td className="py-3 px-3">
-                          <div className="font-semibold text-[#091b36]">{order.device}</div>
-                          <div className="text-[11px] text-[#414752] truncate max-w-[200px]">
+                          <div className="font-semibold text-[var(--text)]">{order.device}</div>
+                          <div className="text-[11px] text-[var(--text-soft)] truncate max-w-[200px]">
                             {order.issue}
                           </div>
                         </td>
@@ -1659,21 +1659,21 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                             <span
                               className={`inline-block px-2 py-0.5 rounded-md text-[10px] font-bold whitespace-nowrap ${
                                 expired
-                                  ? 'bg-[#FFF7E6] text-[#D97706]'
+                                  ? 'bg-[var(--warn-soft)] text-[var(--warn)]'
                                   : order.isDiagOnly
-                                  ? 'bg-[#FFF7E6] text-[#D97706]'
+                                  ? 'bg-[var(--warn-soft)] text-[var(--warn)]'
                                   : statusColor(order.status)
                               }`}
                             >
                               {expired ? 'Vencido' : order.isDiagOnly ? 'Diagnóstico' : order.status}
                             </span>
                           </div>
-                          <div className="text-[10px] text-[#727784] mt-0.5">{order.technician}</div>
+                          <div className="text-[10px] text-[var(--muted)] mt-0.5">{order.technician}</div>
                         </td>
-                        <td className="py-3 px-4 text-right font-bold text-[#091b36] tabular-nums whitespace-nowrap">
+                        <td className="py-3 px-4 text-right font-bold text-[var(--text)] tabular-nums whitespace-nowrap">
                           <div>{formatBRL(total)}</div>
                           {saldo > 0.004 && order.status !== 'Cancelado' && (
-                            <div className="text-[10px] font-semibold text-[#D97706]">
+                            <div className="text-[10px] font-semibold text-[var(--warn)]">
                               Saldo {formatBRL(saldo)}
                             </div>
                           )}
@@ -1683,7 +1683,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                   })}
                   {filtered.length === 0 && (
                     <tr>
-                      <td colSpan={4} className="py-10 px-4 text-center text-xs text-[#727784]">
+                      <td colSpan={4} className="py-10 px-4 text-center text-xs text-[var(--muted)]">
                         {state.orders.length === 0
                           ? 'Nenhuma Ordem de Serviço cadastrada ainda. Clique em "+ Nova OS Completa" para iniciar.'
                           : 'Nenhuma Ordem de Serviço encontrada com os filtros atuais.'}
@@ -1696,13 +1696,13 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
           </div>
 
           {/* Right Detail Panel */}
-          <div className="xl:col-span-5 rounded-2xl bg-white border border-[#D9E0EC] p-5 space-y-4">
+          <div className="xl:col-span-5 rounded-2xl bg-[var(--card)] border border-[var(--line)] p-5 space-y-4">
             {activeOrder ? (
               <>
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-base font-bold text-[#0056ab] tabular-nums">{activeOrder.code}</span>
+                      <span className="text-base font-bold text-[var(--accent)] tabular-nums">{activeOrder.code}</span>
                       <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${statusColor(activeOrder.status)}`}>
                         {activeOrder.status}
                       </span>
@@ -1710,23 +1710,23 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                         <span
                           className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
                             activeOrderWarrantyBadge.tone === 'ok'
-                              ? 'bg-[#DCFCE7] text-[#16A34A]'
+                              ? 'bg-[var(--ok-soft)] text-[var(--ok)]'
                               : activeOrderWarrantyBadge.tone === 'warn'
-                              ? 'bg-[#FFF7E6] text-[#D97706]'
-                              : 'bg-[#F3F6FB] text-[#727784]'
+                              ? 'bg-[var(--warn-soft)] text-[var(--warn)]'
+                              : 'bg-[var(--bg-soft)] text-[var(--muted)]'
                           }`}
                         >
                           {activeOrderWarrantyBadge.label}
                         </span>
                       )}
                       {isQuoteExpired(activeOrder, state.cfg.validOrc) && (
-                        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#FFF7E6] text-[#D97706]">
+                        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[var(--warn-soft)] text-[var(--warn)]">
                           Orçamento Vencido
                         </span>
                       )}
                     </div>
-                    <h2 className="text-sm font-bold text-[#091b36] mt-1">{activeOrder.device}</h2>
-                    <p className="text-xs text-[#727784]">
+                    <h2 className="text-sm font-bold text-[var(--text)] mt-1">{activeOrder.device}</h2>
+                    <p className="text-xs text-[var(--muted)]">
                       {activeOrder.clientName} · {activeOrder.clientPhone}
                     </p>
                   </div>
@@ -1734,16 +1734,16 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                     <button
                       type="button"
                       onClick={() => openEditOsModal(activeOrder)}
-                      className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg border border-[#D9E0EC] bg-[#F3F6FB] text-xs font-semibold text-[#091b36] hover:bg-[#EAF2FD] cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg border border-[var(--line)] bg-[var(--bg-soft)] text-xs font-semibold text-[var(--text)] hover:bg-[var(--accent-soft)] cursor-pointer"
                       title="Editar OS completa"
                     >
-                      <Edit3 className="w-3.5 h-3.5 text-[#0056ab]" />
+                      <Edit3 className="w-3.5 h-3.5 text-[var(--accent)]" />
                       <span className="hidden sm:inline">Editar</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => handlePrintOrder('a4')}
-                      className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg border border-[#D9E0EC] text-xs font-semibold text-[#414752] hover:bg-[#F3F6FB] cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg border border-[var(--line)] text-xs font-semibold text-[var(--text-soft)] hover:bg-[var(--bg-soft)] cursor-pointer"
                       title="Imprimir OS em A4"
                     >
                       <Printer className="w-4 h-4" />
@@ -1752,7 +1752,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                     <button
                       type="button"
                       onClick={() => handlePrintOrder('thermal')}
-                      className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg border border-[#0056ab]/30 bg-[#EAF2FD] text-xs font-semibold text-[#0056ab] hover:bg-[#dfe8ff] cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg border border-[var(--accent)]/30 bg-[var(--accent-soft)] text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft-hover)] cursor-pointer"
                       title={`Imprimir Cupom Térmico (${state.cfg.thermalWidth === '58mm' ? '58 mm' : '80 mm'})`}
                     >
                       <Printer className="w-4 h-4" />
@@ -1764,7 +1764,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                       type="button"
                       onClick={() => void handleTranslateOrderQuote(activeOrder)}
                       disabled={aiQuoteBusy}
-                      className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg border border-[#0056ab]/30 bg-[#EAF2FD] text-[11px] font-bold text-[#0056ab] hover:bg-[#dfe8ff] cursor-pointer disabled:opacity-60"
+                      className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg border border-[var(--accent)]/30 bg-[var(--accent-soft)] text-[11px] font-bold text-[var(--accent)] hover:bg-[var(--accent-soft-hover)] cursor-pointer disabled:opacity-60"
                       title="Traduzir termos técnicos do orçamento para linguagem simples de WhatsApp (IA)"
                     >
                       {aiQuoteBusy ? (
@@ -1780,7 +1780,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                       href={buildOrderWhatsappUrl(activeOrder)}
                       target="_blank"
                       rel="noreferrer"
-                      className="p-2 rounded-lg border border-[#D9E0EC] text-[#16A34A] hover:bg-[#DCFCE7]"
+                      className="p-2 rounded-lg border border-[var(--line)] text-[var(--ok)] hover:bg-[var(--ok-soft)]"
                       title="Enviar orçamento/OS padrão no WhatsApp"
                     >
                       <MessageCircle className="w-4 h-4" />
@@ -1790,15 +1790,15 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 
                 {/* Tradutor de Orçamento para Linguagem do Cliente (WhatsApp IA) */}
                 {(aiQuoteError || aiQuoteText) && (
-                  <div className="rounded-xl bg-[#F3F6FB] border border-[#0056ab]/30 p-3.5 space-y-2.5 text-xs">
+                  <div className="rounded-xl bg-[var(--bg-soft)] border border-[var(--accent)]/30 p-3.5 space-y-2.5 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="inline-flex items-center gap-1.5 font-bold text-[#0056ab]">
+                        <span className="inline-flex items-center gap-1.5 font-bold text-[var(--accent)]">
                           <Sparkles className="w-3.5 h-3.5" />
                           <span>Tradutor de Orçamento p/ Cliente</span>
                         </span>
                         {aiQuoteMeta?.sourceMode === 'local_fallback' && (
-                          <span className="px-2 py-0.5 rounded bg-[#FFF7E6] border border-[#D97706]/30 text-[10px] font-semibold text-[#92400E]">
+                          <span className="px-2 py-0.5 rounded bg-[var(--warn-soft)] border border-[var(--warn)]/30 text-[10px] font-semibold text-[var(--warn)]">
                             Gerado localmente (servidores Gemini ocupados no momento)
                           </span>
                         )}
@@ -1810,14 +1810,14 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                           setAiQuoteMeta(null);
                           setAiQuoteError('');
                         }}
-                        className="text-[11px] text-[#727784] hover:text-[#091b36] cursor-pointer"
+                        className="text-[11px] text-[var(--muted)] hover:text-[var(--text)] cursor-pointer"
                       >
                         Fechar
                       </button>
                     </div>
                     {aiQuoteError ? (
-                      <div className="rounded-lg bg-[#FFF7E6] border border-[#D97706]/35 px-3 py-2 text-[11px] text-[#92400E] flex items-start gap-1.5">
-                        <AlertTriangle className="w-3.5 h-3.5 text-[#D97706] shrink-0 mt-0.5" />
+                      <div className="rounded-lg bg-[var(--warn-soft)] border border-[var(--warn)]/35 px-3 py-2 text-[11px] text-[var(--warn)] flex items-start gap-1.5">
+                        <AlertTriangle className="w-3.5 h-3.5 text-[var(--warn)] shrink-0 mt-0.5" />
                         <span>{aiQuoteError}</span>
                       </div>
                     ) : (
@@ -1826,10 +1826,10 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                           rows={6}
                           value={aiQuoteText}
                           onChange={(e) => setAiQuoteText(e.target.value)}
-                          className="w-full rounded-lg border border-[#D9E0EC] bg-white px-3 py-2 text-xs text-[#091b36] leading-relaxed focus:outline-none focus:border-[#0056ab]"
+                          className="w-full rounded-lg border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-xs text-[var(--text)] leading-relaxed focus:outline-none focus:border-[var(--accent)]"
                         />
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-[10px] text-[#727784]">
+                          <span className="text-[10px] text-[var(--muted)]">
                             {aiQuoteMeta?.sourceMode === 'local_fallback'
                               ? 'Motor local MicroLab OS · Saudação adicionada localmente.'
                               : aiQuoteMeta?.isFallbackModel && aiQuoteMeta.modelUsed
@@ -1848,12 +1848,12 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                                   // ignore
                                 }
                               }}
-                              className="inline-flex items-center gap-1 rounded-lg border border-[#D9E0EC] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#091b36] hover:bg-[#EAF2FD] cursor-pointer"
+                              className="inline-flex items-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--text)] hover:bg-[var(--accent-soft)] cursor-pointer"
                             >
                               {aiQuoteCopied ? (
-                                <Check className="w-3.5 h-3.5 text-[#16A34A]" />
+                                <Check className="w-3.5 h-3.5 text-[var(--ok)]" />
                               ) : (
-                                <Copy className="w-3.5 h-3.5 text-[#0056ab]" />
+                                <Copy className="w-3.5 h-3.5 text-[var(--accent)]" />
                               )}
                               <span>{aiQuoteCopied ? 'Copiado!' : 'Copiar Mensagem'}</span>
                             </button>
@@ -1864,7 +1864,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                               )}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 rounded-lg bg-[#16A34A] hover:bg-[#15803d] px-3 py-1.5 text-[11px] font-bold text-white"
+                              className="inline-flex items-center gap-1 rounded-lg bg-[var(--ok)] hover:brightness-110 px-3 py-1.5 text-[11px] font-bold text-[var(--ok-fg)]"
                             >
                               <MessageCircle className="w-3.5 h-3.5" />
                               <span>Enviar no WhatsApp</span>
@@ -1878,7 +1878,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 
                 {/* Status Stepper Selector */}
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#727784] mb-1.5">
+                  <label className="block text-[11px] font-semibold text-[var(--muted)] mb-1.5">
                     Atualizar Situação da OS
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
@@ -1889,8 +1889,8 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                         onClick={() => handleInspectorStatusClick(activeOrder, st)}
                         className={`px-2 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer truncate ${
                           activeOrder.status === st
-                            ? 'bg-[#0056ab] border-[#0056ab] text-white'
-                            : 'bg-[#F3F6FB] border-[#D9E0EC] text-[#414752] hover:bg-[#EAF2FD]'
+                            ? 'bg-[var(--accent)] border-[var(--accent)] text-[var(--accent-fg)]'
+                            : 'bg-[var(--bg-soft)] border-[var(--line)] text-[var(--text-soft)] hover:bg-[var(--accent-soft)]'
                         }`}
                       >
                         {st}
@@ -1904,9 +1904,9 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                   activeOrder.pedPrev ||
                   activeOrder.pedForn ||
                   activeOrder.pedRastreio) && (
-                  <div className="rounded-xl bg-[#FFF7E6] border border-[#D97706]/30 p-3 text-xs space-y-1.5">
+                  <div className="rounded-xl bg-[var(--warn-soft)] border border-[var(--warn)]/30 p-3 text-xs space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-bold text-[#091b36]">
+                      <span className="font-bold text-[var(--text)]">
                         Peça sob encomenda {activeOrder.pedChegou ? '· Já chegou ✔' : '· Em trânsito'}
                       </span>
                       {!activeOrder.pedChegou && (
@@ -1925,14 +1925,14 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                               });
                             }
                           }}
-                          className="inline-flex items-center gap-1 rounded-lg bg-[#0056ab] px-2.5 py-1 text-[10px] font-bold text-white hover:bg-[#1b6fd1] cursor-pointer"
+                          className="inline-flex items-center gap-1 rounded-lg bg-[var(--accent)] px-2.5 py-1 text-[10px] font-bold text-[var(--accent-fg)] hover:brightness-110 cursor-pointer"
                         >
                           <PackageCheck className="w-3 h-3" />
                           <span>Chegou</span>
                         </button>
                       )}
                     </div>
-                    <p className="text-[11px] text-[#414752]">
+                    <p className="text-[11px] text-[var(--text-soft)]">
                       {activeOrder.pedForn || 'Fornecedor não informado'}
                       {activeOrder.pedRastreio ? ` · Rastreio: ${activeOrder.pedRastreio}` : ''}
                       {activeOrder.pedPrev ? ` · Prev.: ${formatDateBR(activeOrder.pedPrev)}` : ''}
@@ -1942,19 +1942,19 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 
                 {/* Volatile Session Secret Notice (LGPD: hidden by default, reveal on demand) */}
                 {activeVolatile && (activeVolatile.passcode || activeVolatile.patternNodes?.length) && (
-                  <div className="rounded-xl bg-[#FFF7E6] border border-[#D97706]/30 p-3 text-xs space-y-2">
+                  <div className="rounded-xl bg-[var(--warn-soft)] border border-[var(--warn)]/30 p-3 text-xs space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 text-[#091b36]">
-                        <Lock className="w-4 h-4 text-[#D97706] shrink-0" />
+                      <div className="flex items-center gap-2 text-[var(--text)]">
+                        <Lock className="w-4 h-4 text-[var(--warn)] shrink-0" />
                         <span className="font-semibold">
                           Credencial em RAM (LGPD) ·{' '}
-                          <span className="text-[#D97706] font-normal">Não persistida</span>
+                          <span className="text-[var(--warn)] font-normal">Não persistida</span>
                         </span>
                       </div>
                       <button
                         type="button"
                         onClick={() => setShowVolatileSecret((v) => !v)}
-                        className="inline-flex items-center gap-1 rounded-lg bg-white border border-[#D97706]/40 px-2.5 py-1 text-[11px] font-bold text-[#091b36] hover:bg-[#FFFBEB] cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-lg bg-[var(--card)] border border-[var(--warn)]/40 px-2.5 py-1 text-[11px] font-bold text-[var(--text)] hover:bg-[var(--bg-soft)] cursor-pointer"
                       >
                         {showVolatileSecret ? (
                           <>
@@ -1971,10 +1971,10 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                     </div>
 
                     {showVolatileSecret ? (
-                      <div className="flex flex-wrap items-center gap-3 pt-1 border-t border-[#D97706]/20">
+                      <div className="flex flex-wrap items-center gap-3 pt-1 border-t border-[var(--warn)]/20">
                         {activeVolatile.passcode && (
-                          <div className="text-xs text-[#091b36]">
-                            <span className="text-[10px] uppercase text-[#727784] block">PIN / Senha</span>
+                          <div className="text-xs text-[var(--text)]">
+                            <span className="text-[10px] uppercase text-[var(--muted)] block">PIN / Senha</span>
                             <strong className="font-mono">{activeVolatile.passcode}</strong>
                           </div>
                         )}
@@ -1982,10 +1982,10 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                           <div className="flex items-center gap-2.5">
                             <AndroidPatternMiniSvg nodes={activeVolatile.patternNodes} size={52} />
                             <div>
-                              <span className="text-[10px] uppercase text-[#727784] block">
+                              <span className="text-[10px] uppercase text-[var(--muted)] block">
                                 Padrão 3×3
                               </span>
-                              <strong className="font-mono text-[#091b36]">
+                              <strong className="font-mono text-[var(--text)]">
                                 {activeVolatile.patternNodes.join('→')}
                               </strong>
                             </div>
@@ -1993,7 +1993,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                         ) : null}
                       </div>
                     ) : (
-                      <p className="text-[11px] text-[#727784]">
+                      <p className="text-[11px] text-[var(--muted)]">
                         Oculta por privacidade na bancada. Clique em Revelar para visualizar PIN/padrão desta sessão.
                       </p>
                     )}
@@ -2001,10 +2001,10 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                 )}
 
                 {/* Technical Laudo & Triagem */}
-                <div className="rounded-xl bg-[#F3F6FB] p-3.5 border border-[#D9E0EC] space-y-2">
+                <div className="rounded-xl bg-[var(--bg-soft)] p-3.5 border border-[var(--line)] space-y-2">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#091b36]">
-                      <Wrench className="w-3.5 h-3.5 text-[#0056ab]" />
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--text)]">
+                      <Wrench className="w-3.5 h-3.5 text-[var(--accent)]" />
                       <span>Laudo Técnico &amp; Triagem</span>
                     </div>
                     {resolveOrderDeviceCategory(activeOrder) !== 'notebook' &&
@@ -2012,10 +2012,10 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                       <span
                         className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
                           activeOrder.triage.imeiSt === 'impedido'
-                            ? 'bg-[#FEE2E2] text-[#DC2626]'
+                            ? 'bg-[var(--err-soft)] text-[var(--err)]'
                             : activeOrder.triage.imeiSt === 'suspeito'
-                            ? 'bg-[#FFF7E6] text-[#D97706]'
-                            : 'bg-[#DCFCE7] text-[#16A34A]'
+                            ? 'bg-[var(--warn-soft)] text-[var(--warn)]'
+                            : 'bg-[var(--ok-soft)] text-[var(--ok)]'
                         }`}
                       >
                         IMEI {activeOrder.triage.imeiSt}
@@ -2023,11 +2023,11 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                     )}
                   </div>
                   {/* Queixa Principal destacada no topo */}
-                  <div className="rounded-xl bg-white border border-[#D9E0EC] px-3 py-2">
-                    <span className="block text-[10px] font-bold uppercase tracking-wide text-[#727784] mb-0.5">
+                  <div className="rounded-xl bg-[var(--card)] border border-[var(--line)] px-3 py-2">
+                    <span className="block text-[10px] font-bold uppercase tracking-wide text-[var(--muted)] mb-0.5">
                       Queixa Principal (Relato do Cliente)
                     </span>
-                    <p className="text-xs font-semibold text-[#091b36] leading-relaxed">
+                    <p className="text-xs font-semibold text-[var(--text)] leading-relaxed">
                       {activeOrder.issue}
                     </p>
                   </div>
@@ -2038,7 +2038,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                     return (
                       <div className="space-y-2">
                         {noteBlocks.length === 0 ? (
-                          <div className="rounded-xl bg-slate-50/90 border border-dashed border-slate-200/80 p-3 text-[11px] text-[#727784]">
+                          <div className="rounded-xl bg-[var(--card)]/70 border border-dashed border-[var(--line)] p-3 text-[11px] text-[var(--muted)]">
                             Nenhum comentário técnico registrado ainda. Use o campo abaixo para adicionar apontamentos de bancada.
                           </div>
                         ) : (
@@ -2052,7 +2052,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                             return (
                               <div
                                 key={entry.id}
-                                className="rounded-xl bg-slate-50/90 border border-slate-200/80 p-3 space-y-1.5"
+                                className="rounded-xl bg-[var(--card)]/70 border border-[var(--line)] p-3 space-y-1.5"
                               >
                                 <div className="flex items-center justify-between gap-2">
                                   <div className="flex flex-wrap items-center gap-1.5 min-w-0">
@@ -2062,14 +2062,14 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                                       {tagMeta.label}
                                     </span>
                                     {entry.author && (
-                                      <span className="text-[10px] font-medium text-[#727784] truncate">
+                                      <span className="text-[10px] font-medium text-[var(--muted)] truncate">
                                         {entry.author}
                                       </span>
                                     )}
                                   </div>
                                   <div className="flex items-center gap-1 shrink-0">
                                     {formattedDt && (
-                                      <span className="text-[10px] font-mono text-slate-400 tabular-nums mr-1">
+                                      <span className="text-[10px] font-mono text-[var(--muted)] tabular-nums mr-1">
                                         {formattedDt}
                                       </span>
                                     )}
@@ -2087,14 +2087,14 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                                               void triggerAutoPublicSync(updated);
                                             }
                                           }}
-                                          className="px-2 py-0.5 rounded bg-[#DC2626] text-white text-[10px] font-bold cursor-pointer"
+                                          className="px-2 py-0.5 rounded bg-[var(--err)] text-[var(--err-fg)] text-[10px] font-bold cursor-pointer"
                                         >
                                           Confirmar
                                         </button>
                                         <button
                                           type="button"
                                           onClick={() => setConfirmDeleteNoteId(null)}
-                                          className="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[#414752] text-[10px] cursor-pointer"
+                                          className="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--line)] text-[var(--text-soft)] text-[10px] cursor-pointer"
                                         >
                                           Cancelar
                                         </button>
@@ -2109,7 +2109,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                                             setEditingNoteTag(tagKey);
                                             setConfirmDeleteNoteId(null);
                                           }}
-                                          className="p-1 rounded text-[#727784] hover:text-[#0056ab] hover:bg-white cursor-pointer"
+                                          className="p-1 rounded text-[var(--muted)] hover:text-[var(--accent)] hover:bg-[var(--card)] cursor-pointer"
                                           title="Editar comentário"
                                         >
                                           <Edit3 className="w-3 h-3" />
@@ -2120,7 +2120,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                                             setConfirmDeleteNoteId(entry.id);
                                             setEditingNoteId(null);
                                           }}
-                                          className="p-1 rounded text-[#727784] hover:text-[#DC2626] hover:bg-[#FEE2E2]/50 cursor-pointer"
+                                          className="p-1 rounded text-[var(--muted)] hover:text-[var(--err)] hover:bg-[var(--err-soft)] cursor-pointer"
                                           title="Excluir comentário"
                                         >
                                           <Trash2 className="w-3 h-3" />
@@ -2136,7 +2136,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                                       rows={2}
                                       value={editingNoteText}
                                       onChange={(e) => setEditingNoteText(e.target.value)}
-                                      className="w-full rounded-lg border border-[#D9E0EC] bg-white px-2.5 py-1.5 text-xs text-[#091b36]"
+                                      className="w-full rounded-lg border border-[var(--line)] bg-[var(--bg-soft)] px-2.5 py-1.5 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                                     />
                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                       <select
@@ -2144,7 +2144,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                                         onChange={(e) =>
                                           setEditingNoteTag(e.target.value as OrderNoteTag)
                                         }
-                                        className="rounded-lg border border-[#D9E0EC] bg-white px-2 py-1 text-[11px] font-semibold text-[#414752]"
+                                        className="rounded-lg border border-[var(--line)] bg-[var(--bg-soft)] px-2 py-1 text-[11px] font-semibold text-[var(--text-soft)] focus:outline-none focus:border-[var(--accent)]"
                                       >
                                         {(Object.keys(ORDER_NOTE_TAG_META) as OrderNoteTag[]).map(
                                           (k) => (
@@ -2161,7 +2161,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                                             setEditingNoteId(null);
                                             setEditingNoteText('');
                                           }}
-                                          className="px-2.5 py-1 rounded-lg border border-[#D9E0EC] bg-white text-[11px] font-semibold text-[#414752] cursor-pointer"
+                                          className="px-2.5 py-1 rounded-lg border border-[var(--line)] bg-[var(--card)] text-[11px] font-semibold text-[var(--text-soft)] cursor-pointer"
                                         >
                                           Cancelar
                                         </button>
@@ -2181,7 +2181,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                                               void triggerAutoPublicSync(updated);
                                             }
                                           }}
-                                          className="px-2.5 py-1 rounded-lg bg-[#0056ab] text-white text-[11px] font-bold hover:bg-[#1b6fd1] cursor-pointer disabled:opacity-50"
+                                          className="px-2.5 py-1 rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] text-[11px] font-bold hover:brightness-110 cursor-pointer disabled:opacity-50"
                                         >
                                           Salvar
                                         </button>
@@ -2189,7 +2189,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                                     </div>
                                   </div>
                                 ) : (
-                                  <p className="text-xs text-[#414752] leading-relaxed whitespace-pre-line">
+                                  <p className="text-xs text-[var(--text-soft)] leading-relaxed whitespace-pre-line">
                                     {entry.text}
                                   </p>
                                 )}
@@ -2215,7 +2215,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                               void triggerAutoPublicSync(updated);
                             }
                           }}
-                          className="rounded-xl bg-white border border-[#D9E0EC] p-2 space-y-2"
+                          className="rounded-xl bg-[var(--card)] border border-[var(--line)] p-2 space-y-2"
                         >
                           <div className="flex flex-col sm:flex-row gap-1.5">
                             <input
@@ -2223,14 +2223,14 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                               value={newNoteText}
                               onChange={(e) => setNewNoteText(e.target.value)}
                               placeholder="+ Adicionar comentário técnico..."
-                              className="flex-1 rounded-lg border border-[#D9E0EC] bg-[#F3F6FB] px-2.5 py-1.5 text-xs text-[#091b36]"
+                              className="flex-1 rounded-lg border border-[var(--line)] bg-[var(--bg-soft)] px-2.5 py-1.5 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
                             />
                             <div className="flex items-center gap-1.5 shrink-0">
                               <select
                                 value={newNoteTag}
                                 onChange={(e) => setNewNoteTag(e.target.value as OrderNoteTag)}
                                 aria-label="Categoria do comentário"
-                                className="rounded-lg border border-[#D9E0EC] bg-[#F3F6FB] px-2 py-1.5 text-[11px] font-semibold text-[#414752]"
+                                className="rounded-lg border border-[var(--line)] bg-[var(--bg-soft)] px-2 py-1.5 text-[11px] font-semibold text-[var(--text-soft)] focus:outline-none focus:border-[var(--accent)]"
                               >
                                 {(Object.keys(ORDER_NOTE_TAG_META) as OrderNoteTag[]).map((k) => (
                                   <option key={k} value={k}>
@@ -2241,7 +2241,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                               <button
                                 type="submit"
                                 disabled={!newNoteText.trim()}
-                                className="inline-flex items-center gap-1 rounded-lg bg-[#0056ab] hover:bg-[#1b6fd1] text-white px-2.5 py-1.5 text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                                className="inline-flex items-center gap-1 rounded-lg bg-[var(--accent)] hover:brightness-110 text-[var(--accent-fg)] px-2.5 py-1.5 text-[11px] font-bold cursor-pointer disabled:opacity-50"
                               >
                                 <Plus className="w-3.5 h-3.5" />
                                 <span>Adicionar</span>
@@ -2252,7 +2252,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                       </div>
                     );
                   })()}
-                  <div className="pt-1.5 grid grid-cols-2 gap-1.5 text-[11px] text-[#414752]">
+                  <div className="pt-1.5 grid grid-cols-2 gap-1.5 text-[11px] text-[var(--text-soft)]">
                     <div>
                       {resolveOrderDeviceCategory(activeOrder) === 'notebook'
                         ? 'S/N (Serial):'
@@ -2277,49 +2277,49 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                     </div>
                   </div>
                   {activeOrder.triage?.bat && (
-                    <div className="rounded-lg bg-[#FEE2E2] text-[#DC2626] px-2.5 py-1.5 text-[10px] font-bold">
+                    <div className="rounded-lg bg-[var(--err-soft)] text-[var(--err)] px-2.5 py-1.5 text-[10px] font-bold">
                       Bateria inchada: PROIBIDO choque 5,2V ou espátula metálica.
                     </div>
                   )}
                   {activeOrder.triage?.oxi && (
-                    <div className="rounded-lg bg-[#FFF7E6] text-[#D97706] px-2.5 py-1.5 text-[10px] font-bold">
+                    <div className="rounded-lg bg-[var(--warn-soft)] text-[var(--warn)] px-2.5 py-1.5 text-[10px] font-bold">
                       Oxidação: remover periféricos e isolar microfones antes da cuba ultrassônica.
                     </div>
                   )}
 
-                  <div className="pt-1 border-t border-[#D9E0EC] space-y-2">
+                  <div className="pt-1 border-t border-[var(--line)] space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <button
                         type="button"
                         onClick={() => void handleRunOrderCopilot(activeOrder)}
                         disabled={aiCopilotBusy}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#0056ab]/35 bg-white hover:bg-[#EAF2FD] text-[#0056ab] px-2.5 py-1.5 text-[11px] font-bold cursor-pointer disabled:opacity-60"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--accent)]/35 bg-[var(--card)] hover:bg-[var(--accent-soft)] text-[var(--accent)] px-2.5 py-1.5 text-[11px] font-bold cursor-pointer disabled:opacity-60"
                       >
                         {aiCopilotBusy ? (
                           <Loader2 className="w-3.5 h-3.5 animate-spin" />
                         ) : typeof navigator !== 'undefined' && navigator.onLine === false ? (
-                          <WifiOff className="w-3.5 h-3.5 text-[#D97706]" />
+                          <WifiOff className="w-3.5 h-3.5 text-[var(--warn)]" />
                         ) : (
                           <Sparkles className="w-3.5 h-3.5" />
                         )}
                         <span>{aiCopilotBusy ? 'Analisando...' : 'Analisar com Copiloto IA'}</span>
                       </button>
-                      <span className="text-[10px] text-[#727784]">
+                      <span className="text-[10px] text-[var(--muted)]">
                         Somente dados técnicos (LGPD)
                       </span>
                     </div>
 
                     {aiCopilotError && (
-                      <div className="rounded-lg bg-[#FFF7E6] border border-[#D97706]/35 px-2.5 py-2 text-[11px] text-[#92400E] flex items-start gap-1.5">
-                        <AlertTriangle className="w-3.5 h-3.5 text-[#D97706] shrink-0 mt-0.5" />
+                      <div className="rounded-lg bg-[var(--warn-soft)] border border-[var(--warn)]/35 px-2.5 py-2 text-[11px] text-[var(--warn)] flex items-start gap-1.5">
+                        <AlertTriangle className="w-3.5 h-3.5 text-[var(--warn)] shrink-0 mt-0.5" />
                         <span>{aiCopilotError}</span>
                       </div>
                     )}
 
                     {aiCopilotResult && (
-                      <div className="rounded-lg bg-white border border-[#0056ab]/25 p-3 space-y-2 text-[11px]">
+                      <div className="rounded-lg bg-[var(--card)] border border-[var(--accent)]/25 p-3 space-y-2 text-[11px]">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-bold text-[#0056ab] inline-flex items-center gap-1">
+                          <span className="font-bold text-[var(--accent)] inline-flex items-center gap-1">
                             <Sparkles className="w-3.5 h-3.5" />
                             <span>
                               {aiCopilotResult.sourceMode === 'local_fallback'
@@ -2346,7 +2346,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                                   void triggerAutoPublicSync(updated);
                                 }
                               }}
-                              className="rounded-md bg-[#0056ab] text-white px-2 py-1 text-[10px] font-bold hover:bg-[#1b6fd1] cursor-pointer"
+                              className="rounded-md bg-[var(--accent)] text-[var(--accent-fg)] px-2 py-1 text-[10px] font-bold hover:brightness-110 cursor-pointer"
                             >
                               {aiCopilotAppended ? 'Anexado à OS ✔' : 'Anexar às Observações'}
                             </button>
@@ -2354,7 +2354,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                         </div>
 
                         {aiCopilotResult.alertasSeguranca.length > 0 && (
-                          <div className="rounded bg-[#FEE2E2] px-2 py-1.5 text-[10px] text-[#991B1B] space-y-0.5">
+                          <div className="rounded bg-[var(--err-soft)] px-2 py-1.5 text-[10px] text-[var(--err)] space-y-0.5">
                             <strong className="block">Alertas de Segurança:</strong>
                             <ul className="list-disc list-inside">
                               {aiCopilotResult.alertasSeguranca.map((a, idx) => (
@@ -2366,8 +2366,8 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 
                         {aiCopilotResult.hipotesesPrincipais.length > 0 && (
                           <div>
-                            <strong className="text-[#091b36] block">Hipóteses principais:</strong>
-                            <ul className="list-disc list-inside text-[#414752] space-y-0.5">
+                            <strong className="text-[var(--text)] block">Hipóteses principais:</strong>
+                            <ul className="list-disc list-inside text-[var(--text-soft)] space-y-0.5">
                               {aiCopilotResult.hipotesesPrincipais.map((h, idx) => (
                                 <li key={idx}>{h}</li>
                               ))}
@@ -2377,8 +2377,8 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 
                         {aiCopilotResult.pontosMedicao.length > 0 && (
                           <div>
-                            <strong className="text-[#091b36] block">Pontos de medição sugeridos:</strong>
-                            <ul className="list-disc list-inside text-[#414752] space-y-0.5">
+                            <strong className="text-[var(--text)] block">Pontos de medição sugeridos:</strong>
+                            <ul className="list-disc list-inside text-[var(--text-soft)] space-y-0.5">
                               {aiCopilotResult.pontosMedicao.map((m, idx) => (
                                 <li key={idx}>{m}</li>
                               ))}
@@ -2388,7 +2388,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 
                         {(aiCopilotResult.sourceMode === 'local_fallback' ||
                           (aiCopilotResult.isFallbackModel && aiCopilotResult.modelUsed)) && (
-                          <div className="text-[10px] text-[#727784] pt-1 border-t border-[#D9E0EC]/70">
+                          <div className="text-[10px] text-[var(--muted)] pt-1 border-t border-[var(--line)]">
                             {aiCopilotResult.sourceMode === 'local_fallback'
                               ? 'Gerado localmente · Apostila + Histórico do modelo + Fonte ZK-SK150C (servidores Gemini ocupados)'
                               : `Respondido via modelo alternativo: ${aiCopilotResult.modelUsed}`}
@@ -2409,20 +2409,20 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                     activeOrder.clientAcceptanceType ||
                     (clientSig || activeOrder.hasClientSignature ? 'screen_signature' : 'printed');
                   return (
-                    <div className="rounded-xl bg-[#F3F6FB] p-3.5 border border-[#D9E0EC] space-y-2.5">
-                      <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs font-bold text-[#091b36]">
+                    <div className="rounded-xl bg-[var(--bg-soft)] p-3.5 border border-[var(--line)] space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs font-bold text-[var(--text)]">
                         <span>Evidências &amp; Aceite do Cliente</span>
                         {acceptanceType === 'digital_channel' ? (
-                          <span className="px-2 py-0.5 rounded bg-[#EAF2FD] text-[#0056ab] text-[10px] font-bold">
+                          <span className="px-2 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent)] text-[10px] font-bold">
                             Aceite via {activeOrder.clientAcceptanceChannel || 'WhatsApp'}
                             {activeOrder.clientAcceptanceAt ? ` · ${activeOrder.clientAcceptanceAt}` : ''}
                           </span>
                         ) : acceptanceType === 'screen_signature' && (clientSig || activeOrder.hasClientSignature) ? (
-                          <span className="px-2 py-0.5 rounded bg-[#DCFCE7] text-[#16A34A] text-[10px] font-bold">
+                          <span className="px-2 py-0.5 rounded bg-[var(--ok-soft)] text-[var(--ok)] text-[10px] font-bold">
                             Assinatura digital na tela
                           </span>
                         ) : (
-                          <span className="px-2 py-0.5 rounded bg-white border border-[#D9E0EC] text-[#414752] text-[10px] font-semibold">
+                          <span className="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--line)] text-[var(--text-soft)] text-[10px] font-semibold">
                             Assinar na via impressa (balcão)
                           </span>
                         )}
@@ -2441,14 +2441,14 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                             .map(([slot, label]) => (
                               <div
                                 key={slot}
-                                className="rounded-lg bg-white border border-[#D9E0EC] p-1.5 text-center space-y-1"
+                                className="rounded-lg bg-[var(--card)] border border-[var(--line)] p-1.5 text-center space-y-1"
                               >
                                 <img
                                   src={activeOrderMedia.photos[slot]}
                                   alt={label}
-                                  className="w-full h-16 object-cover rounded border border-[#D9E0EC]"
+                                  className="w-full h-16 object-cover rounded border border-[var(--line)]"
                                 />
-                                <span className="block text-[10px] font-medium text-[#414752] truncate">
+                                <span className="block text-[10px] font-medium text-[var(--text-soft)] truncate">
                                   {label}
                                 </span>
                               </div>
@@ -2456,7 +2456,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                         </div>
                       )}
                       {acceptanceType === 'screen_signature' && clientSig && (
-                        <div className="rounded-lg bg-white border border-[#D9E0EC] p-2">
+                        <div className="rounded-lg bg-white border border-[var(--line)] p-2">
                           <span className="block text-[10px] text-[#727784] mb-1">
                             Assinatura digital coletada:
                           </span>
@@ -2469,17 +2469,17 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                       )}
 
                       {/* Link Público de Acompanhamento & Aceite Digital */}
-                      <div className="rounded-lg bg-white border border-[#D9E0EC] p-2.5 space-y-2">
+                      <div className="rounded-lg bg-[var(--card)] border border-[var(--line)] p-2.5 space-y-2">
                         <div className="flex flex-wrap items-center justify-between gap-1.5">
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#091b36]">
-                            <Link2 className="w-3.5 h-3.5 text-[#0056ab]" />
+                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--text)]">
+                            <Link2 className="w-3.5 h-3.5 text-[var(--accent)]" />
                             <span>Link Público de Aceite Digital</span>
                           </span>
                           <button
                             type="button"
                             disabled={publicLinkBusy}
                             onClick={() => void handleGeneratePublicLink(activeOrder)}
-                            className="inline-flex items-center gap-1 rounded-lg bg-[#0056ab] px-2.5 py-1 text-[10px] font-bold text-white hover:bg-[#1b6fd1] cursor-pointer disabled:opacity-50"
+                            className="inline-flex items-center gap-1 rounded-lg bg-[var(--accent)] px-2.5 py-1 text-[10px] font-bold text-[var(--accent-fg)] hover:brightness-110 cursor-pointer disabled:opacity-50"
                           >
                             <Link2 className="w-3 h-3" />
                             <span>
@@ -2493,8 +2493,8 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                         </div>
 
                         {activeOrder.publicAcceptanceStatus === 'accepted' && (
-                          <div className="rounded-lg bg-[#DCFCE7] border border-[#16A34A]/30 p-2 text-[10px] text-[#091b36] space-y-0.5">
-                            <div className="font-bold text-[#16A34A] flex items-center gap-1">
+                          <div className="rounded-lg bg-[var(--ok-soft)] border border-[var(--ok)]/30 p-2 text-[10px] text-[var(--text)] space-y-0.5">
+                            <div className="font-bold text-[var(--ok)] flex items-center gap-1">
                               <ShieldCheck className="w-3.5 h-3.5" />
                               <span>Selo de Aceite Digital Verificado</span>
                             </div>
@@ -2519,7 +2519,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                                 type="text"
                                 readOnly
                                 value={activeOrder.publicAcceptanceUrl}
-                                className="flex-1 rounded-md border border-[#D9E0EC] bg-[#F3F6FB] px-2 py-1 text-[10px] font-mono text-[#414752] truncate"
+                                className="flex-1 rounded-md border border-[var(--line)] bg-[var(--bg-soft)] px-2 py-1 text-[10px] font-mono text-[var(--text-soft)] truncate"
                               />
                               <button
                                 type="button"
@@ -2534,10 +2534,10 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                                     // ignore
                                   }
                                 }}
-                                className="inline-flex items-center gap-1 rounded-md border border-[#D9E0EC] bg-[#F3F6FB] px-2 py-1 text-[10px] font-semibold text-[#0056ab] cursor-pointer"
+                                className="inline-flex items-center gap-1 rounded-md border border-[var(--line)] bg-[var(--bg-soft)] px-2 py-1 text-[10px] font-semibold text-[var(--accent)] cursor-pointer"
                               >
                                 {copiedPublicUrl ? (
-                                  <Check className="w-3 h-3 text-[#16A34A]" />
+                                  <Check className="w-3 h-3 text-[var(--ok)]" />
                                 ) : (
                                   <Copy className="w-3 h-3" />
                                 )}
@@ -2553,7 +2553,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                                 )}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 rounded-md bg-[#DCFCE7] px-2 py-1 text-[10px] font-bold text-[#16A34A] hover:bg-[#bbf7d0]"
+                                className="inline-flex items-center gap-1 rounded-md bg-[var(--ok-soft)] px-2 py-1 text-[10px] font-bold text-[var(--ok)] hover:brightness-95"
                               >
                                 <MessageCircle className="w-3 h-3" />
                                 <span>Enviar no WhatsApp</span>
@@ -2562,7 +2562,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                                 href={activeOrder.publicAcceptanceUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 rounded-md border border-[#D9E0EC] bg-[#F3F6FB] px-2 py-1 text-[10px] font-semibold text-[#414752] hover:bg-[#EAF2FD]"
+                                className="inline-flex items-center gap-1 rounded-md border border-[var(--line)] bg-[var(--bg-soft)] px-2 py-1 text-[10px] font-semibold text-[var(--text-soft)] hover:bg-[var(--accent-soft)]"
                               >
                                 <ExternalLink className="w-3 h-3" />
                                 <span>Abrir Link</span>
@@ -2571,7 +2571,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                                 type="button"
                                 disabled={publicLinkChecking}
                                 onClick={() => void reconcilePublicAcceptance(activeOrder, false)}
-                                className="inline-flex items-center gap-1 rounded-md border border-[#D9E0EC] bg-[#F3F6FB] px-2 py-1 text-[10px] font-semibold text-[#0056ab] hover:bg-[#EAF2FD] cursor-pointer disabled:opacity-50"
+                                className="inline-flex items-center gap-1 rounded-md border border-[var(--line)] bg-[var(--bg-soft)] px-2 py-1 text-[10px] font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)] cursor-pointer disabled:opacity-50"
                               >
                                 <RefreshCw
                                   className={`w-3 h-3 ${publicLinkChecking ? 'animate-spin' : ''}`}
@@ -2581,7 +2581,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                               <button
                                 type="button"
                                 onClick={() => void triggerAutoPublicSync(activeOrder, true)}
-                                className="inline-flex items-center gap-1 rounded-md border border-[#D9E0EC] bg-[#F3F6FB] px-2 py-1 text-[10px] font-semibold text-[#414752] hover:bg-[#EAF2FD] cursor-pointer"
+                                className="inline-flex items-center gap-1 rounded-md border border-[var(--line)] bg-[var(--bg-soft)] px-2 py-1 text-[10px] font-semibold text-[var(--text-soft)] hover:bg-[var(--accent-soft)] cursor-pointer"
                                 title="Atualizar status, laudo, previsão e fotos na página do cliente"
                               >
                                 <RefreshCw className="w-3 h-3" />
@@ -2592,12 +2592,12 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                         )}
 
                         {publicLinkError && (
-                          <div className="rounded-md bg-[#FEE2E2] px-2 py-1 text-[10px] font-medium text-[#DC2626]">
+                          <div className="rounded-md bg-[var(--err-soft)] px-2 py-1 text-[10px] font-medium text-[var(--err)]">
                             {publicLinkError}
                           </div>
                         )}
                         {publicLinkFeedback && (
-                          <div className="rounded-md bg-[#EAF2FD] px-2 py-1 text-[10px] font-medium text-[#0056ab]">
+                          <div className="rounded-md bg-[var(--accent-soft)] px-2 py-1 text-[10px] font-medium text-[var(--accent)]">
                             {publicLinkFeedback}
                           </div>
                         )}
@@ -2767,22 +2767,22 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 
                 {/* Laudos do Assistente de Defeitos (laudos v17) */}
                 {Array.isArray(activeOrder.laudos) && activeOrder.laudos.length > 0 && (
-                  <div className="rounded-xl bg-[#F3F6FB] p-3.5 border border-[#D9E0EC] space-y-2">
-                    <div className="flex items-center justify-between text-[11px] text-[#091b36] font-bold">
+                  <div className="rounded-xl bg-[var(--bg-soft)] p-3.5 border border-[var(--line)] space-y-2">
+                    <div className="flex items-center justify-between text-[11px] text-[var(--text)] font-bold">
                       <span className="inline-flex items-center gap-1">
-                        <Wrench className="w-3.5 h-3.5 text-[#0056ab]" /> Laudos de Diagnóstico ({activeOrder.laudos.length})
+                        <Wrench className="w-3.5 h-3.5 text-[var(--accent)]" /> Laudos de Diagnóstico ({activeOrder.laudos.length})
                       </span>
                     </div>
                     <div className="space-y-2">
                       {activeOrder.laudos.map((l) => (
                         <div
                           key={l.id}
-                          className="rounded-lg bg-white border border-[#D9E0EC] p-2.5 text-[11px] space-y-1.5"
+                          className="rounded-lg bg-[var(--card)] border border-[var(--line)] p-2.5 text-[11px] space-y-1.5"
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
-                              <p className="font-bold text-[#091b36] truncate">{l.defeito}</p>
-                              <p className="text-[10px] text-[#727784]">{l.data}</p>
+                              <p className="font-bold text-[var(--text)] truncate">{l.defeito}</p>
+                              <p className="text-[10px] text-[var(--muted)]">{l.data}</p>
                             </div>
                             {confirmDeleteReportId === l.id ? (
                               <div className="flex items-center gap-1 shrink-0">
@@ -2792,14 +2792,14 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                                     deleteOrderDiagnosticReport(activeOrder.id, l.id);
                                     setConfirmDeleteReportId(null);
                                   }}
-                                  className="px-2 py-0.5 rounded bg-[#DC2626] text-white text-[10px] font-bold cursor-pointer"
+                                  className="px-2 py-0.5 rounded bg-[var(--err)] text-[var(--err-fg)] text-[10px] font-bold cursor-pointer"
                                 >
                                   Confirmar
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => setConfirmDeleteReportId(null)}
-                                  className="px-1.5 py-0.5 rounded bg-[#F3F6FB] text-[#414752] text-[10px] cursor-pointer"
+                                  className="px-1.5 py-0.5 rounded bg-[var(--bg-soft)] text-[var(--text-soft)] text-[10px] cursor-pointer"
                                 >
                                   Cancelar
                                 </button>
@@ -2808,7 +2808,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteReportId(l.id)}
-                                className="p-1 rounded text-[#727784] hover:text-[#DC2626] hover:bg-[#FEE2E2]/50 cursor-pointer shrink-0"
+                                className="p-1 rounded text-[var(--muted)] hover:text-[var(--err)] hover:bg-[var(--err-soft)] cursor-pointer shrink-0"
                                 title="Excluir laudo"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -2816,16 +2816,16 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                             )}
                           </div>
                           {l.passos && l.passos.length > 0 && (
-                            <ul className="space-y-0.5 text-[10px] text-[#414752]">
+                            <ul className="space-y-0.5 text-[10px] text-[var(--text-soft)]">
                               {l.passos.map((et, idx) => (
                                 <li key={idx} className="flex items-start gap-1.5">
                                   <span
                                     className={`font-bold shrink-0 ${
                                       et.r === 'ok'
-                                        ? 'text-[#16A34A]'
+                                        ? 'text-[var(--ok)]'
                                         : et.r === 'falha'
-                                        ? 'text-[#DC2626]'
-                                        : 'text-[#727784]'
+                                        ? 'text-[var(--err)]'
+                                        : 'text-[var(--muted)]'
                                     }`}
                                   >
                                     {et.r === 'ok' ? '✔' : et.r === 'falha' ? '✖' : '○'}
@@ -2836,7 +2836,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                             </ul>
                           )}
                           {l.obs && (
-                            <p className="text-[10px] text-[#414752] bg-[#F3F6FB] rounded px-2 py-1">
+                            <p className="text-[10px] text-[var(--text-soft)] bg-[var(--bg-soft)] rounded px-2 py-1">
                               <strong>Obs.:</strong> {l.obs}
                             </p>
                           )}
@@ -2847,22 +2847,22 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                 )}
 
                 {/* Financial Summary & Actions */}
-                <div className="pt-2 border-t border-[#D9E0EC] space-y-2.5">
+                <div className="pt-2 border-t border-[var(--line)] space-y-2.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-[#727784]">Total da OS (Serviço + Itens + Entrega - Desc.)</span>
-                    <span className="text-base font-bold text-[#091b36] tabular-nums">
+                    <span className="text-[var(--muted)]">Total da OS (Serviço + Itens + Entrega - Desc.)</span>
+                    <span className="text-base font-bold text-[var(--text)] tabular-nums">
                       {formatBRL(activeOrderTotal)}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between text-[11px] text-[#414752] tabular-nums">
+                  <div className="flex items-center justify-between text-[11px] text-[var(--text-soft)] tabular-nums">
                     <span>Já pago (sinal + recebimentos): {formatBRL(activeOrderPaid)}</span>
-                    <strong className={activeOrderSaldo > 0.004 ? 'text-[#D97706]' : 'text-[#16A34A]'}>
+                    <strong className={activeOrderSaldo > 0.004 ? 'text-[var(--warn)]' : 'text-[var(--ok)]'}>
                       {activeOrderSaldo > 0.004 ? `Saldo ${formatBRL(activeOrderSaldo)}` : 'Quitado'}
                     </strong>
                   </div>
 
                   {activeOrder.status === 'Entregue' && activeOrderWarrantyUntil && (
-                    <p className="text-[11px] text-[#0056ab] font-medium">
+                    <p className="text-[11px] text-[var(--accent)] font-medium">
                       Garantia válida até <strong>{formatDateBR(activeOrderWarrantyUntil)}</strong>
                     </p>
                   )}
@@ -2876,7 +2876,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                           `OS ${activeOrder.code} - ${activeOrder.device}`
                         )
                       }
-                      className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#EAF2FD] px-3 py-2 text-xs font-semibold text-[#0056ab] hover:bg-[#dce9fc] cursor-pointer whitespace-nowrap"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--accent-soft)] px-3 py-2 text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft-hover)] cursor-pointer whitespace-nowrap"
                     >
                       <QrCode className="w-4 h-4" />
                       <span>Cobrar PIX</span>
@@ -2890,7 +2890,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                           setPaymentAmount(activeOrderSaldo.toFixed(2));
                           setPaymentMethod(state.cfg.formas[0] || 'Pix');
                         }}
-                        className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#16A34A] px-3 py-2 text-xs font-semibold text-white hover:bg-[#15803d] cursor-pointer whitespace-nowrap"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--ok)] px-3 py-2 text-xs font-semibold text-[var(--ok-fg)] hover:brightness-110 cursor-pointer whitespace-nowrap"
                       >
                         <Banknote className="w-4 h-4" />
                         <span>Receber Saldo</span>
@@ -2903,7 +2903,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                         <button
                           type="button"
                           onClick={() => handleOpenReturnWarranty(activeOrder)}
-                          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#0056ab]/30 bg-[#EAF2FD]/60 px-3 py-2 text-xs font-semibold text-[#0056ab] hover:bg-[#EAF2FD] cursor-pointer whitespace-nowrap"
+                          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-3 py-2 text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft-hover)] cursor-pointer whitespace-nowrap"
                         >
                           <RotateCcw className="w-4 h-4" />
                           <span>Retorno Garantia</span>
@@ -2920,7 +2920,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                           const pg = Number(activeOrder.paidAmount) || 0;
                           setCancelRefund(pg > 0 ? pg.toFixed(2) : '0');
                         }}
-                        className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#FFF7E6] border border-[#D97706]/30 px-3 py-2 text-xs font-semibold text-[#D97706] hover:bg-amber-100 cursor-pointer whitespace-nowrap"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--warn-soft)] border border-[var(--warn)]/30 px-3 py-2 text-xs font-semibold text-[var(--warn)] hover:brightness-95 cursor-pointer whitespace-nowrap"
                       >
                         <XCircle className="w-4 h-4" />
                         <span>Marcar Perdido</span>
@@ -2931,7 +2931,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                       <button
                         type="button"
                         onClick={() => handleInspectorStatusClick(activeOrder, 'Cancelado')}
-                        className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#D9E0EC] bg-white px-3 py-2 text-xs font-semibold text-[#414752] hover:bg-[#FEE2E2] hover:text-[#DC2626] cursor-pointer whitespace-nowrap"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-xs font-semibold text-[var(--text-soft)] hover:bg-[var(--err-soft)] hover:text-[var(--err)] cursor-pointer whitespace-nowrap"
                       >
                         <XCircle className="w-4 h-4" />
                         <span>Cancelar OS</span>
@@ -2947,7 +2947,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                           setDeleteAdminPin('');
                           setDeleteError('');
                         }}
-                        className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#DC2626]/30 bg-[#FEE2E2]/50 px-3 py-2 text-xs font-semibold text-[#DC2626] hover:bg-[#FEE2E2] cursor-pointer whitespace-nowrap"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--err)]/30 bg-[var(--err-soft)] px-3 py-2 text-xs font-semibold text-[var(--err)] hover:brightness-95 cursor-pointer whitespace-nowrap"
                       >
                         <Trash2 className="w-4 h-4" />
                         <span>Excluir OS</span>
@@ -2957,7 +2957,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                 </div>
               </>
             ) : (
-              <div className="py-12 text-center text-xs text-[#727784]">
+              <div className="py-12 text-center text-xs text-[var(--muted)]">
                 <Smartphone className="w-8 h-8 mx-auto mb-2 opacity-40" />
                 Selecione uma Ordem de Serviço na tabela para inspecionar o laudo completo.
               </div>
@@ -2968,22 +2968,23 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         {/* MODAL COMPLETO DE OS v17 */}
         {formOpen && form && formPricing && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#091b36]/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto"
+            className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-xs p-3 sm:p-4 overflow-y-auto"
+            style={{ backgroundColor: 'var(--scrim)' }}
             data-modal-open="true"
             onClick={() => setFormOpen(false)}
           >
             <form
               onSubmit={handleOsFormSubmit}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-2xl bg-white p-5 sm:p-6 shadow-2xl border border-[#D9E0EC] space-y-4 my-auto"
+              className="w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-2xl bg-[var(--card)] p-5 sm:p-6 shadow-2xl border border-[var(--line)] space-y-4 my-auto"
             >
-              <div className="flex items-center justify-between border-b border-[#D9E0EC] pb-3 sticky top-0 bg-white z-10">
+              <div className="flex items-center justify-between border-b border-[var(--line)] pb-3 sticky top-0 bg-[var(--card)] z-10">
                 <div>
-                  <h3 className="text-base font-bold text-[#091b36]">
+                  <h3 className="text-base font-bold text-[var(--text)]">
                     {form.editingId ? `Editar OS #${form.editingId}` : 'Nova Ordem de Serviço (Fluxo Completo v17)'}
                   </h3>
                   {form.returnWarrantyFromId && (
-                    <span className="text-[11px] font-semibold text-[#0056ab]">
+                    <span className="text-[11px] font-semibold text-[var(--accent)]">
                       Retorno de garantia vinculado à OS #{form.returnWarrantyFromId}
                     </span>
                   )}
@@ -2991,7 +2992,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setFormOpen(false)}
-                  className="p-1.5 rounded-lg text-[#727784] hover:bg-[#F3F6FB] cursor-pointer"
+                  className="p-1.5 rounded-lg text-[var(--muted)] hover:bg-[var(--bg-soft)] cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -3000,7 +3001,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
               {/* Cliente, Técnico e Situação */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#414752] mb-1">Cliente</label>
+                  <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Cliente</label>
                   <select
                     value={form.clientId}
                     onChange={(e) => {
@@ -3020,7 +3021,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                           : prev
                       );
                     }}
-                    className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs text-[#091b36]"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                   >
                     <option value="">Cliente Avulso / Balcão</option>
                     {state.clients.map((c) => (
@@ -3031,11 +3032,11 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#414752] mb-1">Técnico</label>
+                  <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Técnico</label>
                   <select
                     value={form.technician}
                     onChange={(e) => setForm((p) => (p ? { ...p, technician: e.target.value } : p))}
-                    className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs text-[#091b36]"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                   >
                     {techOptions.map((t) => (
                       <option key={t} value={t}>
@@ -3045,13 +3046,13 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#414752] mb-1">Situação</label>
+                  <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Situação</label>
                   <select
                     value={form.status}
                     onChange={(e) =>
                       setForm((p) => (p ? { ...p, status: e.target.value as OrderStatus } : p))
                     }
-                    className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs font-semibold text-[#091b36]"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-semibold text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                   >
                     {allFilterStatuses.map((s) => (
                       <option key={s} value={s}>
@@ -3064,20 +3065,20 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 
               {!form.clientId && (
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+                  <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                     Nome do Cliente Avulso
                   </label>
                   <input
                     value={form.customClientName}
                     onChange={(e) => setForm((p) => (p ? { ...p, customClientName: e.target.value } : p))}
                     placeholder="Informe o nome se ainda não cadastrou em Clientes"
-                    className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
               )}
 
               {form.status === 'Entregue' && (
-                <div className="rounded-xl bg-[#DCFCE7]/60 border border-[#16A34A]/30 px-3 py-2 text-[11px] text-[#091b36]">
+                <div className="rounded-xl bg-[var(--ok-soft)] border border-[var(--ok)]/30 px-3 py-2 text-[11px] text-[var(--text)]">
                   {(() => {
                     const days = resolveOrderWarrantyDays(
                       form.serviceCatalogId || undefined,
@@ -3097,8 +3098,8 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 
               {/* Histórico compacto do cliente (M4) */}
               {clientHistoryInForm.length > 0 && (
-                <details className="rounded-xl border border-[#D9E0EC] bg-[#F3F6FB]/70 px-3.5 py-2.5">
-                  <summary className="text-xs font-bold text-[#091b36] cursor-pointer">
+                <details className="rounded-xl border border-[var(--line)] bg-[var(--bg-soft)]/70 px-3.5 py-2.5">
+                  <summary className="text-xs font-bold text-[var(--text)] cursor-pointer">
                     Histórico do cliente ({clientHistoryInForm.length}{' '}
                     {clientHistoryInForm.length === 1 ? 'OS anterior' : 'OS anteriores'})
                   </summary>
@@ -3108,23 +3109,23 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                       return (
                         <div
                           key={ho.id}
-                          className="rounded-lg bg-white border border-[#D9E0EC] p-2.5 flex items-center justify-between gap-2 text-xs"
+                          className="rounded-lg bg-[var(--card)] border border-[var(--line)] p-2.5 flex items-center justify-between gap-2 text-xs"
                         >
                           <div className="min-w-0">
-                            <p className="font-bold text-[#091b36] truncate">
+                            <p className="font-bold text-[var(--text)] truncate">
                               {ho.code} · {ho.device}
                             </p>
-                            <p className="text-[11px] text-[#727784] truncate">
+                            <p className="text-[11px] text-[var(--muted)] truncate">
                               {ho.serviceCatalogName || ho.issue}
                             </p>
                           </div>
                           <span
                             className={`px-2 py-0.5 rounded text-[10px] font-bold shrink-0 ${
                               badge.tone === 'ok'
-                                ? 'bg-[#DCFCE7] text-[#16A34A]'
+                                ? 'bg-[var(--ok-soft)] text-[var(--ok)]'
                                 : badge.tone === 'warn'
-                                ? 'bg-[#FFF7E6] text-[#D97706]'
-                                : 'bg-[#F3F6FB] text-[#727784]'
+                                ? 'bg-[var(--warn-soft)] text-[var(--warn)]'
+                                : 'bg-[var(--bg-soft)] text-[var(--muted)]'
                             }`}
                           >
                             {badge.label}
@@ -3142,18 +3143,18 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                 form.pedRastreio ||
                 form.pedPrev ||
                 form.pedChegou) && (
-                <div className="rounded-xl bg-[#FFF7E6]/70 border border-[#D97706]/30 p-3.5 space-y-2.5">
-                  <p className="text-xs font-bold text-[#091b36]">Peça sob encomenda</p>
+                <div className="rounded-xl bg-[var(--warn-soft)] border border-[var(--warn)]/30 p-3.5 space-y-2.5">
+                  <p className="text-xs font-bold text-[var(--text)]">Peça sob encomenda</p>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     <div>
-                      <label className="block text-[10px] font-semibold text-[#414752] mb-1">
+                      <label className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1">
                         Fornecedor / distribuidor
                       </label>
                       <input
                         list="dlFornOs"
                         value={form.pedForn}
                         onChange={(e) => setForm((p) => (p ? { ...p, pedForn: e.target.value } : p))}
-                        className="w-full rounded-lg border border-[#D9E0EC] bg-white px-2.5 py-1.5 text-xs"
+                        className="w-full rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1.5 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                       />
                       <datalist id="dlFornOs">
                         {state.suppliers.map((s) => (
@@ -3162,7 +3163,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                       </datalist>
                     </div>
                     <div>
-                      <label className="block text-[10px] font-semibold text-[#414752] mb-1">
+                      <label className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1">
                         Código de rastreio
                       </label>
                       <input
@@ -3170,22 +3171,22 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                         onChange={(e) =>
                           setForm((p) => (p ? { ...p, pedRastreio: e.target.value.toUpperCase() } : p))
                         }
-                        className="w-full rounded-lg border border-[#D9E0EC] bg-white px-2.5 py-1.5 text-xs font-mono"
+                        className="w-full rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1.5 text-xs font-mono text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-semibold text-[#414752] mb-1">
+                      <label className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1">
                         Data prevista de chegada
                       </label>
                       <input
                         type="date"
                         value={form.pedPrev}
                         onChange={(e) => setForm((p) => (p ? { ...p, pedPrev: e.target.value } : p))}
-                        className="w-full rounded-lg border border-[#D9E0EC] bg-white px-2.5 py-1.5 text-xs"
+                        className="w-full rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1.5 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                       />
                     </div>
                   </div>
-                  <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#091b36] cursor-pointer">
+                  <label className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--text)] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={form.pedChegou}
@@ -3209,14 +3210,14 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
               )}
 
               {/* Dados do Aparelho */}
-              <details open className="rounded-xl border border-[#D9E0EC] p-3.5 space-y-3">
-                <summary className="text-xs font-bold text-[#091b36] cursor-pointer">
+              <details open className="rounded-xl border border-[var(--line)] p-3.5 space-y-3">
+                <summary className="text-xs font-bold text-[var(--text)] cursor-pointer">
                   Dados do Aparelho &amp; Defeito
                 </summary>
 
                 {/* Seletor rápido de categoria do aparelho */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl bg-[#F3F6FB] border border-[#D9E0EC] p-2.5">
-                  <span className="text-[11px] font-semibold text-[#414752]">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl bg-[var(--bg-soft)] border border-[var(--line)] p-2.5">
+                  <span className="text-[11px] font-semibold text-[var(--text-soft)]">
                     Categoria do Aparelho
                   </span>
                   <div className="grid grid-cols-3 gap-1.5 sm:w-auto w-full">
@@ -3237,8 +3238,8 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                           }
                           className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border text-[11px] font-bold transition-colors cursor-pointer ${
                             active
-                              ? 'bg-[#0056ab] border-[#0056ab] text-white shadow-xs'
-                              : 'bg-white border-[#D9E0EC] text-[#414752] hover:bg-[#EAF2FD]'
+                              ? 'bg-[var(--accent)] border-[var(--accent)] text-[var(--accent-fg)] shadow-xs'
+                              : 'bg-[var(--card)] border-[var(--line)] text-[var(--text-soft)] hover:bg-[var(--accent-soft)]'
                           }`}
                         >
                           <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -3251,7 +3252,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 
                 <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
                   <div>
-                    <label className="block text-[10px] font-semibold text-[#414752] mb-1">Marca</label>
+                    <label className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1">Marca</label>
                     <input
                       value={form.brand}
                       onChange={(e) => setForm((p) => (p ? { ...p, brand: e.target.value } : p))}
@@ -3260,11 +3261,11 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                           ? 'Ex.: Dell / Lenovo / Apple'
                           : 'Ex.: Samsung'
                       }
-                      className="w-full rounded-lg border border-[#D9E0EC] bg-[#F3F6FB] px-2.5 py-1.5 text-xs"
+                      className="w-full rounded-lg border border-[var(--line)] bg-[var(--bg-soft)] px-2.5 py-1.5 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-semibold text-[#414752] mb-1">Modelo *</label>
+                    <label className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1">Modelo *</label>
                     <input
                       required
                       value={form.model}
@@ -3276,11 +3277,11 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                             ? 'Ex.: iPad 10 / Tab S9'
                             : 'Ex.: Galaxy A14'
                       }
-                      className="w-full rounded-lg border border-[#D9E0EC] bg-[#F3F6FB] px-2.5 py-1.5 text-xs"
+                      className="w-full rounded-lg border border-[var(--line)] bg-[var(--bg-soft)] px-2.5 py-1.5 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-semibold text-[#414752] mb-1">
+                    <label className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1">
                       {form.deviceCategory === 'notebook'
                         ? 'Número de Série / Serial (S/N)'
                         : 'IMEI / Nº Série'}
@@ -3293,11 +3294,11 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                           ? 'S/N na etiqueta inferior ou BIOS'
                           : '*#06# ou nº de série'
                       }
-                      className="w-full rounded-lg border border-[#D9E0EC] bg-[#F3F6FB] px-2.5 py-1.5 text-xs font-mono"
+                      className="w-full rounded-lg border border-[var(--line)] bg-[var(--bg-soft)] px-2.5 py-1.5 text-xs font-mono text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-semibold text-[#414752] mb-1">
+                    <label className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1">
                       Senha / Padrão (RAM LGPD)
                     </label>
                     <input
@@ -3305,7 +3306,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                       value={form.passcode}
                       onChange={(e) => setForm((p) => (p ? { ...p, passcode: e.target.value } : p))}
                       placeholder="Apenas sessão atual"
-                      className="w-full rounded-lg border border-[#D9E0EC] bg-[#F3F6FB] px-2.5 py-1.5 text-xs font-mono"
+                      className="w-full rounded-lg border border-[var(--line)] bg-[var(--bg-soft)] px-2.5 py-1.5 text-xs font-mono text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
                     />
                   </div>
                 </div>
@@ -3337,7 +3338,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                 </div>
 
                 <div>
-                  <span className="block text-[10px] font-semibold text-[#414752] mb-1">Acessórios deixados</span>
+                  <span className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1">Acessórios deixados</span>
                   <div className="flex flex-wrap gap-2">
                     {(() => {
                       const activePresets = getAccessoriesPresets(form.deviceCategory);
@@ -3365,8 +3366,8 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                           }
                           className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer ${
                             active
-                              ? 'bg-[#0056ab] border-[#0056ab] text-white'
-                              : 'bg-[#F3F6FB] border-[#D9E0EC] text-[#414752]'
+                              ? 'bg-[var(--accent)] border-[var(--accent)] text-[var(--accent-fg)]'
+                              : 'bg-[var(--bg-soft)] border-[var(--line)] text-[var(--text-soft)]'
                           }`}
                         >
                           {ac}
@@ -3379,28 +3380,28 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                         setForm((p) => (p ? { ...p, customAccessories: e.target.value } : p))
                       }
                       placeholder="Outros (separar por vírgula)"
-                      className="flex-1 min-w-[160px] rounded-lg border border-[#D9E0EC] bg-[#F3F6FB] px-2.5 py-1 text-xs"
+                      className="flex-1 min-w-[160px] rounded-lg border border-[var(--line)] bg-[var(--bg-soft)] px-2.5 py-1 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div>
-                    <label className="block text-[10px] font-semibold text-[#414752] mb-1">
+                    <label className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1">
                       Defeito relatado
                     </label>
                     <input
                       value={form.issue}
                       onChange={(e) => setForm((p) => (p ? { ...p, issue: e.target.value } : p))}
-                      className="w-full rounded-lg border border-[#D9E0EC] bg-[#F3F6FB] px-2.5 py-1.5 text-xs"
+                      className="w-full rounded-lg border border-[var(--line)] bg-[var(--bg-soft)] px-2.5 py-1.5 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-semibold text-[#414752] mb-1">Observações</label>
+                    <label className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1">Observações</label>
                     <input
                       value={form.notes}
                       onChange={(e) => setForm((p) => (p ? { ...p, notes: e.target.value } : p))}
-                      className="w-full rounded-lg border border-[#D9E0EC] bg-[#F3F6FB] px-2.5 py-1.5 text-xs"
+                      className="w-full rounded-lg border border-[var(--line)] bg-[var(--bg-soft)] px-2.5 py-1.5 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                     />
                   </div>
                 </div>
@@ -3429,7 +3430,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                   }
                 />
 
-                <div className="rounded-xl bg-[#F3F6FB] border border-[#D9E0EC] p-3">
+                <div className="rounded-xl bg-[var(--bg-soft)] border border-[var(--line)] p-3">
                   <div className="max-w-[200px] mx-auto">
                     <AndroidPatternLock
                       value={form.patternNodes}
@@ -3445,8 +3446,8 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
               </details>
 
               {/* Checklist de Entrada (7 itens CKL) */}
-              <details className="rounded-xl border border-[#D9E0EC] p-3.5 space-y-2">
-                <summary className="text-xs font-bold text-[#091b36] cursor-pointer">
+              <details className="rounded-xl border border-[var(--line)] p-3.5 space-y-2">
+                <summary className="text-xs font-bold text-[var(--text)] cursor-pointer">
                   Checklist de Entrada{form.deviceCategory === 'notebook' ? ' · Notebook' : ''} (7 itens · Sim / Não / Não testado)
                 </summary>
                 <div className="space-y-1.5 pt-2">
@@ -3455,9 +3456,9 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                     return (
                       <div
                         key={item.key}
-                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-lg bg-[#F3F6FB] px-3 py-1.5 text-xs"
+                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-lg bg-[var(--bg-soft)] px-3 py-1.5 text-xs"
                       >
-                        <span className="font-medium text-[#091b36]">{item.label}</span>
+                        <span className="font-medium text-[var(--text)]">{item.label}</span>
                         <div className="flex items-center gap-1">
                           {(
                             [
@@ -3481,8 +3482,8 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                               }
                               className={`px-2 py-0.5 rounded border text-[11px] font-semibold cursor-pointer ${
                                 val === code
-                                  ? 'bg-[#0056ab] border-[#0056ab] text-white'
-                                  : 'bg-white border-[#D9E0EC] text-[#414752]'
+                                  ? 'bg-[var(--accent)] border-[var(--accent)] text-[var(--accent-fg)]'
+                                  : 'bg-[var(--card)] border-[var(--line)] text-[var(--text-soft)]'
                               }`}
                             >
                               {lbl}
@@ -3496,15 +3497,15 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
               </details>
 
               {/* Fotos do Aparelho (até 4 evidências para Check-in / Link Público) */}
-              <details className="rounded-xl border border-[#D9E0EC] p-3.5 space-y-2.5">
-                <summary className="text-xs font-bold text-[#091b36] cursor-pointer flex items-center justify-between">
+              <details className="rounded-xl border border-[var(--line)] p-3.5 space-y-2.5">
+                <summary className="text-xs font-bold text-[var(--text)] cursor-pointer flex items-center justify-between">
                   <span className="inline-flex items-center gap-1.5">
-                    <Camera className="w-3.5 h-3.5 text-[#0056ab]" />
+                    <Camera className="w-3.5 h-3.5 text-[var(--accent)]" />
                     <span>Fotos de Evidência do Aparelho (Check-in &amp; Link Público · até 4 fotos)</span>
                   </span>
                 </summary>
                 {evidenceError && (
-                  <div className="rounded-lg bg-[#FEE2E2] px-2.5 py-1.5 text-[11px] font-semibold text-[#DC2626]">
+                  <div className="rounded-lg bg-[var(--err-soft)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--err)]">
                     {evidenceError}
                   </div>
                 )}
@@ -3522,7 +3523,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                     return (
                       <div
                         key={slot}
-                        className="rounded-lg border border-[#D9E0EC] bg-[#F3F6FB] p-2 flex flex-col justify-between gap-1.5"
+                        className="rounded-lg border border-[var(--line)] bg-[var(--bg-soft)] p-2 flex flex-col justify-between gap-1.5"
                       >
                         <input
                           id={inputId}
@@ -3558,7 +3559,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                             }
                           }}
                         />
-                        <span className="text-[10px] font-semibold text-[#091b36] truncate">
+                        <span className="text-[10px] font-semibold text-[var(--text)] truncate">
                           {label}
                         </span>
                         {photo ? (
@@ -3566,12 +3567,12 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                             <img
                               src={photo}
                               alt={label}
-                              className="w-full h-16 object-cover rounded border border-[#D9E0EC]"
+                              className="w-full h-16 object-cover rounded border border-[var(--line)]"
                             />
                             <div className="flex items-center gap-1">
                               <label
                                 htmlFor={inputId}
-                                className="flex-1 text-center rounded border border-[#D9E0EC] bg-white py-0.5 text-[10px] font-semibold text-[#0056ab] cursor-pointer"
+                                className="flex-1 text-center rounded border border-[var(--line)] bg-[var(--card)] py-0.5 text-[10px] font-semibold text-[var(--accent)] cursor-pointer"
                               >
                                 Trocar
                               </label>
@@ -3589,7 +3590,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                                     };
                                   })
                                 }
-                                className="p-0.5 rounded border border-[#DC2626]/30 bg-white text-[#DC2626] cursor-pointer"
+                                className="p-0.5 rounded border border-[var(--err)]/30 bg-[var(--card)] text-[var(--err)] cursor-pointer"
                                 title="Remover foto"
                               >
                                 <Trash2 className="w-3 h-3" />
@@ -3599,7 +3600,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                         ) : (
                           <label
                             htmlFor={inputId}
-                            className="h-16 rounded border border-dashed border-[#0056ab]/35 bg-white flex flex-col items-center justify-center text-[10px] font-semibold text-[#0056ab] hover:bg-[#EAF2FD] cursor-pointer"
+                            className="h-16 rounded border border-dashed border-[var(--accent)]/35 bg-[var(--card)] flex flex-col items-center justify-center text-[10px] font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)] cursor-pointer"
                           >
                             <Camera className="w-3.5 h-3.5 mb-0.5" />
                             <span>Adicionar</span>
@@ -3612,21 +3613,21 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
               </details>
 
               {/* Triagem de Entrada e Segurança (TRI) */}
-              <details open className="rounded-xl border border-[#D9E0EC] p-3.5 space-y-2.5">
-                <summary className="text-xs font-bold text-[#091b36] cursor-pointer">
+              <details open className="rounded-xl border border-[var(--line)] p-3.5 space-y-2.5">
+                <summary className="text-xs font-bold text-[var(--text)] cursor-pointer">
                   {form.deviceCategory === 'notebook'
                     ? 'Triagem & Segurança (ESD / Bateria / Oxidação)'
                     : 'Triagem IMEI & Segurança (ESD / Bateria / Oxidação)'}
                 </summary>
                 {form.deviceCategory !== 'notebook' && (
                   <>
-                    <p className="text-[11px] text-[#727784]">
+                    <p className="text-[11px] text-[var(--muted)]">
                       Consulte o IMEI (*#06#) em{' '}
                       <a
                         href="https://consultaaparelhoimpedido.com.br"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[#0056ab] font-semibold underline"
+                        className="text-[var(--accent)] font-semibold underline"
                       >
                         consultaaparelhoimpedido.com.br
                       </a>
@@ -3645,13 +3646,13 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                           className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer ${
                             (form.triage.imeiSt || '') === opt.value
                               ? opt.value === 'impedido'
-                                ? 'bg-[#DC2626] border-[#DC2626] text-white'
+                                ? 'bg-[var(--err)] border-[var(--err)] text-[var(--err-fg)]'
                                 : opt.value === 'suspeito'
-                                ? 'bg-[#D97706] border-[#D97706] text-white'
+                                ? 'bg-[var(--warn)] border-[var(--warn)] text-[var(--warn-fg)]'
                                 : opt.value === 'regular'
-                                ? 'bg-[#16A34A] border-[#16A34A] text-white'
-                                : 'bg-[#091b36] border-[#091b36] text-white'
-                              : 'bg-[#F3F6FB] border-[#D9E0EC] text-[#414752]'
+                                ? 'bg-[var(--ok)] border-[var(--ok)] text-[var(--ok-fg)]'
+                                : 'bg-[var(--text)] border-[var(--text)] text-[var(--card)]'
+                              : 'bg-[var(--bg-soft)] border-[var(--line)] text-[var(--text-soft)]'
                           }`}
                         >
                           {opt.label}
@@ -3660,12 +3661,12 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                     </div>
 
                     {form.triage.imeiSt === 'impedido' && (
-                      <div className="rounded-lg bg-[#FEE2E2] border border-[#DC2626]/30 p-2.5 text-[11px] font-semibold text-[#DC2626]">
+                      <div className="rounded-lg bg-[var(--err-soft)] border border-[var(--err)]/30 p-2.5 text-[11px] font-semibold text-[var(--err)]">
                         IMEI IMPEDIDO / BLOQUEADO: o aparelho tem restrição registrada. Risco legal e de prejuízo; avalie recusar o serviço.
                       </div>
                     )}
                     {form.triage.imeiSt === 'suspeito' && (
-                      <div className="rounded-lg bg-[#FFF7E6] border border-[#D97706]/30 p-2.5 text-[11px] font-semibold text-[#D97706]">
+                      <div className="rounded-lg bg-[var(--warn-soft)] border border-[var(--warn)]/30 p-2.5 text-[11px] font-semibold text-[var(--warn)]">
                         IMEI suspeito: confirme com o cliente a origem do aparelho antes de reparar.
                       </div>
                     )}
@@ -3724,26 +3725,26 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                 </div>
 
                 {form.triage.bat && (
-                  <div className="rounded-lg bg-[#FEE2E2] p-2.5 text-[11px] font-bold text-[#DC2626]">
+                  <div className="rounded-lg bg-[var(--err-soft)] p-2.5 text-[11px] font-bold text-[var(--err)]">
                     PROIBIDO aplicar choque de ativação na fonte (5,2V) ou usar espátula metálica.
                   </div>
                 )}
                 {form.triage.oxi && (
-                  <div className="rounded-lg bg-[#FFF7E6] p-2.5 text-[11px] font-semibold text-[#D97706]">
+                  <div className="rounded-lg bg-[var(--warn-soft)] p-2.5 text-[11px] font-semibold text-[var(--warn)]">
                     Remover periféricos e isolar microfones com fita de alumínio antes da banheira ultrassônica (3 min cada lado).
                   </div>
                 )}
               </details>
 
               {/* Checklist de Saída (10 itens SAIL) */}
-              <details className="rounded-xl border border-[#D9E0EC] p-3.5 space-y-2">
-                <summary className="text-xs font-bold text-[#091b36] cursor-pointer">
+              <details className="rounded-xl border border-[var(--line)] p-3.5 space-y-2">
+                <summary className="text-xs font-bold text-[var(--text)] cursor-pointer">
                   Checklist de Saída (
                   {EXIT_CHECKLIST_ITEMS.filter((i) => form.exitChecklist[i.key]).length}/
                   {EXIT_CHECKLIST_ITEMS.length})
                 </summary>
                 <div className="flex items-center justify-between pt-1">
-                  <span className="text-[11px] text-[#727784]">
+                  <span className="text-[11px] text-[var(--muted)]">
                     Valide todos os testes antes de colar a tela/tampa com B7000 ou T7000.
                   </span>
                   <button
@@ -3755,7 +3756,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                       });
                       setForm((p) => (p ? { ...p, exitChecklist: all } : p));
                     }}
-                    className="rounded-lg bg-[#EAF2FD] px-2.5 py-1 text-[11px] font-bold text-[#0056ab] hover:bg-[#dce9fc] cursor-pointer"
+                    className="rounded-lg bg-[var(--accent-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--accent)] hover:bg-[var(--accent-soft-hover)] cursor-pointer"
                   >
                     Marcar todos
                   </button>
@@ -3764,7 +3765,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                   {EXIT_CHECKLIST_ITEMS.map((item) => (
                     <label
                       key={item.key}
-                      className="inline-flex items-center gap-2 rounded-lg bg-[#F3F6FB] px-2.5 py-1.5 text-xs cursor-pointer"
+                      className="inline-flex items-center gap-2 rounded-lg bg-[var(--bg-soft)] px-2.5 py-1.5 text-xs cursor-pointer"
                     >
                       <input
                         type="checkbox"
@@ -3787,11 +3788,11 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
               </details>
 
               {/* Precificação Conectada (PB v17) */}
-              <div className="rounded-xl border border-[#0056ab]/25 bg-[#EAF2FD]/45 p-3.5 space-y-3">
-                <p className="text-xs font-bold text-[#091b36]">Precificação &amp; Peça Principal</p>
+              <div className="rounded-xl border border-[var(--accent)]/25 bg-[var(--accent-soft)] p-3.5 space-y-3">
+                <p className="text-xs font-bold text-[var(--text)]">Precificação &amp; Peça Principal</p>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   <div>
-                    <label className="block text-[10px] font-semibold text-[#414752] mb-1">
+                    <label className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1">
                       Serviço do catálogo
                     </label>
                     <select
@@ -3818,7 +3819,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                             : p
                         );
                       }}
-                      className="w-full rounded-lg border border-[#D9E0EC] bg-white px-2.5 py-1.5 text-xs"
+                      className="w-full rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1.5 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                     >
                       <option value="">—</option>
                       {state.servicos.map((s) => (
@@ -3831,7 +3832,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 
                   {!isAtendente && (
                     <div>
-                      <label className="block text-[10px] font-semibold text-[#414752] mb-1">
+                      <label className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1">
                         Peça do estoque (opcional)
                       </label>
                       <select
@@ -3850,7 +3851,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                           );
                         }}
                         disabled={form.clientSuppliedPart}
-                        className="w-full rounded-lg border border-[#D9E0EC] bg-white px-2.5 py-1.5 text-xs disabled:opacity-50"
+                        className="w-full rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1.5 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)] disabled:opacity-50"
                       >
                         <option value="">—</option>
                         {state.parts.map((pt) => (
@@ -3863,7 +3864,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                   )}
 
                   <div>
-                    <label className="block text-[10px] font-semibold text-[#414752] mb-1">
+                    <label className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1">
                       Tempo estimado (h)
                     </label>
                     <input
@@ -3876,7 +3877,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                           p ? { ...p, estimatedHours: Math.max(0, Number(e.target.value) || 0) } : p
                         )
                       }
-                      className="w-full rounded-lg border border-[#D9E0EC] bg-white px-2.5 py-1.5 text-xs font-bold tabular-nums"
+                      className="w-full rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1.5 text-xs font-bold text-[var(--text)] tabular-nums focus:outline-none focus:border-[var(--accent)]"
                     />
                   </div>
                 </div>
@@ -3885,7 +3886,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                   {!isAtendente && (
                     <>
                       <div>
-                        <label className="block text-[10px] font-semibold text-[#414752] mb-1">
+                        <label className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1">
                           Custo da peça (R$)
                         </label>
                         <input
@@ -3899,11 +3900,11 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                               p ? { ...p, partCost: Math.max(0, Number(e.target.value) || 0) } : p
                             )
                           }
-                          className="w-full rounded-lg border border-[#D9E0EC] bg-white px-2.5 py-1.5 text-xs font-bold tabular-nums disabled:opacity-50"
+                          className="w-full rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1.5 text-xs font-bold text-[var(--text)] tabular-nums focus:outline-none focus:border-[var(--accent)] disabled:opacity-50"
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] font-semibold text-[#414752] mb-1">
+                        <label className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1">
                           Frete da peça (R$)
                         </label>
                         <input
@@ -3917,11 +3918,11 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                               p ? { ...p, partFreight: Math.max(0, Number(e.target.value) || 0) } : p
                             )
                           }
-                          className="w-full rounded-lg border border-[#D9E0EC] bg-white px-2.5 py-1.5 text-xs font-bold tabular-nums disabled:opacity-50"
+                          className="w-full rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1.5 text-xs font-bold text-[var(--text)] tabular-nums focus:outline-none focus:border-[var(--accent)] disabled:opacity-50"
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] font-semibold text-[#414752] mb-1">
+                        <label className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1">
                           Consumíveis (R$)
                         </label>
                         <input
@@ -3934,13 +3935,13 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                               p ? { ...p, consumables: Math.max(0, Number(e.target.value) || 0) } : p
                             )
                           }
-                          className="w-full rounded-lg border border-[#D9E0EC] bg-white px-2.5 py-1.5 text-xs font-bold tabular-nums"
+                          className="w-full rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1.5 text-xs font-bold text-[var(--text)] tabular-nums focus:outline-none focus:border-[var(--accent)]"
                         />
                       </div>
                     </>
                   )}
                   <div>
-                    <label className="block text-[10px] font-semibold text-[#414752] mb-1">
+                    <label className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1">
                       Preço cobrado serviço (R$)
                     </label>
                     <input
@@ -3953,7 +3954,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                           p ? { ...p, servicePrice: Math.max(0, Number(e.target.value) || 0) } : p
                         )
                       }
-                      className="w-full rounded-lg border border-[#0056ab] bg-white px-2.5 py-1.5 text-xs font-bold tabular-nums"
+                      className="w-full rounded-lg border border-[var(--accent)] bg-[var(--card)] px-2.5 py-1.5 text-xs font-bold text-[var(--text)] tabular-nums focus:outline-none"
                     />
                   </div>
                 </div>
@@ -3994,12 +3995,12 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 
                 {/* Painel em tempo real (calcGanhoDupla + restrição Atendente) */}
                 {formPricing.dupla.cd > 0 && (
-                  <div className="rounded-lg bg-white border border-[#D9E0EC] p-2.5 text-xs space-y-1">
+                  <div className="rounded-lg bg-[var(--card)] border border-[var(--line)] p-2.5 text-xs space-y-1">
                     {isAtendente ? (
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span>
                           Preço sugerido:{' '}
-                          <strong className="text-[#0056ab] tabular-nums">
+                          <strong className="text-[var(--accent)] tabular-nums">
                             {formatBRL(formPricing.suggestedRounded)}
                           </strong>
                         </span>
@@ -4011,7 +4012,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                                 p ? { ...p, servicePrice: formPricing.suggestedRounded } : p
                               )
                             }
-                            className="rounded bg-[#0056ab] px-2.5 py-1 text-[11px] font-bold text-white cursor-pointer"
+                            className="rounded bg-[var(--accent)] px-2.5 py-1 text-[11px] font-bold text-[var(--accent-fg)] cursor-pointer"
                           >
                             Usar {formatBRL(formPricing.suggestedRounded)}
                           </button>
@@ -4019,7 +4020,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                       </div>
                     ) : (
                       <>
-                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#414752]">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-soft)]">
                           <span>
                             Custo direto <strong>{formatBRL(formPricing.dupla.cd)}</strong> · Piso{' '}
                             <strong>{formatBRL(formPricing.floorDirect)}</strong> · Sugerido{' '}
@@ -4036,19 +4037,19 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                                   p ? { ...p, servicePrice: formPricing.suggestedRounded } : p
                                 )
                               }
-                              className="rounded bg-[#0056ab] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#1b6fd1] cursor-pointer"
+                              className="rounded bg-[var(--accent)] px-2.5 py-1 text-[11px] font-bold text-[var(--accent-fg)] hover:brightness-110 cursor-pointer"
                             >
                               Usar {formatBRL(formPricing.suggestedRounded)}
                             </button>
                           )}
                         </div>
                         {form.servicePrice > 0 && (
-                          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#D9E0EC] text-[11px]">
-                            <span className={formPricing.dupla.lu >= 0 ? 'text-[#16A34A] font-bold' : 'text-[#DC2626] font-bold'}>
+                          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[var(--line)] text-[11px]">
+                            <span className={formPricing.dupla.lu >= 0 ? 'text-[var(--ok)] font-bold' : 'text-[var(--err)] font-bold'}>
                               Lucro líquido empresa {formatBRL(formPricing.dupla.lu)} · margem{' '}
                               {(formPricing.dupla.mg * 100).toFixed(1)}%
                             </span>
-                            <span className="text-[#091b36] font-bold">
+                            <span className="text-[var(--text)] font-bold">
                               Ganho técnico {formatBRL(formPricing.dupla.ganho)} (hora {formatBRL(formPricing.dupla.mo)} + lucro)
                             </span>
                           </div>
@@ -4057,7 +4058,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                     )}
                     {form.servicePrice > 0 &&
                       formPricing.dupla.rec < formPricing.floorWithItems - 0.005 && (
-                        <p className="text-[11px] font-semibold text-[#DC2626]">
+                        <p className="text-[11px] font-semibold text-[var(--err)]">
                           {isAtendente
                             ? 'Preço abaixo do mínimo permitido. Fale com o administrador.'
                             : 'Abaixo do preço mínimo: o lucro líquido fica negativo.'}
@@ -4068,9 +4069,9 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
               </div>
 
               {/* Itens Adicionais */}
-              <div className="rounded-xl border border-[#D9E0EC] p-3.5 space-y-2">
+              <div className="rounded-xl border border-[var(--line)] p-3.5 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#091b36]">Itens adicionais (opcional)</span>
+                  <span className="text-xs font-bold text-[var(--text)]">Itens adicionais (opcional)</span>
                   <button
                     type="button"
                     onClick={() =>
@@ -4080,7 +4081,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                           : p
                       )
                     }
-                    className="inline-flex items-center gap-1 rounded-lg bg-[#F3F6FB] border border-[#D9E0EC] px-2.5 py-1 text-[11px] font-semibold text-[#091b36] hover:bg-[#EAF2FD] cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-lg bg-[var(--bg-soft)] border border-[var(--line)] px-2.5 py-1 text-[11px] font-semibold text-[var(--text)] hover:bg-[var(--accent-soft)] cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Adicionar item</span>
@@ -4102,7 +4103,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                           return { ...p, extraItems: next };
                         });
                       }}
-                      className="col-span-4 rounded-lg border border-[#D9E0EC] bg-[#F3F6FB] px-2 py-1.5 text-xs"
+                      className="col-span-4 rounded-lg border border-[var(--line)] bg-[var(--bg-soft)] px-2 py-1.5 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                     >
                       <option value="">Serviço / outro</option>
                       {state.parts.map((pt) => (
@@ -4122,7 +4123,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                         })
                       }
                       placeholder="Descrição"
-                      className="col-span-4 rounded-lg border border-[#D9E0EC] bg-[#F3F6FB] px-2 py-1.5 text-xs"
+                      className="col-span-4 rounded-lg border border-[var(--line)] bg-[var(--bg-soft)] px-2 py-1.5 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
                     />
                     <input
                       type="number"
@@ -4136,7 +4137,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                           return { ...p, extraItems: next };
                         })
                       }
-                      className="col-span-1 rounded-lg border border-[#D9E0EC] bg-[#F3F6FB] px-2 py-1.5 text-xs tabular-nums"
+                      className="col-span-1 rounded-lg border border-[var(--line)] bg-[var(--bg-soft)] px-2 py-1.5 text-xs text-[var(--text)] tabular-nums focus:outline-none focus:border-[var(--accent)]"
                     />
                     <input
                       type="number"
@@ -4151,7 +4152,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                           return { ...p, extraItems: next };
                         })
                       }
-                      className="col-span-2 rounded-lg border border-[#D9E0EC] bg-[#F3F6FB] px-2 py-1.5 text-xs tabular-nums"
+                      className="col-span-2 rounded-lg border border-[var(--line)] bg-[var(--bg-soft)] px-2 py-1.5 text-xs text-[var(--text)] tabular-nums focus:outline-none focus:border-[var(--accent)]"
                     />
                     <button
                       type="button"
@@ -4160,7 +4161,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                           p ? { ...p, extraItems: p.extraItems.filter((_, i) => i !== idx) } : p
                         )
                       }
-                      className="col-span-1 text-center text-[#DC2626] font-bold cursor-pointer"
+                      className="col-span-1 text-center text-[var(--err)] font-bold cursor-pointer"
                     >
                       ×
                     </button>
@@ -4169,11 +4170,11 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
               </div>
 
               {/* Valores, Entrega, Aceite e Sinal */}
-              <div className="rounded-xl border border-[#D9E0EC] p-3.5 space-y-3">
-                <p className="text-xs font-bold text-[#091b36]">Valores, Entrega &amp; Sinal</p>
+              <div className="rounded-xl border border-[var(--line)] p-3.5 space-y-3">
+                <p className="text-xs font-bold text-[var(--text)]">Valores, Entrega &amp; Sinal</p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                   <div>
-                    <label className="block text-[10px] font-semibold text-[#414752] mb-1">Desconto (R$)</label>
+                    <label className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1">Desconto (R$)</label>
                     <input
                       type="number"
                       step="0.01"
@@ -4184,11 +4185,11 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                           p ? { ...p, discount: Math.max(0, Number(e.target.value) || 0) } : p
                         )
                       }
-                      className="w-full rounded-lg border border-[#D9E0EC] bg-[#F3F6FB] px-2.5 py-1.5 text-xs font-bold tabular-nums"
+                      className="w-full rounded-lg border border-[var(--line)] bg-[var(--bg-soft)] px-2.5 py-1.5 text-xs font-bold text-[var(--text)] tabular-nums focus:outline-none focus:border-[var(--accent)]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-semibold text-[#414752] mb-1">
+                    <label className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1">
                       Taxa de entrega (R$)
                     </label>
                     <input
@@ -4201,12 +4202,12 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                           p ? { ...p, deliveryFee: Math.max(0, Number(e.target.value) || 0) } : p
                         )
                       }
-                      className="w-full rounded-lg border border-[#D9E0EC] bg-[#F3F6FB] px-2.5 py-1.5 text-xs font-bold tabular-nums"
+                      className="w-full rounded-lg border border-[var(--line)] bg-[var(--bg-soft)] px-2.5 py-1.5 text-xs font-bold text-[var(--text)] tabular-nums focus:outline-none focus:border-[var(--accent)]"
                     />
                   </div>
                   {!isAtendente && (
                     <div>
-                      <label className="block text-[10px] font-semibold text-[#414752] mb-1">
+                      <label className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1">
                         Custo real entrega (R$)
                       </label>
                       <input
@@ -4221,12 +4222,12 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                               : p
                           )
                         }
-                        className="w-full rounded-lg border border-[#D9E0EC] bg-[#F3F6FB] px-2.5 py-1.5 text-xs tabular-nums"
+                        className="w-full rounded-lg border border-[var(--line)] bg-[var(--bg-soft)] px-2.5 py-1.5 text-xs text-[var(--text)] tabular-nums focus:outline-none focus:border-[var(--accent)]"
                       />
                     </div>
                   )}
                   <div>
-                    <label className="block text-[10px] font-semibold text-[#414752] mb-1">Sinal pago (R$)</label>
+                    <label className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1">Sinal pago (R$)</label>
                     <input
                       type="number"
                       step="0.01"
@@ -4237,15 +4238,15 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                           p ? { ...p, signalPaid: Math.max(0, Number(e.target.value) || 0) } : p
                         )
                       }
-                      className="w-full rounded-lg border border-[#D9E0EC] bg-[#F3F6FB] px-2.5 py-1.5 text-xs font-bold tabular-nums"
+                      className="w-full rounded-lg border border-[var(--line)] bg-[var(--bg-soft)] px-2.5 py-1.5 text-xs font-bold text-[var(--text)] tabular-nums focus:outline-none focus:border-[var(--accent)]"
                     />
                   </div>
                 </div>
 
                 {/* 3 Modalidades de Aceite do Cliente */}
-                <div className="rounded-xl bg-[#F3F6FB] border border-[#D9E0EC] p-3 space-y-2.5">
+                <div className="rounded-xl bg-[var(--bg-soft)] border border-[var(--line)] p-3 space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-bold text-[#091b36]">
+                    <span className="text-[11px] font-bold text-[var(--text)]">
                       Modalidade de Aceite do Cliente
                     </span>
                     {form.clientAcceptanceType === 'screen_signature' && (
@@ -4260,7 +4261,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                             p ? { ...p, clientSignatureDataUrl: undefined, clearClientSignature: true } : p
                           );
                         }}
-                        className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#727784] hover:text-[#DC2626] cursor-pointer"
+                        className="inline-flex items-center gap-1 text-[10px] font-semibold text-[var(--muted)] hover:text-[var(--err)] cursor-pointer"
                       >
                         <Eraser className="w-3 h-3" />
                         <span>Limpar assinatura</span>
@@ -4297,8 +4298,8 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                           }
                           className={`rounded-lg border px-2.5 py-2 text-left text-[11px] font-semibold transition-colors cursor-pointer ${
                             active
-                              ? 'bg-[#0056ab] border-[#0056ab] text-white'
-                              : 'bg-white border-[#D9E0EC] text-[#414752] hover:border-[#0056ab]/50'
+                              ? 'bg-[var(--accent)] border-[var(--accent)] text-[var(--accent-fg)]'
+                              : 'bg-[var(--card)] border-[var(--line)] text-[var(--text-soft)] hover:border-[var(--accent)]/50'
                           }`}
                         >
                           {label}
@@ -4310,7 +4311,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                   {form.clientAcceptanceType === 'digital_channel' && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <div>
-                        <label className="block text-[10px] font-semibold text-[#414752] mb-1">
+                        <label className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1">
                           Canal da confirmação
                         </label>
                         <select
@@ -4329,7 +4330,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                                 : p
                             )
                           }
-                          className="w-full rounded-lg border border-[#D9E0EC] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#091b36]"
+                          className="w-full rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1.5 text-xs font-semibold text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                         >
                           <option value="WhatsApp">WhatsApp</option>
                           <option value="E-mail">E-mail</option>
@@ -4338,7 +4339,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                         </select>
                       </div>
                       <div>
-                        <label className="block text-[10px] font-semibold text-[#414752] mb-1">
+                        <label className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1">
                           Data e hora do aceite
                         </label>
                         <input
@@ -4347,7 +4348,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                             setForm((p) => (p ? { ...p, clientAcceptanceAt: e.target.value } : p))
                           }
                           placeholder={formatNowPtBr()}
-                          className="w-full rounded-lg border border-[#D9E0EC] bg-white px-2.5 py-1.5 text-xs text-[#091b36]"
+                          className="w-full rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1.5 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
                         />
                       </div>
                     </div>
@@ -4356,7 +4357,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                   {form.clientAcceptanceType === 'screen_signature' && (
                     <div className="space-y-1.5">
                       {!hasDrawnModalSig && form.clientSignatureDataUrl && (
-                        <div className="rounded-lg border border-[#D9E0EC] bg-white p-2 flex items-center justify-between gap-2">
+                        <div className="rounded-lg border border-[var(--line)] bg-white p-2 flex items-center justify-between gap-2">
                           <div>
                             <span className="block text-[10px] text-[#727784]">
                               Assinatura salva nesta OS:
@@ -4369,7 +4370,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                           </div>
                         </div>
                       )}
-                      <div className="rounded-lg border border-[#D9E0EC] bg-white overflow-hidden relative">
+                      <div className="rounded-lg border border-[var(--line)] bg-white overflow-hidden relative">
                         <canvas
                           ref={sigCanvasRef}
                           width={420}
@@ -4425,7 +4426,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                   <div>
-                    <label className="block text-[10px] font-semibold text-[#414752] mb-1">
+                    <label className="block text-[10px] font-semibold text-[var(--text-soft)] mb-1">
                       Previsão de entrega
                     </label>
                     <input
@@ -4434,12 +4435,12 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                       onChange={(e) =>
                         setForm((p) => (p ? { ...p, expectedDeliveryDate: e.target.value } : p))
                       }
-                      className="w-full rounded-lg border border-[#D9E0EC] bg-[#F3F6FB] px-2.5 py-1.5 text-xs"
+                      className="w-full rounded-lg border border-[var(--line)] bg-[var(--bg-soft)] px-2.5 py-1.5 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                     />
                     {agendaSuggestedIso ? (
-                      <div className="mt-1 flex items-center justify-between gap-1 text-[10px] text-[#727784]">
+                      <div className="mt-1 flex items-center justify-between gap-1 text-[10px] text-[var(--muted)]">
                         <span>
-                          Agenda: <strong className="text-[#091b36]">{formatDateBR(agendaSuggestedIso)}</strong>
+                          Agenda: <strong className="text-[var(--text)]">{formatDateBR(agendaSuggestedIso)}</strong>
                         </span>
                         <button
                           type="button"
@@ -4448,26 +4449,26 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                               p ? { ...p, expectedDeliveryDate: agendaSuggestedIso } : p
                             )
                           }
-                          className="rounded px-1.5 py-0.5 bg-[#EAF2FD] text-[#0056ab] font-semibold hover:bg-[#dbeafe] cursor-pointer"
+                          className="rounded px-1.5 py-0.5 bg-[var(--accent-soft)] text-[var(--accent)] font-semibold hover:bg-[var(--accent-soft-hover)] cursor-pointer"
                         >
                           Usar
                         </button>
                       </div>
                     ) : (
-                      <span className="block mt-1 text-[10px] text-[#727784]">
+                      <span className="block mt-1 text-[10px] text-[var(--muted)]">
                         Defina horas para calcular na agenda
                       </span>
                     )}
                   </div>
-                  <div className="rounded-lg bg-[#F3F6FB] border border-[#D9E0EC] px-2.5 py-1.5">
-                    <span className="block text-[10px] text-[#727784]">Total OS</span>
-                    <strong className="text-xs text-[#091b36] tabular-nums">
+                  <div className="rounded-lg bg-[var(--bg-soft)] border border-[var(--line)] px-2.5 py-1.5">
+                    <span className="block text-[10px] text-[var(--muted)]">Total OS</span>
+                    <strong className="text-xs text-[var(--text)] tabular-nums">
                       {formatBRL(formPricing.totalOs)}
                     </strong>
                   </div>
-                  <div className="rounded-lg bg-[#F3F6FB] border border-[#D9E0EC] px-2.5 py-1.5">
-                    <span className="block text-[10px] text-[#727784]">Saldo restante</span>
-                    <strong className="text-xs text-[#0056ab] tabular-nums">
+                  <div className="rounded-lg bg-[var(--bg-soft)] border border-[var(--line)] px-2.5 py-1.5">
+                    <span className="block text-[10px] text-[var(--muted)]">Saldo restante</span>
+                    <strong className="text-xs text-[var(--accent)] tabular-nums">
                       {formPricing.remainingBalance > 0
                         ? formatBRL(formPricing.remainingBalance)
                         : 'Quitado'}
@@ -4476,25 +4477,25 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                 </div>
 
                 {formPricing.partMissing && (
-                  <p className="text-[11px] font-semibold text-[#D97706]">
+                  <p className="text-[11px] font-semibold text-[var(--warn)]">
                     Peça sob encomenda: sinal sugerido de pelo menos {formatBRL(form.partCost)}, para não financiar a peça.
                   </p>
                 )}
               </div>
 
               {formError && (
-                <div className="rounded-xl bg-[#FEE2E2] border border-[#DC2626]/30 p-3 text-xs font-semibold text-[#DC2626]">
+                <div className="rounded-xl bg-[var(--err-soft)] border border-[var(--err)]/30 p-3 text-xs font-semibold text-[var(--err)]">
                   {formError}
                 </div>
               )}
 
               {softConfirmWarnings.length > 0 && pendingSavePayload && (
-                <div className="rounded-xl bg-[#FFF7E6] border border-[#D97706]/40 p-3.5 space-y-2.5">
-                  <div className="flex items-center gap-2 text-xs font-bold text-[#D97706]">
+                <div className="rounded-xl bg-[var(--warn-soft)] border border-[var(--warn)]/40 p-3.5 space-y-2.5">
+                  <div className="flex items-center gap-2 text-xs font-bold text-[var(--warn)]">
                     <AlertTriangle className="w-4 h-4 shrink-0" />
                     <span>Confirmação necessária antes de salvar</span>
                   </div>
-                  <ul className="list-disc pl-5 text-xs text-[#414752] space-y-1">
+                  <ul className="list-disc pl-5 text-xs text-[var(--text-soft)] space-y-1">
                     {softConfirmWarnings.map((w, i) => (
                       <li key={i}>{w}</li>
                     ))}
@@ -4506,7 +4507,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                         setSoftConfirmWarnings([]);
                         setPendingSavePayload(null);
                       }}
-                      className="flex-1 rounded-xl border border-[#D9E0EC] bg-white py-2 text-xs font-semibold text-[#414752] cursor-pointer"
+                      className="flex-1 rounded-xl border border-[var(--line)] bg-[var(--card)] py-2 text-xs font-semibold text-[var(--text-soft)] cursor-pointer"
                     >
                       Voltar e Revisar
                     </button>
@@ -4515,7 +4516,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                       onClick={() =>
                         commitOsFormSave(pendingSavePayload.triage, pendingSavePayload.exitWarningNote)
                       }
-                      className="flex-1 rounded-xl bg-[#D97706] py-2 text-xs font-bold text-white hover:bg-[#b45309] cursor-pointer"
+                      className="flex-1 rounded-xl bg-[var(--warn)] py-2 text-xs font-bold text-[var(--warn-fg)] hover:brightness-110 cursor-pointer"
                     >
                       Confirmar e Salvar OS
                     </button>
@@ -4523,17 +4524,17 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                 </div>
               )}
 
-              <div className="flex gap-2 pt-2 border-t border-[#D9E0EC]">
+              <div className="flex gap-2 pt-2 border-t border-[var(--line)]">
                 <button
                   type="button"
                   onClick={() => setFormOpen(false)}
-                  className="flex-1 rounded-xl border border-[#D9E0EC] py-2.5 text-xs font-semibold text-[#414752] cursor-pointer"
+                  className="flex-1 rounded-xl border border-[var(--line)] py-2.5 text-xs font-semibold text-[var(--text-soft)] cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 rounded-xl bg-[#0056ab] py-2.5 text-xs font-bold text-white hover:bg-[#1b6fd1] cursor-pointer"
+                  className="flex-1 rounded-xl bg-[var(--accent)] py-2.5 text-xs font-bold text-[var(--accent-fg)] hover:brightness-110 cursor-pointer"
                 >
                   {form.editingId ? 'Salvar Alterações da OS' : 'Salvar Nova OS'}
                 </button>
@@ -4545,21 +4546,22 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         {/* Modal de confirmação suave de Status (Pronto / Entregue / IMEI) */}
         {pendingInspectorStatus && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#091b36]/55 backdrop-blur-xs p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-xs p-4"
+            style={{ backgroundColor: 'var(--scrim)' }}
             data-modal-open="true"
             onClick={() => setPendingInspectorStatus(null)}
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md rounded-2xl bg-white p-6 border border-[#D9E0EC] shadow-xl space-y-4"
+              className="w-full max-w-md rounded-2xl bg-[var(--card)] p-6 border border-[var(--line)] shadow-xl space-y-4"
             >
-              <div className="flex items-center gap-2 text-[#D97706]">
+              <div className="flex items-center gap-2 text-[var(--warn)]">
                 <ShieldAlert className="w-5 h-5 shrink-0" />
-                <h3 className="text-sm font-bold text-[#091b36]">
+                <h3 className="text-sm font-bold text-[var(--text)]">
                   Confirmar mudança para {pendingInspectorStatus.targetStatus}?
                 </h3>
               </div>
-              <ul className="list-disc pl-5 text-xs text-[#414752] space-y-1.5">
+              <ul className="list-disc pl-5 text-xs text-[var(--text-soft)] space-y-1.5">
                 {pendingInspectorStatus.warnings.map((w, i) => (
                   <li key={i}>{w}</li>
                 ))}
@@ -4568,7 +4570,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setPendingInspectorStatus(null)}
-                  className="flex-1 rounded-xl border border-[#D9E0EC] py-2.5 text-xs font-semibold text-[#414752] cursor-pointer"
+                  className="flex-1 rounded-xl border border-[var(--line)] py-2.5 text-xs font-semibold text-[var(--text-soft)] cursor-pointer"
                 >
                   Voltar
                 </button>
@@ -4583,7 +4585,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                       void triggerAutoPublicSync({ ...targetOrder, status: targetStatus });
                     }
                   }}
-                  className="flex-1 rounded-xl bg-[#0056ab] py-2.5 text-xs font-bold text-white cursor-pointer"
+                  className="flex-1 rounded-xl bg-[var(--accent)] py-2.5 text-xs font-bold text-[var(--accent-fg)] cursor-pointer"
                 >
                   Marcar Mesmo Assim
                 </button>
@@ -4595,7 +4597,8 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         {/* Modal Receber Pagamento */}
         {paymentModalOrder && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#091b36]/55 backdrop-blur-xs p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-xs p-4"
+            style={{ backgroundColor: 'var(--scrim)' }}
             data-modal-open="true"
             onClick={() => setPaymentModalOrder(null)}
           >
@@ -4614,22 +4617,22 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                 setPaymentModalOrder(null);
               }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-sm rounded-2xl bg-white p-6 border border-[#D9E0EC] shadow-xl space-y-4"
+              className="w-full max-w-sm rounded-2xl bg-[var(--card)] p-6 border border-[var(--line)] shadow-xl space-y-4"
             >
               <div className="flex items-center justify-between">
-                <h3 className="text-base font-bold text-[#091b36]">
+                <h3 className="text-base font-bold text-[var(--text)]">
                   Receber · OS {paymentModalOrder.code}
                 </h3>
                 <button
                   type="button"
                   onClick={() => setPaymentModalOrder(null)}
-                  className="p-1 rounded-lg text-[#727784] hover:bg-[#F3F6FB] cursor-pointer"
+                  className="p-1 rounded-lg text-[var(--muted)] hover:bg-[var(--bg-soft)] cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-[#414752] mb-1">Valor (R$)</label>
+                <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Valor (R$)</label>
                 <input
                   type="number"
                   step="0.01"
@@ -4641,15 +4644,15 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                   required
                   value={paymentAmount}
                   onChange={(e) => setPaymentAmount(e.target.value)}
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs font-bold tabular-nums"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-bold text-[var(--text)] tabular-nums focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-[#414752] mb-1">Forma</label>
+                <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Forma</label>
                 <select
                   value={paymentMethod}
                   onChange={(e) => setPaymentMethod(e.target.value)}
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                 >
                   {(state.cfg.formas.length ? state.cfg.formas : ['Pix', 'Dinheiro']).map((f) => (
                     <option key={f} value={f}>
@@ -4662,13 +4665,13 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setPaymentModalOrder(null)}
-                  className="flex-1 rounded-xl border border-[#D9E0EC] py-2.5 text-xs font-semibold text-[#414752] cursor-pointer"
+                  className="flex-1 rounded-xl border border-[var(--line)] py-2.5 text-xs font-semibold text-[var(--text-soft)] cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 rounded-xl bg-[#16A34A] py-2.5 text-xs font-bold text-white cursor-pointer"
+                  className="flex-1 rounded-xl bg-[var(--ok)] py-2.5 text-xs font-bold text-[var(--ok-fg)] cursor-pointer"
                 >
                   Registrar Entrada
                 </button>
@@ -4680,7 +4683,8 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         {/* Modal Cancelar / Marcar Perdido */}
         {cancelModalOrder && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#091b36]/55 backdrop-blur-xs p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-xs p-4"
+            style={{ backgroundColor: 'var(--scrim)' }}
             data-modal-open="true"
             onClick={() => setCancelModalOrder(null)}
           >
@@ -4698,15 +4702,15 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                 setCancelModalOrder(null);
               }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md rounded-2xl bg-white p-6 border border-[#D9E0EC] shadow-xl space-y-4"
+              className="w-full max-w-md rounded-2xl bg-[var(--card)] p-6 border border-[var(--line)] shadow-xl space-y-4"
             >
-              <h3 className="text-base font-bold text-[#091b36]">
+              <h3 className="text-base font-bold text-[var(--text)]">
                 {cancelMarkLost
                   ? `Marcar Orçamento Perdido · ${cancelModalOrder.code}`
                   : `Cancelar OS · ${cancelModalOrder.code}`}
               </h3>
               {!cancelMarkLost && diagTaxaVal > 0 && !cancelModalOrder.isDiagOnly && !cancelModalOrder.cancelHandled && (
-                <label className="flex items-start gap-2 rounded-xl bg-[#F3F6FB] p-3 border border-[#D9E0EC] text-xs cursor-pointer">
+                <label className="flex items-start gap-2 rounded-xl bg-[var(--bg-soft)] p-3 border border-[var(--line)] text-xs cursor-pointer">
                   <input
                     type="checkbox"
                     checked={cancelChargeDiag}
@@ -4729,7 +4733,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 
               {(cancelModalOrder.paidAmount || 0) > 0 && !cancelModalOrder.cancelHandled && (
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+                  <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                     Valor pago pelo cliente: {formatBRL(cancelModalOrder.paidAmount || 0)}. Quanto devolver?
                   </label>
                   <input
@@ -4739,7 +4743,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                     max={cancelModalOrder.paidAmount || 0}
                     value={cancelRefund}
                     onChange={(e) => setCancelRefund(e.target.value)}
-                    className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs font-bold tabular-nums"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-bold text-[var(--text)] tabular-nums focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
               )}
@@ -4748,13 +4752,13 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setCancelModalOrder(null)}
-                  className="flex-1 rounded-xl border border-[#D9E0EC] py-2.5 text-xs font-semibold text-[#414752] cursor-pointer"
+                  className="flex-1 rounded-xl border border-[var(--line)] py-2.5 text-xs font-semibold text-[var(--text-soft)] cursor-pointer"
                 >
                   Voltar
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 rounded-xl bg-[#DC2626] py-2.5 text-xs font-bold text-white cursor-pointer"
+                  className="flex-1 rounded-xl bg-[var(--err)] py-2.5 text-xs font-bold text-[var(--err-fg)] cursor-pointer"
                 >
                   Confirmar Cancelamento
                 </button>
@@ -4766,7 +4770,8 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         {/* Modal Excluir OS com PIN de Administrador */}
         {deleteModalOrder && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#091b36]/60 backdrop-blur-xs p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-xs p-4"
+            style={{ backgroundColor: 'var(--scrim)' }}
             data-modal-open="true"
             onClick={() => setDeleteModalOrder(null)}
           >
@@ -4787,19 +4792,19 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                 onSelectOrder(null);
               }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md rounded-2xl bg-white p-6 border border-[#DC2626]/30 shadow-xl space-y-4"
+              className="w-full max-w-md rounded-2xl bg-[var(--card)] p-6 border border-[var(--err)]/30 shadow-xl space-y-4"
             >
-              <h3 className="text-base font-bold text-[#DC2626]">
+              <h3 className="text-base font-bold text-[var(--err)]">
                 Excluir definitivamente OS {deleteModalOrder.code}?
               </h3>
-              <p className="text-xs text-[#414752]">
+              <p className="text-xs text-[var(--text-soft)]">
                 Esta ação apaga a OS, remove{' '}
                 <strong>
                   {state.transactions.filter((tx) => tx.orderId === deleteModalOrder.id).length} lançamento(s)
                 </strong>{' '}
                 do caixa vinculados e devolve peças baixadas ao estoque.
               </p>
-              <label className="flex items-start gap-2 text-xs text-[#091b36] cursor-pointer">
+              <label className="flex items-start gap-2 text-xs text-[var(--text)] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={deleteConfirmCheck}
@@ -4809,7 +4814,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                 <span>Entendo que os lançamentos financeiros vinculados também serão apagados.</span>
               </label>
               <div>
-                <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+                <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                   Digite seu PIN de Administrador para confirmar
                 </label>
                 <input
@@ -4819,21 +4824,21 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                   required
                   value={deleteAdminPin}
                   onChange={(e) => setDeleteAdminPin(e.target.value)}
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs font-mono"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-mono text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
-              {deleteError && <p className="text-xs font-semibold text-[#DC2626]">{deleteError}</p>}
+              {deleteError && <p className="text-xs font-semibold text-[var(--err)]">{deleteError}</p>}
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => setDeleteModalOrder(null)}
-                  className="flex-1 rounded-xl border border-[#D9E0EC] py-2.5 text-xs font-semibold text-[#414752] cursor-pointer"
+                  className="flex-1 rounded-xl border border-[var(--line)] py-2.5 text-xs font-semibold text-[var(--text-soft)] cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 rounded-xl bg-[#DC2626] py-2.5 text-xs font-bold text-white cursor-pointer"
+                  className="flex-1 rounded-xl bg-[var(--err)] py-2.5 text-xs font-bold text-[var(--err-fg)] cursor-pointer"
                 >
                   Excluir Definitivamente
                 </button>
@@ -4859,7 +4864,10 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
             approxKb = 0;
           }
           return (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#091b36]/75 backdrop-blur-xs p-4 overflow-y-auto">
+            <div
+              className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-xs p-4 overflow-y-auto"
+              style={{ backgroundColor: 'var(--scrim)' }}
+            >
               <div className="w-full max-w-lg rounded-2xl bg-[#0B0F17] text-white p-6 border border-[#2A3954] shadow-2xl space-y-4 my-auto">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-[#06B6D4]">
@@ -4943,7 +4951,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowEngineeringModal(false)}
-                    className="rounded-xl bg-[#0056ab] px-4 py-2 text-xs font-bold text-white cursor-pointer"
+                    className="rounded-xl bg-[var(--accent)] px-4 py-2 text-xs font-bold text-[var(--accent-fg)] cursor-pointer"
                   >
                     Fechar
                   </button>
@@ -4958,7 +4966,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
       {activeOrder && printMode === 'a4' && (
         <section
           id="print-os-a4"
-          className="hidden print:block bg-white text-black text-[10px] leading-tight"
+          className="hidden print:block print-force-light bg-white text-black text-[10px] leading-tight"
         >
           <div className="flex items-center justify-between border-b-2 border-black pb-1.5 mb-1.5">
             <div className="flex items-center gap-2.5">

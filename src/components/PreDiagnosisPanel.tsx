@@ -41,18 +41,18 @@ export const PreDiagnosisPanel: React.FC<PreDiagnosisPanelProps> = ({
   if (!hasContent) return null;
 
   return (
-    <div className="rounded-xl border border-[#0056ab]/25 bg-[#EAF2FD]/45 px-3 py-2.5 space-y-2">
+    <div className="rounded-xl border border-[var(--accent)]/25 bg-[var(--accent-soft)] px-3 py-2.5 space-y-2">
       <button
         type="button"
         onClick={() => setExpanded((e) => !e)}
         className="w-full flex items-center justify-between gap-2 text-left cursor-pointer"
       >
         <div className="flex items-center gap-2 min-w-0">
-          <Stethoscope className="w-3.5 h-3.5 text-[#0056ab] shrink-0" />
-          <span className="text-[11px] font-bold text-[#091b36] truncate">
+          <Stethoscope className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" />
+          <span className="text-[11px] font-bold text-[var(--text)] truncate">
             Pré-Diagnóstico Offline
           </span>
-          <span className="text-[10px] text-[#414752] truncate">
+          <span className="text-[10px] text-[var(--text-soft)] truncate">
             {result.matchedTemplates.length > 0
               ? `${result.matchedTemplates.length} roteiro(s) sugerido(s)`
               : ''}
@@ -63,32 +63,32 @@ export const PreDiagnosisPanel: React.FC<PreDiagnosisPanelProps> = ({
           </span>
         </div>
         {expanded ? (
-          <ChevronUp className="w-4 h-4 text-[#414752] shrink-0" />
+          <ChevronUp className="w-4 h-4 text-[var(--text-soft)] shrink-0" />
         ) : (
-          <ChevronDown className="w-4 h-4 text-[#414752] shrink-0" />
+          <ChevronDown className="w-4 h-4 text-[var(--text-soft)] shrink-0" />
         )}
       </button>
 
       {expanded && (
-        <div className="space-y-2 pt-1 border-t border-[#0056ab]/15">
+        <div className="space-y-2 pt-1 border-t border-[var(--accent)]/15">
           {result.modelHistory && (
-            <div className="rounded-lg bg-white border border-[#D9E0EC] px-2.5 py-2 text-[11px] space-y-1">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[#091b36]">
+            <div className="rounded-lg bg-[var(--card)] border border-[var(--line)] px-2.5 py-2 text-[11px] space-y-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[var(--text)]">
                 <span className="inline-flex items-center gap-1 font-bold">
-                  <History className="w-3.5 h-3.5 text-[#0056ab]" />
+                  <History className="w-3.5 h-3.5 text-[var(--accent)]" />
                   <span>
                     Histórico do modelo ({result.modelHistory.deliveredCount} entregues)
                   </span>
                 </span>
                 {result.modelHistory.avgHours !== null && (
-                  <span className="inline-flex items-center gap-1 font-mono font-bold text-[#0056ab] tabular-nums">
+                  <span className="inline-flex items-center gap-1 font-mono font-bold text-[var(--accent)] tabular-nums">
                     <Clock className="w-3 h-3" />
                     Tempo médio real: {result.modelHistory.avgHours}h
                   </span>
                 )}
               </div>
               {result.modelHistory.topServices.length > 0 && (
-                <p className="text-[10px] text-[#414752]">
+                <p className="text-[10px] text-[var(--text-soft)]">
                   Serviços frequentes nesse aparelho:{' '}
                   <strong>{result.modelHistory.topServices.join(' · ')}</strong>
                 </p>
@@ -99,18 +99,18 @@ export const PreDiagnosisPanel: React.FC<PreDiagnosisPanelProps> = ({
           {result.matchedTemplates.map(({ template }) => (
             <div
               key={template.id}
-              className="rounded-lg bg-white border border-[#D9E0EC] px-2.5 py-2 text-[11px] space-y-1"
+              className="rounded-lg bg-[var(--card)] border border-[var(--line)] px-2.5 py-2 text-[11px] space-y-1"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="font-bold text-[#091b36]">{template.t}</span>
-                <span className="text-[10px] text-[#727784] shrink-0">{template.pg}</span>
+                <span className="font-bold text-[var(--text)]">{template.t}</span>
+                <span className="text-[10px] text-[var(--muted)] shrink-0">{template.pg}</span>
               </div>
-              <ol className="list-decimal list-inside space-y-0.5 text-[10.5px] text-[#414752]">
+              <ol className="list-decimal list-inside space-y-0.5 text-[10.5px] text-[var(--text-soft)]">
                 {template.p.slice(0, 4).map((step, idx) => (
                   <li key={idx}>
                     <span>{step.text}</span>
                     {step.warning && (
-                      <span className="ml-1 inline-flex items-center gap-0.5 text-[#DC2626] font-semibold">
+                      <span className="ml-1 inline-flex items-center gap-0.5 text-[var(--err)] font-semibold">
                         <AlertTriangle className="w-3 h-3 inline" /> {step.warning}
                       </span>
                     )}
@@ -129,7 +129,7 @@ export const PreDiagnosisPanel: React.FC<PreDiagnosisPanelProps> = ({
                           .join('; ')}.`
                       )
                     }
-                    className="text-[10px] font-semibold text-[#0056ab] hover:underline cursor-pointer"
+                    className="text-[10px] font-semibold text-[var(--accent)] hover:underline cursor-pointer"
                   >
                     + Inserir roteiro nas observações
                   </button>

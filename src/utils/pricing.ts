@@ -16,6 +16,7 @@ import {
   TransactionEnvelope,
   TransactionSubEnvelope,
 } from '../types/lab';
+import { DEFAULT_SYS_THEME_TOKENS } from '../services/benchPowerTheme';
 
 // Official MicroLab Financial & Pricing Parameters
 
@@ -225,6 +226,11 @@ export function createDefaultLabConfig(): LabConfig {
     termoPecaCli: DEFAULT_TERMO_PECA_CLI,
     catDesp: [...DEFAULT_CAT_DESP],
     fonteTema: '',
+    sysTheme: {
+      v: 1,
+      presetId: 'microlab',
+      tokens: { ...DEFAULT_SYS_THEME_TOKENS },
+    },
     tempCal: {},
     pmicMin: 3.4,
     defeitosExtra: [],

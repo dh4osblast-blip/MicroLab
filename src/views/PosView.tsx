@@ -308,17 +308,17 @@ export const PosView: React.FC = () => {
     <div className="space-y-4 print:hidden">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
-          <h1 className="text-lg sm:text-xl font-bold text-[#091b36]">PDV Rápido &amp; Caixa Balcão</h1>
-          <p className="text-xs text-[#727784]">
+          <h1 className="text-lg sm:text-xl font-bold text-[var(--text)]">PDV Rápido &amp; Caixa Balcão</h1>
+          <p className="text-xs text-[var(--muted)]">
             Venda expressa de peças do estoque ou itens avulsos com baixa automática e estorno integrado
           </p>
         </div>
-        <div className="flex items-center gap-1 bg-white p-1 rounded-xl border border-[#D9E0EC] self-start">
+        <div className="flex items-center gap-1 bg-[var(--card)] p-1 rounded-xl border border-[var(--line)] self-start">
           <button
             type="button"
             onClick={() => setActiveTab('pdv')}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap ${
-              activeTab === 'pdv' ? 'bg-[#0056ab] text-white' : 'text-[#414752] hover:bg-[#F3F6FB]'
+              activeTab === 'pdv' ? 'bg-[var(--accent)] text-[var(--accent-fg)]' : 'text-[var(--text-soft)] hover:bg-[var(--bg-soft)]'
             }`}
           >
             <ShoppingBag className="w-3.5 h-3.5" />
@@ -329,18 +329,18 @@ export const PosView: React.FC = () => {
             onClick={() => setActiveTab('historico')}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap ${
               activeTab === 'historico'
-                ? 'bg-[#0056ab] text-white'
-                : 'text-[#414752] hover:bg-[#F3F6FB]'
+                ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
+                : 'text-[var(--text-soft)] hover:bg-[var(--bg-soft)]'
             }`}
           >
             <History className="w-3.5 h-3.5" />
-            <span>Histórico ({state.vendas.length})</span>
+            <span className="tabular-nums">Histórico ({state.vendas.length})</span>
           </button>
         </div>
       </div>
 
       {feedbackError && (
-        <div className="rounded-xl border border-[#DC2626]/30 bg-[#FEF2F2] px-3.5 py-2.5 text-xs text-[#991B1B] flex items-center gap-2">
+        <div className="rounded-xl border border-[var(--err)]/30 bg-[var(--err-soft)] px-3.5 py-2.5 text-xs text-[var(--err)] flex items-center gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0" />
           <span>{feedbackError}</span>
         </div>
@@ -353,15 +353,15 @@ export const PosView: React.FC = () => {
             {/* Quick Custom Item Form */}
             <form
               onSubmit={handleAddCustomItem}
-              className="rounded-2xl bg-white p-4 border border-[#D9E0EC] space-y-2.5"
+              className="rounded-2xl bg-[var(--card)] p-4 border border-[var(--line)] space-y-2.5"
             >
-              <p className="text-xs font-bold text-[#091b36]">Adicionar Item ou Serviço Avulso ao Carrinho</p>
+              <p className="text-xs font-bold text-[var(--text)]">Adicionar Item ou Serviço Avulso ao Carrinho</p>
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
                 <input
                   value={customName}
                   onChange={(e) => setCustomName(e.target.value)}
                   placeholder="Descrição (ex: Película, Cabo USB-C, Limpeza...)"
-                  className="sm:col-span-7 rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs text-[#091b36]"
+                  className="sm:col-span-7 rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
                 />
                 <input
                   type="number"
@@ -370,11 +370,11 @@ export const PosView: React.FC = () => {
                   value={customPrice}
                   onChange={(e) => setCustomPrice(e.target.value)}
                   placeholder="Valor (R$)"
-                  className="sm:col-span-3 rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs font-bold text-[#091b36] tabular-nums"
+                  className="sm:col-span-3 rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-bold text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)] tabular-nums"
                 />
                 <button
                   type="submit"
-                  className="sm:col-span-2 inline-flex items-center justify-center gap-1 rounded-xl bg-[#0056ab] py-2 px-3 text-xs font-semibold text-white hover:bg-[#1b6fd1] cursor-pointer whitespace-nowrap"
+                  className="sm:col-span-2 inline-flex items-center justify-center gap-1 rounded-xl bg-[var(--accent)] py-2 px-3 text-xs font-semibold text-[var(--accent-fg)] hover:brightness-110 cursor-pointer whitespace-nowrap"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Incluir</span>
@@ -382,14 +382,14 @@ export const PosView: React.FC = () => {
               </div>
             </form>
 
-            <div className="rounded-2xl bg-white p-3.5 border border-[#D9E0EC] space-y-2.5">
+            <div className="rounded-2xl bg-[var(--card)] p-3.5 border border-[var(--line)] space-y-2.5">
               <div className="relative">
-                <Search className="w-4 h-4 text-[#727784] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-[var(--muted)] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Buscar peça em estoque por nome ou SKU..."
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] pl-9 pr-3 py-2 text-xs text-[#091b36]"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] pl-9 pr-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
               <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
@@ -400,8 +400,8 @@ export const PosView: React.FC = () => {
                     onClick={() => setCatFilter(cat)}
                     className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
                       catFilter === cat
-                        ? 'bg-[#0056ab] text-white'
-                        : 'bg-[#F3F6FB] text-[#414752] hover:bg-[#EAF2FD]'
+                        ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
+                        : 'bg-[var(--bg-soft)] text-[var(--text-soft)] hover:bg-[var(--accent-soft)]'
                     }`}
                   >
                     {cat}
@@ -416,32 +416,32 @@ export const PosView: React.FC = () => {
                   key={item.id}
                   type="button"
                   onClick={() => addToCart(item)}
-                  className="rounded-2xl bg-white p-4 border border-[#D9E0EC] hover:border-[#0056ab] transition-colors text-left flex flex-col justify-between gap-2 cursor-pointer"
+                  className="rounded-2xl bg-[var(--card)] p-4 border border-[var(--line)] hover:border-[var(--accent)] transition-colors text-left flex flex-col justify-between gap-2 cursor-pointer"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10px] font-mono text-[#727784]">{item.sku}</span>
+                      <span className="text-[10px] font-mono text-[var(--muted)]">{item.sku}</span>
                       <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] font-semibold text-[#16A34A] bg-[#DCFCE7] px-1.5 py-0.5 rounded tabular-nums">
+                        <span className="text-[10px] font-semibold text-[var(--ok)] bg-[var(--ok-soft)] px-1.5 py-0.5 rounded tabular-nums">
                           {item.stock} un.
                         </span>
-                        <span className="text-[10px] font-semibold text-[#0056ab] bg-[#EAF2FD] px-2 py-0.5 rounded">
+                        <span className="text-[10px] font-semibold text-[var(--accent)] bg-[var(--accent-soft)] px-2 py-0.5 rounded">
                           {item.category}
                         </span>
                       </div>
                     </div>
-                    <p className="text-xs font-bold text-[#091b36] mt-1.5">{item.name}</p>
+                    <p className="text-xs font-bold text-[var(--text)] mt-1.5">{item.name}</p>
                   </div>
-                  <div className="flex items-center justify-between pt-2 border-t border-[#D9E0EC]">
-                    <span className="text-sm font-bold text-[#091b36] tabular-nums">{formatBRL(item.price)}</span>
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0056ab]">
+                  <div className="flex items-center justify-between pt-2 border-t border-[var(--line)]">
+                    <span className="text-sm font-bold text-[var(--text)] tabular-nums">{formatBRL(item.price)}</span>
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent)]">
                       <Plus className="w-3.5 h-3.5" /> Adicionar
                     </span>
                   </div>
                 </button>
               ))}
               {filtered.length === 0 && (
-                <div className="col-span-full rounded-2xl bg-white p-8 border border-[#D9E0EC] text-center text-xs text-[#727784]">
+                <div className="col-span-full rounded-2xl bg-[var(--card)] p-8 border border-[var(--line)] text-center text-xs text-[var(--muted)]">
                   {stockCatalog.length === 0
                     ? 'Nenhuma peça com saldo em estoque no momento. Cadastre em Produtos & Peças ou use o lançamento avulso acima.'
                     : 'Nenhum item encontrado com os filtros atuais.'}
@@ -451,17 +451,17 @@ export const PosView: React.FC = () => {
           </div>
 
           {/* Cart & Checkout */}
-          <div className="lg:col-span-5 rounded-2xl bg-white p-5 border border-[#D9E0EC] space-y-4">
+          <div className="lg:col-span-5 rounded-2xl bg-[var(--card)] p-5 border border-[var(--line)] space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold text-[#091b36] flex items-center gap-2">
-                <ShoppingBag className="w-4 h-4 text-[#0056ab]" />
+              <h2 className="text-sm font-bold text-[var(--text)] flex items-center gap-2">
+                <ShoppingBag className="w-4 h-4 text-[var(--accent)]" />
                 <span>Carrinho Atual</span>
               </h2>
               {cart.length > 0 && (
                 <button
                   type="button"
                   onClick={() => setCart([])}
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#DC2626] hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--err)] hover:underline cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Limpar</span>
@@ -473,28 +473,28 @@ export const PosView: React.FC = () => {
               {cart.map((c) => (
                 <div
                   key={c.item.id}
-                  className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#F3F6FB] border border-[#D9E0EC]"
+                  className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[var(--bg-soft)] border border-[var(--line)]"
                 >
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-[#091b36] truncate">{c.item.name}</p>
-                    <p className="text-[11px] text-[#727784] tabular-nums">
+                    <p className="text-xs font-semibold text-[var(--text)] truncate">{c.item.name}</p>
+                    <p className="text-[11px] text-[var(--muted)] tabular-nums">
                       {formatBRL(c.item.price)} × {c.qty} ={' '}
-                      <strong className="text-[#091b36]">{formatBRL(c.item.price * c.qty)}</strong>
+                      <strong className="text-[var(--text)]">{formatBRL(c.item.price * c.qty)}</strong>
                     </p>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
                     <button
                       type="button"
                       onClick={() => updateQty(c.item.id, -1)}
-                      className="w-7 h-7 rounded-lg bg-white border border-[#D9E0EC] flex items-center justify-center cursor-pointer"
+                      className="w-7 h-7 rounded-lg bg-[var(--card)] border border-[var(--line)] text-[var(--text)] flex items-center justify-center cursor-pointer"
                     >
                       <Minus className="w-3.5 h-3.5" />
                     </button>
-                    <span className="w-6 text-center text-xs font-bold tabular-nums">{c.qty}</span>
+                    <span className="w-6 text-center text-xs font-bold text-[var(--text)] tabular-nums">{c.qty}</span>
                     <button
                       type="button"
                       onClick={() => updateQty(c.item.id, 1)}
-                      className="w-7 h-7 rounded-lg bg-white border border-[#D9E0EC] flex items-center justify-center cursor-pointer"
+                      className="w-7 h-7 rounded-lg bg-[var(--card)] border border-[var(--line)] text-[var(--text)] flex items-center justify-center cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                     </button>
@@ -502,7 +502,7 @@ export const PosView: React.FC = () => {
                 </div>
               ))}
               {cart.length === 0 && (
-                <p className="py-6 text-center text-xs text-[#727784]">
+                <p className="py-6 text-center text-xs text-[var(--muted)]">
                   Adicione um item avulso ou selecione uma peça em estoque para iniciar a venda.
                 </p>
               )}
@@ -511,13 +511,13 @@ export const PosView: React.FC = () => {
             <div className="space-y-2.5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+                  <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                     Cliente (opcional)
                   </label>
                   <select
                     value={selectedClientId}
                     onChange={(e) => setSelectedClientId(e.target.value)}
-                    className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs text-[#091b36]"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                   >
                     <option value="">Consumidor Balcão</option>
                     {state.clients.map((cli) => (
@@ -528,11 +528,11 @@ export const PosView: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#414752] mb-1">Vendedor</label>
+                  <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Vendedor</label>
                   <select
                     value={selectedSeller}
                     onChange={(e) => setSelectedSeller(e.target.value)}
-                    className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs text-[#091b36]"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                   >
                     <option value="">Não informado</option>
                     {sellerOptions.map((sellerName) => (
@@ -547,26 +547,26 @@ export const PosView: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {!selectedClientId && (
                   <div>
-                    <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+                    <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                       Identificação Balcão
                     </label>
                     <input
                       value={walkInCustomerName}
                       onChange={(e) => setWalkInCustomerName(e.target.value)}
                       placeholder="Consumidor Balcão"
-                      className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs text-[#091b36]"
+                      className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
                     />
                   </div>
                 )}
                 <div className={selectedClientId ? 'sm:col-span-2' : ''}>
-                  <label className="block text-[11px] font-semibold text-[#414752] mb-1">Desconto (R$)</label>
+                  <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">Desconto (R$)</label>
                   <input
                     type="number"
                     step="0.01"
                     min="0"
                     value={discount}
                     onChange={(e) => setDiscount(e.target.value)}
-                    className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs tabular-nums"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)] tabular-nums"
                   />
                 </div>
               </div>
@@ -574,7 +574,7 @@ export const PosView: React.FC = () => {
 
             {/* Payment Method Selector */}
             <div>
-              <label className="block text-[11px] font-semibold text-[#414752] mb-1.5">
+              <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1.5">
                 Forma de Pagamento
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -593,8 +593,8 @@ export const PosView: React.FC = () => {
                       onClick={() => setPaymentMethod(pm)}
                       className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border text-xs font-semibold cursor-pointer ${
                         active
-                          ? 'bg-[#EAF2FD] border-[#0056ab] text-[#0056ab]'
-                          : 'bg-[#F3F6FB] border-[#D9E0EC] text-[#414752]'
+                          ? 'bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--accent)]'
+                          : 'bg-[var(--bg-soft)] border-[var(--line)] text-[var(--text-soft)]'
                       }`}
                     >
                       <Icon className="w-4 h-4 shrink-0" />
@@ -606,21 +606,21 @@ export const PosView: React.FC = () => {
             </div>
 
             {isPixMethod && total > 0 && (
-              <div className="rounded-xl bg-[#F3F6FB] p-3 border border-[#D9E0EC] flex items-center gap-3">
+              <div className="rounded-xl bg-[var(--bg-soft)] p-3 border border-[var(--line)] flex items-center gap-3">
                 <PixQrGraphic payload={pdvPixPayload} size={96} />
                 <div className="text-xs space-y-1 min-w-0 flex-1">
-                  <p className="font-bold text-[#091b36]">PIX Banco Inter Instantâneo</p>
-                  <p className="text-[11px] text-[#727784] truncate">
+                  <p className="font-bold text-[var(--text)]">PIX Banco Inter Instantâneo</p>
+                  <p className="text-[11px] text-[var(--muted)] truncate">
                     Chave: {formatPixKeyForEmv(state.labProfile.pixKey) || 'Não configurada'}
                   </p>
-                  <p className="text-sm font-bold text-[#0056ab] tabular-nums">{formatBRL(total)}</p>
+                  <p className="text-sm font-bold text-[var(--accent)] tabular-nums">{formatBRL(total)}</p>
                   {pdvPixPayload && (
                     <button
                       type="button"
                       onClick={handleCopyPdvPix}
-                      className="inline-flex items-center gap-1 rounded-lg bg-[#EAF2FD] px-2.5 py-1 text-[11px] font-semibold text-[#0056ab] hover:bg-[#dfe8ff] cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-lg bg-[var(--accent-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft-hover)] cursor-pointer"
                     >
-                      {pixCopied ? <Check className="w-3 h-3 text-[#16A34A]" /> : <Copy className="w-3 h-3" />}
+                      {pixCopied ? <Check className="w-3 h-3 text-[var(--ok)]" /> : <Copy className="w-3 h-3" />}
                       <span>{pixCopied ? 'Copiado!' : 'Copiar PIX EMV'}</span>
                     </button>
                   )}
@@ -629,9 +629,9 @@ export const PosView: React.FC = () => {
             )}
 
             {isCashMethod && (
-              <div className="rounded-xl bg-[#F3F6FB] p-3 border border-[#D9E0EC] grid grid-cols-2 gap-3 items-center">
+              <div className="rounded-xl bg-[var(--bg-soft)] p-3 border border-[var(--line)] grid grid-cols-2 gap-3 items-center">
                 <div>
-                  <label className="block text-[10px] font-semibold text-[#727784] mb-1">Valor Recebido (R$)</label>
+                  <label className="block text-[10px] font-semibold text-[var(--muted)] mb-1">Valor Recebido (R$)</label>
                   <input
                     type="number"
                     min="0"
@@ -639,26 +639,26 @@ export const PosView: React.FC = () => {
                     placeholder="0,00"
                     value={cashReceived}
                     onChange={(e) => setCashReceived(e.target.value)}
-                    className="w-full rounded-lg border border-[#D9E0EC] bg-white px-2.5 py-1.5 text-xs font-bold tabular-nums"
+                    className="w-full rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1.5 text-xs font-bold text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)] tabular-nums"
                   />
                 </div>
                 <div>
-                  <span className="block text-[10px] font-semibold text-[#727784]">Troco Calculado</span>
-                  <span className="text-base font-bold text-[#16A34A] tabular-nums">{formatBRL(changeAmount)}</span>
+                  <span className="block text-[10px] font-semibold text-[var(--muted)]">Troco Calculado</span>
+                  <span className="text-base font-bold text-[var(--ok)] tabular-nums">{formatBRL(changeAmount)}</span>
                 </div>
               </div>
             )}
 
-            <div className="pt-3 border-t border-[#D9E0EC] space-y-3">
+            <div className="pt-3 border-t border-[var(--line)] space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#727784]">Total a Pagar</span>
-                <span className="text-xl font-bold text-[#091b36] tabular-nums">{formatBRL(total)}</span>
+                <span className="text-xs font-semibold text-[var(--muted)]">Total a Pagar</span>
+                <span className="text-xl font-bold text-[var(--text)] tabular-nums">{formatBRL(total)}</span>
               </div>
               <button
                 type="button"
                 disabled={cart.length === 0 || total <= 0}
                 onClick={handleConfirmSale}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#16A34A] py-3 text-xs font-bold text-white hover:bg-[#15803d] transition-colors cursor-pointer disabled:opacity-40"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--ok)] py-3 text-xs font-bold text-[var(--ok-fg)] hover:brightness-110 transition-colors cursor-pointer disabled:opacity-40"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Confirmar Pagamento &amp; Emitir Recibo</span>
@@ -668,14 +668,14 @@ export const PosView: React.FC = () => {
         </div>
       ) : (
         <div className="space-y-3">
-          <div className="rounded-2xl bg-white p-3.5 border border-[#D9E0EC]">
+          <div className="rounded-2xl bg-[var(--card)] p-3.5 border border-[var(--line)]">
             <div className="relative">
-              <Search className="w-4 h-4 text-[#727784] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[var(--muted)] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 value={historySearch}
                 onChange={(e) => setHistorySearch(e.target.value)}
                 placeholder="Buscar venda por número, cliente, vendedor, forma ou item..."
-                className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] pl-9 pr-3 py-2 text-xs text-[#091b36]"
+                className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] pl-9 pr-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
               />
             </div>
           </div>
@@ -693,27 +693,27 @@ export const PosView: React.FC = () => {
               return (
                 <div
                   key={sale.id}
-                  className={`rounded-2xl bg-white p-4 border transition-colors space-y-3 ${
-                    isReversed ? 'border-[#D9E0EC] opacity-80' : 'border-[#D9E0EC]'
+                  className={`rounded-2xl bg-[var(--card)] p-4 border border-[var(--line)] transition-colors space-y-3 ${
+                    isReversed ? 'opacity-80' : ''
                   }`}
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs font-bold text-[#091b36]">
+                        <span className="text-xs font-bold text-[var(--text)] tabular-nums">
                           Venda nº {sale.n} · {clientLabel}
                         </span>
                         <span
                           className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                             isReversed
-                              ? 'bg-[#F3F6FB] text-[#727784] border border-[#D9E0EC]'
-                              : 'bg-[#DCFCE7] text-[#16A34A]'
+                              ? 'bg-[var(--bg-soft)] text-[var(--muted)] border border-[var(--line)]'
+                              : 'bg-[var(--ok-soft)] text-[var(--ok)]'
                           }`}
                         >
                           {isReversed ? 'Estornada' : 'Paga'}
                         </span>
                       </div>
-                      <p className="text-[11px] text-[#727784]">
+                      <p className="text-[11px] text-[var(--muted)]">
                         {formatDateBR(sale.data)} · {sale.forma}
                         {sale.vend ? ` · Vend.: ${sale.vend}` : ''}
                       </p>
@@ -721,26 +721,26 @@ export const PosView: React.FC = () => {
                     <div className="text-left sm:text-right shrink-0">
                       <span
                         className={`text-base font-bold tabular-nums ${
-                          isReversed ? 'line-through text-[#727784]' : 'text-[#091b36]'
+                          isReversed ? 'line-through text-[var(--muted)]' : 'text-[var(--text)]'
                         }`}
                       >
                         {formatBRL(saleTotal)}
                       </span>
                       {sale.desc > 0 && (
-                        <p className="text-[10px] text-[#727784] tabular-nums">
+                        <p className="text-[10px] text-[var(--muted)] tabular-nums">
                           Desconto: {formatBRL(sale.desc)}
                         </p>
                       )}
                     </div>
                   </div>
 
-                  <div className="rounded-xl bg-[#F3F6FB] px-3 py-2 border border-[#D9E0EC]/70 space-y-1">
+                  <div className="rounded-xl bg-[var(--bg-soft)] px-3 py-2 border border-[var(--line)] space-y-1">
                     {sale.itens.map((it, idx) => (
-                      <div key={idx} className="flex items-center justify-between text-[11px] text-[#414752]">
+                      <div key={idx} className="flex items-center justify-between text-[11px] text-[var(--text-soft)]">
                         <span className="truncate">
-                          <strong>{it.q}x</strong> {it.d}
+                          <strong className="tabular-nums">{it.q}x</strong> {it.d}
                         </span>
-                        <span className="font-semibold text-[#091b36] tabular-nums shrink-0 ml-2">
+                        <span className="font-semibold text-[var(--text)] tabular-nums shrink-0 ml-2">
                           {formatBRL(it.q * it.v)}
                         </span>
                       </div>
@@ -752,7 +752,7 @@ export const PosView: React.FC = () => {
                       href={waUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-xl bg-[#DCFCE7] px-3 py-1.5 text-[11px] font-bold text-[#16A34A] hover:bg-[#bbf7d0]"
+                      className="inline-flex items-center gap-1 rounded-xl bg-[var(--ok-soft)] px-3 py-1.5 text-[11px] font-bold text-[var(--ok)] hover:brightness-95"
                     >
                       <MessageCircle className="w-3.5 h-3.5" />
                       <span>WhatsApp</span>
@@ -760,7 +760,7 @@ export const PosView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handlePrintHistorySale(sale, 'a4')}
-                      className="inline-flex items-center gap-1 rounded-xl border border-[#D9E0EC] bg-white px-3 py-1.5 text-[11px] font-semibold text-[#091b36] hover:bg-[#EAF2FD] cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-1.5 text-[11px] font-semibold text-[var(--text)] hover:bg-[var(--accent-soft)] cursor-pointer"
                     >
                       <Printer className="w-3.5 h-3.5" />
                       <span>Recibo A4</span>
@@ -768,7 +768,7 @@ export const PosView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handlePrintHistorySale(sale, 'thermal')}
-                      className="inline-flex items-center gap-1 rounded-xl border border-[#D9E0EC] bg-white px-3 py-1.5 text-[11px] font-semibold text-[#0056ab] hover:bg-[#EAF2FD] cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-1.5 text-[11px] font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)] cursor-pointer"
                     >
                       <Printer className="w-3.5 h-3.5" />
                       <span>Cupom ({state.cfg.thermalWidth === '58mm' ? '58mm' : '80mm'})</span>
@@ -776,10 +776,10 @@ export const PosView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleCopySaleReceipt(sale)}
-                      className="inline-flex items-center gap-1 rounded-xl border border-[#D9E0EC] bg-white px-3 py-1.5 text-[11px] font-semibold text-[#414752] hover:bg-[#F3F6FB] cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-1.5 text-[11px] font-semibold text-[var(--text-soft)] hover:bg-[var(--bg-soft)] cursor-pointer"
                     >
                       {copiedSaleId === sale.id ? (
-                        <Check className="w-3.5 h-3.5 text-[#16A34A]" />
+                        <Check className="w-3.5 h-3.5 text-[var(--ok)]" />
                       ) : (
                         <Copy className="w-3.5 h-3.5" />
                       )}
@@ -789,7 +789,7 @@ export const PosView: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setConfirmReverseId(sale.id)}
-                        className="inline-flex items-center gap-1 rounded-xl border border-[#DC2626]/30 bg-[#FEF2F2] px-3 py-1.5 text-[11px] font-semibold text-[#DC2626] hover:bg-[#FEE2E2] cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-xl border border-[var(--err)]/30 bg-[var(--err-soft)] px-3 py-1.5 text-[11px] font-semibold text-[var(--err)] hover:brightness-95 cursor-pointer"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
                         <span>Estornar</span>
@@ -798,22 +798,22 @@ export const PosView: React.FC = () => {
                   </div>
 
                   {!isReversed && confirmReverseId === sale.id && (
-                    <div className="rounded-xl border border-[#DC2626]/30 bg-[#FEF2F2] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <p className="text-[11px] font-semibold text-[#991B1B]">
+                    <div className="rounded-xl border border-[var(--err)]/30 bg-[var(--err-soft)] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <p className="text-[11px] font-semibold text-[var(--err)]">
                         Estornar venda nº {sale.n}? Devolve itens ao estoque e lança saída no caixa.
                       </p>
                       <div className="flex items-center gap-2 shrink-0">
                         <button
                           type="button"
                           onClick={() => setConfirmReverseId(null)}
-                          className="rounded-lg border border-[#D9E0EC] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#414752] cursor-pointer"
+                          className="rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1 text-[11px] font-semibold text-[var(--text-soft)] cursor-pointer"
                         >
                           Não
                         </button>
                         <button
                           type="button"
                           onClick={() => handleConfirmReverse(sale.id)}
-                          className="rounded-lg bg-[#DC2626] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#B91C1C] cursor-pointer"
+                          className="rounded-lg bg-[var(--err)] px-2.5 py-1 text-[11px] font-semibold text-[var(--err-fg)] hover:brightness-110 cursor-pointer"
                         >
                           Sim, Estornar
                         </button>
@@ -825,7 +825,7 @@ export const PosView: React.FC = () => {
             })}
 
             {sortedSales.length === 0 && (
-              <div className="rounded-2xl bg-white p-8 border border-[#D9E0EC] text-center text-xs text-[#727784]">
+              <div className="rounded-2xl bg-[var(--card)] p-8 border border-[var(--line)] text-center text-xs text-[var(--muted)]">
                 {state.vendas.length === 0
                   ? 'Nenhuma venda registrada no PDV ainda.'
                   : 'Nenhuma venda encontrada para a busca atual.'}
@@ -839,27 +839,28 @@ export const PosView: React.FC = () => {
       {receiptOpen && lastSale && (
         <div
           data-modal-open="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#091b36]/55 backdrop-blur-xs p-4"
+          style={{ backgroundColor: 'var(--scrim)' }}
+          className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-xs p-4"
           onClick={() => setReceiptOpen(false)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl border border-[#D9E0EC] text-center space-y-3"
+            className="w-full max-w-sm rounded-2xl bg-[var(--card)] p-6 shadow-xl border border-[var(--line)] text-center space-y-3"
           >
-            <div className="w-12 h-12 rounded-full bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-full bg-[var(--ok-soft)] text-[var(--ok)] flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-6 h-6" />
             </div>
-            <h3 className="text-base font-bold text-[#091b36]">
+            <h3 className="text-base font-bold text-[var(--text)] tabular-nums">
               Venda nº {lastSale.n} Confirmada no Caixa!
             </h3>
-            <p className="text-xs text-[#414752]">
+            <p className="text-xs text-[var(--text-soft)]">
               Recebimento de{' '}
-              <strong className="tabular-nums">{formatBRL(calcSaleTotalAmount(lastSale))}</strong> via{' '}
-              <strong>{lastSale.forma}</strong> registrado para{' '}
+              <strong className="tabular-nums text-[var(--text)]">{formatBRL(calcSaleTotalAmount(lastSale))}</strong> via{' '}
+              <strong className="text-[var(--text)]">{lastSale.forma}</strong> registrado para{' '}
               {resolveSaleClient(lastSale).label}.
             </p>
             {lastSaleCashInfo && (
-              <p className="text-[11px] text-[#16A34A] font-semibold tabular-nums">
+              <p className="text-[11px] text-[var(--ok)] font-semibold tabular-nums">
                 Recebido: {formatBRL(lastSaleCashInfo.received)} · Troco:{' '}
                 {formatBRL(lastSaleCashInfo.change)}
               </p>
@@ -873,7 +874,7 @@ export const PosView: React.FC = () => {
                 })()}
                 target="_blank"
                 rel="noreferrer"
-                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#DCFCE7] py-2.5 px-3 text-xs font-bold text-[#16A34A] hover:bg-[#bbf7d0]"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--ok-soft)] py-2.5 px-3 text-xs font-bold text-[var(--ok)] hover:brightness-95"
               >
                 <MessageCircle className="w-4 h-4" />
                 <span>WhatsApp</span>
@@ -881,7 +882,7 @@ export const PosView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handlePrintReceiptModal('a4')}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#D9E0EC] py-2.5 px-3 text-xs font-semibold text-[#091b36] cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--card)] py-2.5 px-3 text-xs font-semibold text-[var(--text)] cursor-pointer"
               >
                 <Printer className="w-4 h-4" />
                 <span>Recibo A4</span>
@@ -889,7 +890,7 @@ export const PosView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handlePrintReceiptModal('thermal')}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#0056ab]/30 bg-[#EAF2FD] py-2.5 px-3 text-xs font-semibold text-[#0056ab] cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--accent)]/30 bg-[var(--accent-soft)] py-2.5 px-3 text-xs font-semibold text-[var(--accent)] cursor-pointer"
               >
                 <Printer className="w-4 h-4" />
                 <span>Cupom {state.cfg.thermalWidth === '58mm' ? '58mm' : '80mm'}</span>
@@ -897,7 +898,7 @@ export const PosView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setReceiptOpen(false)}
-                className="w-full rounded-xl bg-[#0056ab] py-2.5 text-xs font-semibold text-white cursor-pointer"
+                className="w-full rounded-xl bg-[var(--accent)] py-2.5 text-xs font-semibold text-[var(--accent-fg)] hover:brightness-110 cursor-pointer"
               >
                 Nova Venda
               </button>
@@ -911,7 +912,7 @@ export const PosView: React.FC = () => {
     {lastSale && printMode === 'a4' && (
       <section
         id="print-pos-receipt"
-        className="hidden print:block bg-white text-black text-[11px] leading-snug max-w-md mx-auto p-2"
+        className="hidden print:block print-force-light bg-white text-black text-[11px] leading-snug max-w-md mx-auto p-2"
       >
         <div className="flex items-start justify-between border-b-2 border-black pb-2.5 mb-3">
           <div className="flex items-center gap-2.5">

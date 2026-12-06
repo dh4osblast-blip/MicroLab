@@ -37,6 +37,7 @@ import {
   ZkSessionSummary,
   ZkSessionTracker,
   ZkTelemetrySample,
+  ZkSimulatedTransport,
   ZkTransport,
   connectWebBluetooth,
   connectWebSerial,
@@ -48,6 +49,65 @@ import {
   protRange,
   protRegAddress,
 } from '../services/zkSk150c';
+import {
+  BenchThemeTokenKey,
+  BenchThemeTokens,
+  DEFAULT_SYS_THEME_TOKENS,
+  DEFAULT_VISOR_TOKENS,
+  PersistedBenchThemeV1,
+  buildFonteCssVars,
+  deriveSurfaceTokensFromBg,
+  detectMatchingPresetId,
+  getBenchPresetById,
+  getSysPresetById,
+  hexToRgbString,
+  isLightColor,
+  readCssToken,
+  resolveBenchThemeState,
+  resolveUnifiedBenchTokens,
+} from '../services/benchPowerTheme';
+import { BenchColorEditor } from '../components/BenchColorEditor';
+import { AnalogMeterDH670, DH670_SWEEP_DEG } from '../components/AnalogMeterDH670';
+
+const VISOR_STORAGE_KEY = 'microlab_fonte_visor_v1';
+const CURRENT_RANGE_STORAGE_KEY = 'microlab_fonte_faixa_corrente_v1';
+
+type VisorMode = 'dig' | 'ana';
+type CurrentRangePref = 'auto' | 'ma' | 'a';
+type ActiveCurrentRange = 'mA' | 'A';
+
+const readStoredVisorMode = (): VisorMode => {
+  try {
+    return window.localStorage.getItem(VISOR_STORAGE_KEY) === 'ana' ? 'ana' : 'dig';
+  } catch {
+    return 'dig';
+  }
+};
+
+const readStoredCurrentRange = (): CurrentRangePref => {
+  try {
+    const v = window.localStorage.getItem(CURRENT_RANGE_STORAGE_KEY);
+    return v === 'ma' || v === 'a' ? v : 'auto';
+  } catch {
+    return 'auto';
+  }
+};
+
+const sliderToResistance = (sliderVal: number): number => {
+  const ratio = clamp(sliderVal / 1000, 0, 1);
+  return 0.2 * Math.pow(12000 / 0.2, ratio);
+};
+
+const resistanceToSlider = (ohms: number): number => {
+  const safe = clamp(ohms, 0.2, 12000);
+  return Math.round((Math.log(safe / 0.2) / Math.log(12000 / 0.2)) * 1000);
+};
+
+const fmtResistance = (ohms: number): string => {
+  if (ohms >= 1000) return `${fmtComma(ohms / 1000, 1)} kΩ`;
+  if (ohms >= 100) return `${fmtComma(ohms, 0)} Ω`;
+  return `${fmtComma(ohms, 1)} Ω`;
+};
 
 type ConnectionState = 'disconnected' | 'connecting' | 'connected';
 
@@ -161,8 +221,9 @@ interface RotaryKnobProps {
   ticksCount: number;
   tickStep: number;
   decimals: number;
-  color: string;
-  brandTheme: boolean;
+  colorVar: string;
+  fallbackColor: string;
+  themeKey: string;
   disabled?: boolean;
   onChange: (nextVal: number) => void;
 }
@@ -188,13 +249,38 @@ const RotaryKnob: React.FC<RotaryKnobProps> = ({
   ticksCount,
   tickStep,
   decimals,
-  color,
-  brandTheme,
+  colorVar,
+  fallbackColor,
+  themeKey,
   disabled = false,
   onChange,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const draggingRef = useRef(false);
+  const [computedColors, setComputedColors] = useState({
+    accent: fallbackColor,
+    line: '#1b2a42',
+    text: '#e8eef9',
+    muted: '#9fb0cc',
+    bg: '#0B0F17',
+    card: '#131B2E',
+    isLight: false,
+  });
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const bgVal = readCssToken(el, '--f-bg', '#0B0F17');
+    setComputedColors({
+      accent: readCssToken(el, colorVar, fallbackColor),
+      line: readCssToken(el, '--f-line', '#2A3954'),
+      text: readCssToken(el, '--f-text', '#F1F5F9'),
+      muted: readCssToken(el, '--f-muted', '#94A3B8'),
+      bg: bgVal,
+      card: readCssToken(el, '--f-card', '#131B2E'),
+      isLight: isLightColor(bgVal),
+    });
+  }, [colorVar, fallbackColor, themeKey]);
 
   const commitValue = useCallback(
     (raw: number) => {
@@ -282,7 +368,7 @@ const RotaryKnob: React.FC<RotaryKnobProps> = ({
       onPointerCancel={() => {
         draggingRef.current = false;
       }}
-      className={`w-36 h-36 mx-auto select-none touch-none rounded-full focus:outline-none focus:ring-2 focus:ring-[#06B6D4]/60 ${
+      className={`w-36 h-36 mx-auto select-none touch-none rounded-full focus:outline-none focus:ring-2 focus:ring-[var(--f-v)]/60 ${
         disabled ? 'opacity-55 cursor-not-allowed' : 'cursor-grab active:cursor-grabbing'
       }`}
     >
@@ -290,7 +376,7 @@ const RotaryKnob: React.FC<RotaryKnobProps> = ({
         <path
           d={knobArc(max, max)}
           fill="none"
-          stroke={brandTheme ? '#D9E0EC' : '#1b2a42'}
+          stroke={computedColors.isLight ? computedColors.line : `color-mix(in srgb, ${computedColors.line} 65%, ${computedColors.bg})`}
           strokeWidth="7"
           strokeLinecap="round"
         />
@@ -298,7 +384,7 @@ const RotaryKnob: React.FC<RotaryKnobProps> = ({
           <path
             d={knobArc(value, max)}
             fill="none"
-            stroke={color}
+            stroke={computedColors.accent}
             strokeWidth="7"
             strokeLinecap="round"
           />
@@ -317,12 +403,8 @@ const RotaryKnob: React.FC<RotaryKnobProps> = ({
               y2={y1.toFixed(1)}
               stroke={
                 isMajor
-                  ? brandTheme
-                    ? '#091b36'
-                    : '#e8eef9'
-                  : brandTheme
-                    ? '#94a3b8'
-                    : '#46526b'
+                  ? computedColors.text
+                  : `color-mix(in srgb, ${computedColors.muted} 55%, ${computedColors.bg})`
               }
               strokeWidth={isMajor ? 2.4 : 1.2}
             />
@@ -338,7 +420,7 @@ const RotaryKnob: React.FC<RotaryKnobProps> = ({
               y={ly.toFixed(1)}
               textAnchor="middle"
               dominantBaseline="central"
-              fill={brandTheme ? '#414752' : '#9fb0cc'}
+              fill={computedColors.muted}
               fontSize="14"
               fontFamily="monospace"
             >
@@ -350,21 +432,34 @@ const RotaryKnob: React.FC<RotaryKnobProps> = ({
           cx="140"
           cy="140"
           r="86"
-          fill={brandTheme ? '#cbd5e1' : '#0b1320'}
-          stroke={brandTheme ? '#94a3b8' : '#1b2a42'}
+          fill={
+            computedColors.isLight
+              ? `color-mix(in srgb, ${computedColors.line} 75%, ${computedColors.bg})`
+              : computedColors.bg
+          }
+          stroke={computedColors.line}
           strokeWidth="2"
         />
-        <circle cx="140" cy="140" r="78" fill={brandTheme ? '#ffffff' : '#e5eaf2'} />
+        <circle
+          cx="140"
+          cy="140"
+          r="78"
+          fill={
+            computedColors.isLight
+              ? computedColors.card
+              : `color-mix(in srgb, ${computedColors.text} 94%, ${computedColors.bg})`
+          }
+        />
         <line
           x1="140"
           y1="140"
           x2={needleX.toFixed(1)}
           y2={needleY.toFixed(1)}
-          stroke={color}
+          stroke={computedColors.accent}
           strokeWidth="6"
           strokeLinecap="round"
         />
-        <circle cx="140" cy="140" r="7" fill={color} />
+        <circle cx="140" cy="140" r="7" fill={computedColors.accent} />
       </svg>
     </div>
   );
@@ -379,8 +474,9 @@ interface OscilloscopeCanvasProps {
   minScale: number;
   unit: string;
   decimals: number;
-  color: string;
-  brandTheme: boolean;
+  colorVar: string;
+  fallbackColor: string;
+  themeKey: string;
   hoverRatio: number | null;
   onHoverRatioChange: (ratio: number | null) => void;
 }
@@ -392,11 +488,13 @@ const OscilloscopeCanvas: React.FC<OscilloscopeCanvasProps> = ({
   minScale,
   unit,
   decimals,
-  color,
-  brandTheme,
+  colorVar,
+  fallbackColor,
+  themeKey,
   hoverRatio,
   onHoverRatioChange,
 }) => {
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const top = useMemo(
@@ -418,6 +516,14 @@ const OscilloscopeCanvas: React.FC<OscilloscopeCanvasProps> = ({
     const g = canvas.getContext('2d');
     if (!g) return;
 
+    const scopeColor = readCssToken(canvas, colorVar, fallbackColor);
+    const bgToken = readCssToken(canvas, '--f-bg', '#0B0F17');
+    const lineToken = readCssToken(canvas, '--f-line', '#2A3954');
+    const textToken = readCssToken(canvas, '--f-text', '#F1F5F9');
+    const lightBg = isLightColor(bgToken);
+    const gridRgb = hexToRgbString(textToken, lightBg ? '#091B36' : '#FFFFFF');
+    const bgRgb = hexToRgbString(bgToken, '#0B0F17');
+
     g.clearRect(0, 0, w, h);
 
     // Grid 10x5
@@ -425,12 +531,8 @@ const OscilloscopeCanvas: React.FC<OscilloscopeCanvasProps> = ({
     for (let x = 0; x <= 10; x++) {
       g.strokeStyle =
         x === 5
-          ? brandTheme
-            ? 'rgba(9,27,54,0.16)'
-            : 'rgba(255,255,255,0.17)'
-          : brandTheme
-            ? 'rgba(9,27,54,0.07)'
-            : 'rgba(255,255,255,0.07)';
+          ? `rgba(${gridRgb}, ${lightBg ? 0.16 : 0.17})`
+          : `rgba(${gridRgb}, 0.07)`;
       g.beginPath();
       g.moveTo((x * w) / 10, 0);
       g.lineTo((x * w) / 10, h);
@@ -439,12 +541,8 @@ const OscilloscopeCanvas: React.FC<OscilloscopeCanvasProps> = ({
     for (let y = 0; y <= 5; y++) {
       g.strokeStyle =
         y === 0 || y === 5
-          ? brandTheme
-            ? 'rgba(9,27,54,0.08)'
-            : 'rgba(255,255,255,0.07)'
-          : brandTheme
-            ? 'rgba(9,27,54,0.11)'
-            : 'rgba(255,255,255,0.1)';
+          ? `rgba(${gridRgb}, ${lightBg ? 0.08 : 0.07})`
+          : `rgba(${gridRgb}, ${lightBg ? 0.11 : 0.1})`;
       g.beginPath();
       g.moveTo(0, (y * h) / 5);
       g.lineTo(w, (y * h) / 5);
@@ -453,7 +551,7 @@ const OscilloscopeCanvas: React.FC<OscilloscopeCanvasProps> = ({
 
     // Dashed setpoint line
     if (setValue !== null) {
-      g.strokeStyle = color;
+      g.strokeStyle = scopeColor;
       g.globalAlpha = 0.45;
       g.setLineDash([6 * dpr, 6 * dpr]);
       const y = h - (h * setValue) / top;
@@ -467,10 +565,10 @@ const OscilloscopeCanvas: React.FC<OscilloscopeCanvasProps> = ({
 
     // Waveform
     if (values.length > 0) {
-      g.strokeStyle = color;
+      g.strokeStyle = scopeColor;
       g.lineWidth = 2.2 * dpr;
-      g.shadowColor = color;
-      g.shadowBlur = brandTheme ? 3 * dpr : 8 * dpr;
+      g.shadowColor = scopeColor;
+      g.shadowBlur = lightBg ? 3 * dpr : 8 * dpr;
       g.beginPath();
       values.forEach((d, idx) => {
         const x = (w * (idx + MAX_HISTORY_POINTS - values.length)) / (MAX_HISTORY_POINTS - 1);
@@ -489,14 +587,14 @@ const OscilloscopeCanvas: React.FC<OscilloscopeCanvasProps> = ({
       if (i >= 0 && i < L) {
         const x = (w * (i + MAX_HISTORY_POINTS - L)) / (MAX_HISTORY_POINTS - 1);
         const y = h - 2 * dpr - (h - 4 * dpr) * Math.min(values[i] / top, 1);
-        g.strokeStyle = brandTheme ? 'rgba(9,27,54,0.45)' : 'rgba(180,195,220,0.55)';
+        g.strokeStyle = lightBg ? `rgba(${gridRgb}, 0.45)` : 'rgba(180,195,220,0.55)';
         g.lineWidth = dpr;
         g.beginPath();
         g.moveTo(x, 0);
         g.lineTo(x, h);
         g.stroke();
 
-        g.fillStyle = color;
+        g.fillStyle = scopeColor;
         g.beginPath();
         g.arc(x, y, 3.5 * dpr, 0, Math.PI * 2);
         g.fill();
@@ -506,8 +604,8 @@ const OscilloscopeCanvas: React.FC<OscilloscopeCanvasProps> = ({
         g.font = `600 ${11 * dpr}px Poppins, system-ui, sans-serif`;
         const tw = g.measureText(txt).width + 14 * dpr;
         const tx = Math.min(Math.max(4 * dpr, x - tw / 2), w - tw - 4 * dpr);
-        g.fillStyle = brandTheme ? 'rgba(9,27,54,0.92)' : 'rgba(11,15,23,0.95)';
-        g.strokeStyle = brandTheme ? '#0056ab' : '#2A3954';
+        g.fillStyle = lightBg ? `rgba(${gridRgb}, 0.92)` : `rgba(${bgRgb}, 0.95)`;
+        g.strokeStyle = lightBg ? scopeColor : lineToken;
         g.lineWidth = dpr;
         g.beginPath();
         g.rect(tx, 4 * dpr, tw, 20 * dpr);
@@ -517,16 +615,25 @@ const OscilloscopeCanvas: React.FC<OscilloscopeCanvasProps> = ({
         g.fillText(txt, tx + 7 * dpr, 18 * dpr);
       }
     }
-  }, [values, timestamps, setValue, top, color, brandTheme, hoverRatio, unit, decimals]);
+  }, [values, timestamps, setValue, top, colorVar, fallbackColor, themeKey, hoverRatio, unit, decimals]);
 
   useEffect(() => {
     renderCanvas();
   }, [renderCanvas]);
 
   useEffect(() => {
+    const wrapper = wrapperRef.current;
     const onResize = () => renderCanvas();
     window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    let observer: ResizeObserver | null = null;
+    if (wrapper && typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(() => renderCanvas());
+      observer.observe(wrapper);
+    }
+    return () => {
+      window.removeEventListener('resize', onResize);
+      observer?.disconnect();
+    };
   }, [renderCanvas]);
 
   const setFromClientX = (clientX: number) => {
@@ -538,11 +645,11 @@ const OscilloscopeCanvas: React.FC<OscilloscopeCanvasProps> = ({
   };
 
   return (
-    <div className="space-y-1">
+    <div className="h-full flex flex-col justify-between gap-1">
       <div
-        className={`relative h-24 rounded-xl border overflow-hidden ${
-          brandTheme ? 'bg-[#F3F6FB] border-[#D9E0EC]' : 'bg-[#0B0F17] border-[#2A3954]'
-        }`}
+        ref={wrapperRef}
+        className="relative flex-1 min-h-[96px] rounded-xl border overflow-hidden"
+        style={{ backgroundColor: 'var(--f-bg)', borderColor: 'var(--f-line)' }}
       >
         <canvas
           ref={canvasRef}
@@ -559,9 +666,8 @@ const OscilloscopeCanvas: React.FC<OscilloscopeCanvasProps> = ({
         />
       </div>
       <div
-        className={`text-[10px] font-mono tabular-nums ${
-          brandTheme ? 'text-[#727784]' : 'text-slate-400'
-        }`}
+        className="text-[10px] font-mono tabular-nums shrink-0 leading-4"
+        style={{ color: 'var(--f-muted)' }}
       >
         {fmtComma(divVal, divDec)} {unit}/div · 6 s/div
       </div>
@@ -577,7 +683,7 @@ interface ThermalHistoryCanvasProps {
   unit: 'C' | 'F';
   otpLimit: number | null;
   isAlert: boolean;
-  brandTheme: boolean;
+  themeKey: string;
 }
 
 const ThermalHistoryCanvas: React.FC<ThermalHistoryCanvasProps> = ({
@@ -586,7 +692,7 @@ const ThermalHistoryCanvas: React.FC<ThermalHistoryCanvasProps> = ({
   unit,
   otpLimit,
   isAlert,
-  brandTheme,
+  themeKey,
 }) => {
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -596,9 +702,6 @@ const ThermalHistoryCanvas: React.FC<ThermalHistoryCanvasProps> = ({
     () => computeThermalRange(points, otpLimit, unit),
     [points, otpLimit, unit]
   );
-
-  const strokeColor = isAlert ? '#ef4444' : '#f59e0b';
-  const fillRgb = isAlert ? '239, 68, 68' : '245, 158, 11';
 
   const renderCanvas = useCallback(() => {
     const canvas = canvasRef.current;
@@ -614,17 +717,31 @@ const ThermalHistoryCanvas: React.FC<ThermalHistoryCanvasProps> = ({
     const g = canvas.getContext('2d');
     if (!g) return;
 
+    const tempToken = readCssToken(canvas, '--f-temp', '#F59E0B');
+    const errToken = readCssToken(canvas, '--f-err', '#DC2626');
+    const mutedToken = readCssToken(canvas, '--f-muted', '#94A3B8');
+    const textToken = readCssToken(canvas, '--f-text', '#F1F5F9');
+    const scopeBg = readCssToken(canvas, '--f-scope-bg', '#0B1220');
+
+    const strokeColor = isAlert ? errToken : tempToken;
+    const fillRgb = hexToRgbString(strokeColor, '#F59E0B');
+    const errRgb = hexToRgbString(errToken, '#DC2626');
+    const mutedRgb = hexToRgbString(mutedToken, '#94A3B8');
+    const scopeBgRgb = hexToRgbString(scopeBg, '#0B1220');
+    const scopeIsLight = isLightColor(scopeBg);
+    const gridRgb = scopeIsLight ? hexToRgbString(textToken, '#091B36') : '255, 255, 255';
+
     g.clearRect(0, 0, w, h);
 
-    // Subtle dark oscilloscope surface
-    g.fillStyle = '#0b1220';
+    // Scope surface driven by scoped CSS variable
+    g.fillStyle = scopeBg;
     g.fillRect(0, 0, w, h);
 
     // Grid: 5 vertical divisions (1 min/div over 5 min) x 4 horizontal divisions
     g.lineWidth = dpr;
     for (let x = 0; x <= 5; x++) {
       const gx = (x * w) / 5;
-      g.strokeStyle = x === 0 || x === 5 ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.1)';
+      g.strokeStyle = x === 0 || x === 5 ? `rgba(${gridRgb}, 0.06)` : `rgba(${gridRgb}, 0.1)`;
       g.beginPath();
       g.moveTo(gx, 0);
       g.lineTo(gx, h);
@@ -632,7 +749,7 @@ const ThermalHistoryCanvas: React.FC<ThermalHistoryCanvasProps> = ({
     }
     for (let y = 0; y <= 4; y++) {
       const gy = (y * h) / 4;
-      g.strokeStyle = y === 0 || y === 4 ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.11)';
+      g.strokeStyle = y === 0 || y === 4 ? `rgba(${gridRgb}, 0.07)` : `rgba(${gridRgb}, 0.11)`;
       g.beginPath();
       g.moveTo(0, gy);
       g.lineTo(w, gy);
@@ -652,7 +769,7 @@ const ThermalHistoryCanvas: React.FC<ThermalHistoryCanvasProps> = ({
     if (otpLimit !== null && Number.isFinite(otpLimit) && otpLimit >= yMin - divVal * 0.25 && otpLimit <= yMax + divVal * 0.25) {
       const yOtp = clamp(padY + plotH * (1 - (otpLimit - yMin) / span), 2 * dpr, h - 2 * dpr);
       g.save();
-      g.strokeStyle = 'rgba(239, 68, 68, 0.65)';
+      g.strokeStyle = `rgba(${errRgb}, 0.72)`;
       g.lineWidth = dpr;
       g.setLineDash([5 * dpr, 5 * dpr]);
       g.beginPath();
@@ -664,7 +781,7 @@ const ThermalHistoryCanvas: React.FC<ThermalHistoryCanvasProps> = ({
       const otpTag = `OTP ${fmtComma(otpLimit, 0)}°${unit}`;
       const tagW = g.measureText(otpTag).width;
       const tagY = yOtp > 14 * dpr ? yOtp - 4 * dpr : yOtp + 11 * dpr;
-      g.fillStyle = 'rgba(252, 165, 165, 0.85)';
+      g.fillStyle = `rgba(${errRgb}, 0.9)`;
       g.fillText(otpTag, w - tagW - 6 * dpr, tagY);
       g.restore();
     }
@@ -673,7 +790,7 @@ const ThermalHistoryCanvas: React.FC<ThermalHistoryCanvasProps> = ({
     if (!connected || points.length < 2) {
       g.save();
       g.font = `500 ${11 * dpr}px ui-monospace, SFMono-Regular, Menlo, monospace`;
-      g.fillStyle = 'rgba(148, 163, 184, 0.78)';
+      g.fillStyle = `rgba(${mutedRgb}, 0.82)`;
       g.textAlign = 'center';
       g.textBaseline = 'middle';
       g.fillText('Aguardando leitura térmica (5 min)...', w / 2, h / 2);
@@ -753,7 +870,7 @@ const ThermalHistoryCanvas: React.FC<ThermalHistoryCanvasProps> = ({
       }
 
       g.save();
-      g.strokeStyle = 'rgba(180, 195, 220, 0.55)';
+      g.strokeStyle = `rgba(${mutedRgb}, 0.65)`;
       g.lineWidth = dpr;
       g.beginPath();
       g.moveTo(nearest.x, 0);
@@ -764,7 +881,7 @@ const ThermalHistoryCanvas: React.FC<ThermalHistoryCanvasProps> = ({
       g.beginPath();
       g.arc(nearest.x, nearest.y, 3.6 * dpr, 0, Math.PI * 2);
       g.fill();
-      g.strokeStyle = '#0b1220';
+      g.strokeStyle = scopeBg;
       g.lineWidth = 1.5 * dpr;
       g.stroke();
 
@@ -774,20 +891,20 @@ const ThermalHistoryCanvas: React.FC<ThermalHistoryCanvasProps> = ({
       const tw = g.measureText(txt).width + 14 * dpr;
       const tx = Math.min(Math.max(4 * dpr, nearest.x - tw / 2), w - tw - 4 * dpr);
       const ty = 4 * dpr;
-      g.fillStyle = 'rgba(11, 18, 32, 0.94)';
+      g.fillStyle = `rgba(${scopeBgRgb}, 0.94)`;
       g.strokeStyle = strokeColor;
       g.lineWidth = dpr;
       g.beginPath();
       g.roundRect(tx, ty, tw, 19 * dpr, 5 * dpr);
       g.fill();
       g.stroke();
-      g.fillStyle = '#f8fafc';
+      g.fillStyle = scopeIsLight ? textToken : '#f8fafc';
       g.textAlign = 'left';
       g.textBaseline = 'middle';
       g.fillText(txt, tx + 7 * dpr, ty + 9.5 * dpr);
       g.restore();
     }
-  }, [points, connected, yMin, yMax, divVal, otpLimit, unit, strokeColor, fillRgb, hoverRatio]);
+  }, [points, connected, yMin, yMax, divVal, otpLimit, unit, isAlert, themeKey, hoverRatio]);
 
   useEffect(() => {
     renderCanvas();
@@ -820,9 +937,11 @@ const ThermalHistoryCanvas: React.FC<ThermalHistoryCanvasProps> = ({
     <div className="space-y-1">
       <div
         ref={wrapperRef}
-        className={`relative h-[86px] md:h-[78px] rounded-xl border overflow-hidden bg-[#0b1220] ${
-          brandTheme ? 'border-slate-700/60' : 'border-[#2A3954]'
-        }`}
+        className="relative h-[86px] md:h-[78px] rounded-xl border overflow-hidden"
+        style={{
+          backgroundColor: 'var(--f-scope-bg)',
+          borderColor: 'var(--f-line)',
+        }}
       >
         <canvas
           ref={canvasRef}
@@ -839,12 +958,11 @@ const ThermalHistoryCanvas: React.FC<ThermalHistoryCanvasProps> = ({
         />
       </div>
       <div
-        className={`flex items-center justify-between gap-2 text-[10px] font-mono tabular-nums ${
-          brandTheme ? 'text-[#727784]' : 'text-slate-400'
-        }`}
+        className="flex items-center justify-between gap-2 text-[10px] font-mono tabular-nums"
+        style={{ color: 'var(--f-muted)' }}
       >
         <span>
-          {fmtComma(divVal, divVal % 1 === 0 ? 1 : 1)} °{unit}/div · 1 min/div · janela 5 min
+          {fmtComma(divVal, 1)} °{unit}/div · 1 min/div · janela 5 min
         </span>
         <span className="hidden sm:inline opacity-75">-5m → agora</span>
       </div>
@@ -862,13 +980,27 @@ export const BenchPowerView: React.FC = () => {
     upsertOrderPowerTest,
     attachTelemetryToOrder,
     setPowerSupplyTheme,
+    setSystemTheme,
     setPowerSupplyStatus,
   } = useLabStore();
 
-  const brandTheme = state.cfg.fonteTema === 'br';
+  const savedTheme = useMemo(
+    () => resolveBenchThemeState(state.cfg.fonteTema),
+    [state.cfg.fonteTema]
+  );
+  const unifiedTheme = useMemo(
+    () => resolveUnifiedBenchTokens(state.cfg.fonteTema, state.cfg.sysTheme),
+    [state.cfg.fonteTema, state.cfg.sysTheme]
+  );
+  const [showColorEditor, setShowColorEditor] = useState(false);
+  const [draftTheme, setDraftTheme] = useState<PersistedBenchThemeV1 | null>(null);
+  const colorTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const themeSaveTimerRef = useRef<number | null>(null);
+  const pendingThemeRef = useRef<PersistedBenchThemeV1 | null>(null);
 
   // Connection & Hardware Refs
   const transportRef = useRef<ZkTransport | null>(null);
+  const simTransportRef = useRef<ZkSimulatedTransport | null>(null);
   const clientRef = useRef<ModbusClient | null>(null);
   const trackerRef = useRef<ZkSessionTracker | null>(null);
   const pollTimerRef = useRef<number | null>(null);
@@ -880,6 +1012,30 @@ export const BenchPowerView: React.FC = () => {
   const [connLabel, setConnLabel] = useState('Desconectado');
   const [connError, setConnError] = useState('');
   const [commLost, setCommLost] = useState(false);
+
+  // Local device display preferences (Visor mode + current range)
+  const [visorMode, setVisorMode] = useState<VisorMode>(() => readStoredVisorMode());
+  const [currentRangePref, setCurrentRangePref] = useState<CurrentRangePref>(() =>
+    readStoredCurrentRange()
+  );
+  const [autoCurrentRange, setAutoCurrentRange] = useState<ActiveCurrentRange>('mA');
+
+  // Simulation load controls
+  const [simAutoCycle, setSimAutoCycle] = useState(true);
+  const [simResistanceOhms, setSimResistanceOhms] = useState(12);
+  const simAutoCycleRef = useRef(true);
+  simAutoCycleRef.current = simAutoCycle;
+
+  // DH-670 Analog needle refs & spring physics state
+  const needleVRef = useRef<SVGGElement | null>(null);
+  const needleIRef = useRef<SVGGElement | null>(null);
+  const needleWRef = useRef<SVGGElement | null>(null);
+  const needleSpringRef = useRef({
+    v: { a: -DH670_SWEEP_DEG, v: 0 },
+    i: { a: -DH670_SWEEP_DEG, v: 0 },
+    w: { a: -DH670_SWEEP_DEG, v: 0 },
+  });
+  const needleTargetRatiosRef = useRef({ v: 0, i: 0, w: 0 });
 
   // Modbus & Scale Settings
   const [modbusAddr, setModbusAddr] = useState(1);
@@ -980,6 +1136,7 @@ export const BenchPowerView: React.FC = () => {
       }
       const t = transportRef.current;
       transportRef.current = null;
+      simTransportRef.current = null;
       clientRef.current = null;
       if (t) {
         await t.close();
@@ -991,6 +1148,7 @@ export const BenchPowerView: React.FC = () => {
       setControlUnlocked(false);
       setProtReadOk(false);
       setSample(null);
+      setAutoCurrentRange('mA');
       setTempLog([]);
       lastTempSampleTsRef.current = 0;
       if (reason) setConnError(reason);
@@ -1067,6 +1225,7 @@ export const BenchPowerView: React.FC = () => {
 
       trackerRef.current.feed(firstSample, iscale);
       setSample(firstSample);
+      setAutoCurrentRange(firstSample.outputOn && firstSample.iOut > 1.0 ? 'A' : 'mA');
       setHistory([firstSample]);
       if (Number.isFinite(firstSample.tempC)) {
         const t0 = sampleTempInUnit(firstSample, initialUnit);
@@ -1091,6 +1250,15 @@ export const BenchPowerView: React.FC = () => {
           const nextSample = parseZkRegisters(nextRegs, protContextRef.current.iscale);
           trackerRef.current?.feed(nextSample, protContextRef.current.iscale);
           setSample(nextSample);
+          setAutoCurrentRange((prev) => {
+            if (!nextSample.outputOn) return 'mA';
+            if (prev === 'mA' && nextSample.iOut > 1.0) return 'A';
+            if (prev === 'A' && nextSample.iOut < 0.9) return 'mA';
+            return prev;
+          });
+          if (simTransportRef.current && simAutoCycleRef.current) {
+            setSimResistanceOhms(simTransportRef.current.getLoadState().resistanceOhms);
+          }
           setHistory((prev) => [...prev.slice(-(MAX_HISTORY_POINTS - 1)), nextSample]);
           if (
             Number.isFinite(nextSample.tempC) &&
@@ -1130,11 +1298,19 @@ export const BenchPowerView: React.FC = () => {
         void cleanupTransport('Conexão física interrompida inesperadamente pela fonte ou cabo.', true);
       };
       if (mode === 'ble') {
+        simTransportRef.current = null;
         transport = await connectWebBluetooth(onUnexpectedDisconnect);
       } else if (mode === 'usb') {
+        simTransportRef.current = null;
         transport = await connectWebSerial(baudRate, onUnexpectedDisconnect);
       } else {
-        transport = createSimulatedTransport(iscale);
+        const simTransport = createSimulatedTransport(iscale);
+        simTransport.setLoadOptions({
+          autoCycle: simAutoCycle,
+          resistanceOhms: simResistanceOhms,
+        });
+        simTransportRef.current = simTransport;
+        transport = simTransport;
       }
       await startSessionWithTransport(transport, mode);
     } catch (err) {
@@ -1491,10 +1667,134 @@ export const BenchPowerView: React.FC = () => {
 
   const dec = iscale === 1000 ? 3 : 2;
   const disconnectBlocked = Boolean(sample?.outputOn && !commLost);
+  const effectiveRange: ActiveCurrentRange =
+    currentRangePref === 'ma' ? 'mA' : currentRangePref === 'a' ? 'A' : autoCurrentRange;
+
   const vArr = useMemo(() => history.map((s) => s.vOut), [history]);
   const iArr = useMemo(() => history.map((s) => s.iOut), [history]);
+  const iScopeArr = useMemo(
+    () => (effectiveRange === 'mA' ? iArr.map((v) => v * 1000) : iArr),
+    [effectiveRange, iArr]
+  );
   const pArr = useMemo(() => history.map((s) => s.pOut), [history]);
   const tArr = useMemo(() => history.map((s) => s.timestamp), [history]);
+
+  // Persist visor mode & current range preference per device
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(VISOR_STORAGE_KEY, visorMode);
+    } catch {
+      // Ignore storage quota / private mode failures
+    }
+  }, [visorMode]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(CURRENT_RANGE_STORAGE_KEY, currentRangePref);
+    } catch {
+      // Ignore storage quota / private mode failures
+    }
+  }, [currentRangePref]);
+
+  // Update analog meter target ratios whenever telemetry or current range changes
+  useEffect(() => {
+    if (connState !== 'connected' || !sample?.outputOn) {
+      needleTargetRatiosRef.current = { v: 0, i: 0, w: 0 };
+      return;
+    }
+    const vRatio = clamp(sample.vOut / 50, 0, 1.06);
+    const iRatio = clamp(
+      effectiveRange === 'mA' ? sample.iOut / 1.0 : sample.iOut / 10,
+      0,
+      1.06
+    );
+    const wRatio = clamp(sample.pOut / 400, 0, 1.06);
+    needleTargetRatiosRef.current = { v: vRatio, i: iRatio, w: wRatio };
+  }, [connState, sample, effectiveRange]);
+
+  // Delta-time damped spring RAF loop for DH-670 needles (paused in Digital mode or hidden tab)
+  useEffect(() => {
+    if (visorMode !== 'ana') return;
+
+    const spring = needleSpringRef.current;
+    const minDeg = -DH670_SWEEP_DEG - 2;
+    const maxDeg = -DH670_SWEEP_DEG + DH670_SWEEP_DEG * 2 * 1.06;
+
+    const applyNeedlesToDom = () => {
+      if (needleVRef.current) {
+        needleVRef.current.style.transform = `rotate(${spring.v.a.toFixed(2)}deg)`;
+      }
+      if (needleIRef.current) {
+        needleIRef.current.style.transform = `rotate(${spring.i.a.toFixed(2)}deg)`;
+      }
+      if (needleWRef.current) {
+        needleWRef.current.style.transform = `rotate(${spring.w.a.toFixed(2)}deg)`;
+      }
+    };
+
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let rafId: number | null = null;
+    let lastTs = 0;
+
+    const stepChannel = (ch: { a: number; v: number }, targetRatio: number, dtRatio: number) => {
+      const targetDeg = -DH670_SWEEP_DEG + clamp(targetRatio, 0, 1.06) * (DH670_SWEEP_DEG * 2);
+      if (reducedMotion) {
+        ch.a = targetDeg;
+        ch.v = 0;
+        return;
+      }
+      ch.v += (targetDeg - ch.a) * 0.09 * dtRatio;
+      ch.v *= Math.pow(0.8, dtRatio);
+      ch.a = clamp(ch.a + ch.v * dtRatio, minDeg, maxDeg);
+    };
+
+    const tick = (now: number) => {
+      if (document.hidden) {
+        rafId = null;
+        return;
+      }
+      const dtRatio = lastTs ? clamp((now - lastTs) / 16.6667, 0.1, 3) : 1;
+      lastTs = now;
+
+      const targets = needleTargetRatiosRef.current;
+      stepChannel(spring.v, targets.v, dtRatio);
+      stepChannel(spring.i, targets.i, dtRatio);
+      stepChannel(spring.w, targets.w, dtRatio);
+      applyNeedlesToDom();
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const startLoop = () => {
+      if (document.hidden || rafId !== null) return;
+      lastTs = 0;
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        if (rafId !== null) {
+          window.cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      } else {
+        startLoop();
+      }
+    };
+
+    applyNeedlesToDom();
+    startLoop();
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, [visorMode]);
 
   const otpThreshold = useMemo(() => {
     const parsed = parseFloat(protValues.otp);
@@ -1536,49 +1836,218 @@ export const BenchPowerView: React.FC = () => {
     return false;
   }, [thermalStats.current, otpUnit, otpThreshold]);
 
-  // Colors per theme
-  const colV = brandTheme ? '#0056ab' : '#06B6D4';
-  const colI = brandTheme ? '#ea580c' : '#F59E0B';
-  const colW = brandTheme ? '#16A34A' : '#10B981';
+  const activeTheme = draftTheme ?? savedTheme.persisted;
+  const activePresetId = unifiedTheme.presetId;
+  const fonteTokens: BenchThemeTokens = useMemo(
+    () => ({
+      ...(draftTheme ? draftTheme.tokens : unifiedTheme.tokens),
+      bg: unifiedTheme.tokens.bg,
+      card: unifiedTheme.tokens.card,
+      line: unifiedTheme.tokens.line,
+      text: unifiedTheme.tokens.text,
+      muted: unifiedTheme.tokens.muted,
+      ok: unifiedTheme.tokens.ok,
+      warn: unifiedTheme.tokens.warn,
+      err: unifiedTheme.tokens.err,
+    }),
+    [draftTheme, unifiedTheme.tokens]
+  );
+  const fonteCssVars = useMemo(
+    () => buildFonteCssVars(fonteTokens, unifiedTheme.sysState.tokens.accent),
+    [fonteTokens, unifiedTheme.sysState.tokens.accent]
+  );
+  const themeKey = useMemo(() => JSON.stringify(fonteTokens), [fonteTokens]);
+  const isLightTheme = useMemo(() => isLightColor(fonteTokens.bg), [fonteTokens.bg]);
 
-  const cardBg = brandTheme
-    ? 'bg-white border-[#D9E0EC] text-[#091b36]'
-    : 'bg-[#131B2E] border-[#2A3954] text-slate-100';
-  const subCardBg = brandTheme
-    ? 'bg-[#F3F6FB] border-[#D9E0EC] text-[#091b36]'
-    : 'bg-[#0B0F17] border-[#2A3954] text-slate-100';
-  const mutedText = brandTheme ? 'text-[#727784]' : 'text-slate-400';
+  useEffect(() => {
+    return () => {
+      if (themeSaveTimerRef.current !== null) {
+        window.clearTimeout(themeSaveTimerRef.current);
+      }
+      if (pendingThemeRef.current) {
+        setPowerSupplyTheme(pendingThemeRef.current);
+        pendingThemeRef.current = null;
+      }
+    };
+  }, [setPowerSupplyTheme]);
+
+  const commitTheme = useCallback(
+    (next: PersistedBenchThemeV1, immediate: boolean) => {
+      setDraftTheme(next);
+      if (themeSaveTimerRef.current !== null) {
+        window.clearTimeout(themeSaveTimerRef.current);
+        themeSaveTimerRef.current = null;
+      }
+      if (immediate) {
+        pendingThemeRef.current = null;
+        setPowerSupplyTheme(next);
+      } else {
+        pendingThemeRef.current = next;
+        themeSaveTimerRef.current = window.setTimeout(() => {
+          themeSaveTimerRef.current = null;
+          const payload = pendingThemeRef.current;
+          pendingThemeRef.current = null;
+          if (payload) setPowerSupplyTheme(payload);
+        }, 120);
+      }
+    },
+    [setPowerSupplyTheme]
+  );
+
+  const handleSelectColorPreset = useCallback(
+    (presetId: string) => {
+      const preset = getBenchPresetById(presetId);
+      const sysPreset = getSysPresetById(presetId);
+      if (sysPreset) {
+        setSystemTheme({ v: 1, presetId: sysPreset.id, tokens: { ...sysPreset.tokens } });
+      }
+      if (preset) {
+        commitTheme({ v: 1, presetId: preset.id, tokens: { ...preset.tokens } }, true);
+      }
+    },
+    [commitTheme, setSystemTheme]
+  );
+
+  const handleTokenColorChange = useCallback(
+    (
+      key: BenchThemeTokenKey,
+      nextHex: string,
+      options: { commit: boolean; deriveSurfaces: boolean }
+    ) => {
+      const nextTokens: BenchThemeTokens = {
+        ...activeTheme.tokens,
+        [key]: nextHex,
+      };
+      if (options.deriveSurfaces && key === 'bg') {
+        const derived = deriveSurfaceTokensFromBg(nextHex);
+        nextTokens.card = derived.card;
+        nextTokens.line = derived.line;
+        nextTokens.muted = derived.muted;
+      }
+      const nextPresetId = detectMatchingPresetId(nextTokens);
+      commitTheme({ v: 1, presetId: nextPresetId, tokens: nextTokens }, options.commit);
+    },
+    [activeTheme.tokens, commitTheme]
+  );
+
+  const handleRestoreColorToken = useCallback(
+    (key: BenchThemeTokenKey, restoreDerivedSurfaces = false) => {
+      const baseline = getBenchPresetById(activePresetId)?.tokens ?? DEFAULT_VISOR_TOKENS;
+      const nextTokens: BenchThemeTokens = {
+        ...activeTheme.tokens,
+        [key]: baseline[key],
+      };
+      if (restoreDerivedSurfaces && key === 'bg') {
+        nextTokens.card = baseline.card;
+        nextTokens.line = baseline.line;
+        nextTokens.muted = baseline.muted;
+      }
+      const nextPresetId = detectMatchingPresetId(nextTokens);
+      commitTheme({ v: 1, presetId: nextPresetId, tokens: nextTokens }, true);
+    },
+    [activePresetId, activeTheme.tokens, commitTheme]
+  );
+
+  const handleRestoreAllColors = useCallback(() => {
+    setSystemTheme({ v: 1, presetId: 'microlab', tokens: { ...DEFAULT_SYS_THEME_TOKENS } });
+    commitTheme(
+      { v: 1, presetId: 'microlab', tokens: { ...DEFAULT_VISOR_TOKENS } },
+      true
+    );
+  }, [commitTheme, setSystemTheme]);
+
+  const handleAutoFixWcag = useCallback(
+    (fixedTokens: BenchThemeTokens) => {
+      const nextPresetId = detectMatchingPresetId(fixedTokens);
+      commitTheme({ v: 1, presetId: nextPresetId, tokens: fixedTokens }, true);
+    },
+    [commitTheme]
+  );
+
+  const handleCloseColorEditor = useCallback(() => {
+    if (themeSaveTimerRef.current !== null) {
+      window.clearTimeout(themeSaveTimerRef.current);
+      themeSaveTimerRef.current = null;
+    }
+    if (pendingThemeRef.current) {
+      setPowerSupplyTheme(pendingThemeRef.current);
+      pendingThemeRef.current = null;
+    }
+    setShowColorEditor(false);
+    setDraftTheme(null);
+  }, [setPowerSupplyTheme]);
+
+  const cardStyle: React.CSSProperties = {
+    backgroundColor: 'var(--f-card)',
+    borderColor: 'var(--f-line)',
+    color: 'var(--f-text)',
+  };
+  const subCardStyle: React.CSSProperties = {
+    backgroundColor: 'var(--f-bg)',
+    borderColor: 'var(--f-line)',
+    color: 'var(--f-text)',
+  };
+  const okContrastText = isLightColor(fonteTokens.ok) ? '#0B0F17' : '#FFFFFF';
+  const errContrastText = isLightColor(fonteTokens.err) ? '#0B0F17' : '#FFFFFF';
+  const memContrastText = isLightColor(fonteTokens.mem) ? '#0B0F17' : '#FFFFFF';
 
   const activeSession = trackerRef.current;
 
   return (
     <>
-      <div className={`space-y-5 print:hidden ${brandTheme ? 'text-[#091b36]' : 'text-slate-100'}`}>
+      <div
+        className="fonte-page space-y-5 print:hidden"
+        style={{ ...fonteCssVars, color: 'var(--f-text)' }}
+      >
         {/* Top Hardware Header */}
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <Zap className="w-5 h-5 text-[#06B6D4]" />
-              <h1 className={`text-lg sm:text-xl font-bold tracking-tight ${brandTheme ? 'text-[#091b36]' : 'text-white'}`}>
+              <Zap className="w-5 h-5" style={{ color: 'var(--f-v)' }} />
+              <h1
+                className="text-lg sm:text-xl font-bold tracking-tight"
+                style={{ color: 'var(--f-text)' }}
+              >
                 Fonte de bancada · ZK-SK150C · 48 V / 8,2 A
               </h1>
               {connState === 'disconnected' && (
-                <span className="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-300">
+                <span
+                  className="px-2 py-0.5 rounded-md border text-[10px] font-bold"
+                  style={{
+                    backgroundColor: 'color-mix(in srgb, var(--f-muted) 15%, var(--f-card))',
+                    borderColor: 'var(--f-line)',
+                    color: 'var(--f-muted)',
+                  }}
+                >
                   DESCONECTADO
                 </span>
               )}
               {connState === 'connected' && (connMode === 'ble' || connMode === 'usb') && (
-                <span className="px-2 py-0.5 rounded-md bg-[#10B981]/20 border border-[#10B981]/50 text-[10px] font-bold text-[#10B981]">
+                <span
+                  className="px-2 py-0.5 rounded-md border text-[10px] font-bold"
+                  style={{
+                    backgroundColor: 'color-mix(in srgb, var(--f-ok) 18%, transparent)',
+                    borderColor: 'color-mix(in srgb, var(--f-ok) 50%, transparent)',
+                    color: 'var(--f-ok)',
+                  }}
+                >
                   CONECTADO · {connMode === 'ble' ? 'BLUETOOTH BLE' : 'USB SERIAL'}
                 </span>
               )}
               {connState === 'connected' && connMode === 'sim' && (
-                <span className="px-2 py-0.5 rounded-md bg-[#F59E0B]/20 border border-[#F59E0B] text-[10px] font-bold text-[#F59E0B]">
+                <span
+                  className="px-2 py-0.5 rounded-md border text-[10px] font-bold"
+                  style={{
+                    backgroundColor: 'color-mix(in srgb, var(--f-warn) 18%, transparent)',
+                    borderColor: 'var(--f-warn)',
+                    color: 'var(--f-warn)',
+                  }}
+                >
                   SIMULAÇÃO ATIVA
                 </span>
               )}
             </div>
-            <p className={`text-xs mt-0.5 ${mutedText}`}>
+            <p className="text-xs mt-0.5" style={{ color: 'var(--f-muted)' }}>
               Modo: <strong>{!sample ? '--' : sample.isCC ? 'CC (corrente)' : 'CV (tensão)'}</strong> · Saída:{' '}
               <strong>{!sample ? '--' : sample.outputOn ? 'Ligada' : 'Desligada'}</strong> · Proteção:{' '}
               <strong>{sample ? sample.protLabel : '--'}</strong> · {connLabel}
@@ -1591,7 +2060,8 @@ export const BenchPowerView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => void handleConnect('ble')}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#0056ab] hover:bg-[#1b6fd1] text-white px-3.5 py-2 text-xs font-semibold cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold cursor-pointer whitespace-nowrap hover:brightness-110 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--f-v)]"
+                  style={{ backgroundColor: 'var(--f-primary)', color: 'var(--f-primary-fg, #FFFFFF)' }}
                 >
                   <Bluetooth className="w-4 h-4" />
                   <span>Conectar Bluetooth</span>
@@ -1599,11 +2069,20 @@ export const BenchPowerView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => void handleConnect('usb')}
-                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold cursor-pointer whitespace-nowrap ${
-                    brandTheme
-                      ? 'bg-white border-[#D9E0EC] text-[#091b36] hover:bg-[#F3F6FB]'
-                      : 'bg-[#131B2E] border-[#06B6D4]/50 text-[#06B6D4] hover:bg-[#1a243b]'
-                  }`}
+                  className="inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold cursor-pointer whitespace-nowrap hover:brightness-110 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--f-v)]"
+                  style={
+                    isLightTheme
+                      ? {
+                          backgroundColor: 'var(--f-card)',
+                          borderColor: 'var(--f-line)',
+                          color: 'var(--f-text)',
+                        }
+                      : {
+                          backgroundColor: 'var(--f-card)',
+                          borderColor: 'color-mix(in srgb, var(--f-v) 50%, transparent)',
+                          color: 'var(--f-v)',
+                        }
+                  }
                 >
                   <Usb className="w-4 h-4" />
                   <span>Conectar USB</span>
@@ -1611,7 +2090,12 @@ export const BenchPowerView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => void handleConnect('sim')}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#F59E0B]/15 border border-[#F59E0B]/60 text-[#F59E0B] hover:bg-[#F59E0B]/25 px-3 py-2 text-xs font-semibold cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer whitespace-nowrap hover:brightness-110 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--f-warn)]"
+                  style={{
+                    backgroundColor: 'color-mix(in srgb, var(--f-warn) 15%, transparent)',
+                    borderColor: 'color-mix(in srgb, var(--f-warn) 60%, transparent)',
+                    color: 'var(--f-warn)',
+                  }}
                 >
                   <FlaskConical className="w-4 h-4" />
                   <span>Simulação</span>
@@ -1627,11 +2111,12 @@ export const BenchPowerView: React.FC = () => {
                     ? 'Desligue a saída antes de desconectar'
                     : 'Desconectar transporte'
                 }
-                className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold disabled:opacity-45 cursor-pointer ${
-                  brandTheme
-                    ? 'bg-white border-[#D9E0EC] text-[#091b36]'
-                    : 'bg-[#131B2E] border-[#2A3954] text-slate-200 hover:text-white'
-                }`}
+                className="inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold disabled:opacity-45 cursor-pointer hover:brightness-110 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--f-v)]"
+                style={{
+                  backgroundColor: 'var(--f-card)',
+                  borderColor: 'var(--f-line)',
+                  color: 'var(--f-text)',
+                }}
               >
                 <Unplug className="w-4 h-4" />
                 <span>
@@ -1647,34 +2132,73 @@ export const BenchPowerView: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowOptionsDrawer((v) => !v)}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer ${
-                brandTheme
-                  ? 'bg-white border-[#D9E0EC] text-[#414752]'
-                  : 'bg-[#131B2E] border-[#2A3954] text-slate-300 hover:text-white'
-              }`}
+              className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer hover:brightness-110 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--f-v)]"
+              style={{
+                backgroundColor: 'var(--f-card)',
+                borderColor: 'var(--f-line)',
+                color: 'var(--f-muted)',
+              }}
             >
-              <Settings2 className="w-4 h-4 text-[#06B6D4]" />
+              <Settings2 className="w-4 h-4" style={{ color: 'var(--f-v)' }} />
               <span>Opções &amp; Proteções</span>
             </button>
 
-            <button
-              type="button"
-              onClick={() => setPowerSupplyTheme(brandTheme ? '' : 'br')}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer ${
-                brandTheme
-                  ? 'bg-white border-[#D9E0EC] text-[#414752]'
-                  : 'bg-[#131B2E] border-[#2A3954] text-slate-300 hover:text-white'
-              }`}
-            >
-              <Palette className="w-4 h-4" />
-              <span>Cores: {brandTheme ? 'marca' : 'visor'}</span>
-            </button>
+            <div className="relative">
+              <button
+                ref={colorTriggerRef}
+                type="button"
+                aria-haspopup="dialog"
+                aria-expanded={showColorEditor}
+                aria-controls="fonte-color-editor"
+                onClick={() => {
+                  if (showColorEditor) {
+                    handleCloseColorEditor();
+                  } else {
+                    setShowColorEditor(true);
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer hover:brightness-110 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--f-v)]"
+                style={
+                  showColorEditor
+                    ? {
+                        backgroundColor: 'color-mix(in srgb, var(--f-v) 15%, var(--f-card))',
+                        borderColor: 'var(--f-v)',
+                        color: 'var(--f-text)',
+                      }
+                    : {
+                        backgroundColor: 'var(--f-card)',
+                        borderColor: 'var(--f-line)',
+                        color: 'var(--f-muted)',
+                      }
+                }
+              >
+                <Palette className="w-4 h-4" style={{ color: 'var(--f-v)' }} />
+                <span>Cores</span>
+              </button>
+
+              <BenchColorEditor
+                open={showColorEditor}
+                tokens={fonteTokens}
+                activePresetId={activePresetId}
+                triggerRef={colorTriggerRef}
+                onSelectPreset={handleSelectColorPreset}
+                onTokenChange={handleTokenColorChange}
+                onRestoreToken={handleRestoreColorToken}
+                onRestoreAll={handleRestoreAllColors}
+                onAutoFixWcag={handleAutoFixWcag}
+                onClose={handleCloseColorEditor}
+              />
+            </div>
 
             {activeSession && (
               <button
                 type="button"
                 onClick={handleOpenReport}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#10B981] text-[#0B0F17] hover:bg-[#34d399] px-3.5 py-2 text-xs font-bold cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold cursor-pointer whitespace-nowrap hover:brightness-110 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--f-ok)]"
+                style={{
+                  backgroundColor: 'var(--f-ok)',
+                  color: okContrastText,
+                }}
               >
                 <FileText className="w-4 h-4" />
                 <span>Gerar Relatório</span>
@@ -1685,7 +2209,14 @@ export const BenchPowerView: React.FC = () => {
 
         {/* Simulation Warning */}
         {connState === 'connected' && connMode === 'sim' && (
-          <div className="rounded-xl bg-[#F59E0B]/15 border border-[#F59E0B] px-4 py-2.5 flex items-center gap-2.5 text-xs text-[#F59E0B] font-semibold">
+          <div
+            className="rounded-xl border px-4 py-2.5 flex items-center gap-2.5 text-xs font-semibold"
+            style={{
+              backgroundColor: 'color-mix(in srgb, var(--f-warn) 15%, transparent)',
+              borderColor: 'var(--f-warn)',
+              color: 'var(--f-warn)',
+            }}
+          >
             <FlaskConical className="w-4 h-4 shrink-0" />
             <span>
               MODO DEMONSTRAÇÃO / SIMULAÇÃO ATIVO: Leituras fictícias para validação da bancada sem hardware físico.
@@ -1697,18 +2228,34 @@ export const BenchPowerView: React.FC = () => {
         {(connError || cmdFeedback || (sample && sample.protCode !== 0)) && (
           <div className="space-y-2">
             {sample && sample.protCode !== 0 && (
-              <div className="rounded-xl bg-[#DC2626]/20 border border-[#DC2626] px-4 py-2.5 text-xs font-bold text-red-200 flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 shrink-0 text-red-400" />
+              <div
+                className="rounded-xl border px-4 py-2.5 text-xs font-bold flex items-center gap-2"
+                style={{
+                  backgroundColor: 'color-mix(in srgb, var(--f-err) 18%, transparent)',
+                  borderColor: 'var(--f-err)',
+                  color: 'var(--f-err)',
+                }}
+              >
+                <AlertTriangle className="w-4 h-4 shrink-0" />
                 <span>Proteção acionada: {sample.protLabel}</span>
               </div>
             )}
             {(connError || cmdFeedback) && (
               <div
-                className={`rounded-xl px-4 py-2.5 text-xs font-medium flex items-center justify-between gap-2 border ${
+                className="rounded-xl px-4 py-2.5 text-xs font-medium flex items-center justify-between gap-2 border"
+                style={
                   connError
-                    ? 'bg-[#DC2626]/15 border-[#DC2626]/60 text-red-400'
-                    : 'bg-[#06B6D4]/15 border-[#06B6D4]/50 text-[#06B6D4]'
-                }`}
+                    ? {
+                        backgroundColor: 'color-mix(in srgb, var(--f-err) 15%, transparent)',
+                        borderColor: 'color-mix(in srgb, var(--f-err) 60%, transparent)',
+                        color: 'var(--f-err)',
+                      }
+                    : {
+                        backgroundColor: 'color-mix(in srgb, var(--f-v) 15%, transparent)',
+                        borderColor: 'color-mix(in srgb, var(--f-v) 50%, transparent)',
+                        color: 'var(--f-v)',
+                      }
+                }
               >
                 <span className="flex items-center gap-2">
                   <AlertTriangle className="w-4 h-4 shrink-0" />
@@ -1720,7 +2267,7 @@ export const BenchPowerView: React.FC = () => {
                     setConnError('');
                     setCmdFeedback('');
                   }}
-                  className="p-1 rounded hover:bg-white/10 cursor-pointer"
+                  className="p-1 rounded hover:opacity-80 cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -1731,23 +2278,29 @@ export const BenchPowerView: React.FC = () => {
 
         {/* Options & Protections Drawer */}
         {showOptionsDrawer && (
-          <div className={`rounded-2xl border p-5 space-y-4 ${cardBg}`}>
+          <div className="rounded-2xl border p-5 space-y-4" style={cardStyle}>
             <div className="flex items-center justify-between">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-[#06B6D4]">
+              <h2
+                className="text-xs font-bold uppercase tracking-wider"
+                style={{ color: 'var(--f-v)' }}
+              >
                 Modbus RTU &amp; Proteções M0–M10 (Escrita bloqueada para resets/fábrica)
               </h2>
               <button
                 type="button"
                 onClick={() => setShowOptionsDrawer(false)}
-                className={`text-xs cursor-pointer ${mutedText}`}
+                className="text-xs cursor-pointer hover:opacity-80"
+                style={{ color: 'var(--f-muted)' }}
               >
                 Fechar
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-              <div className={`rounded-xl border p-3 ${subCardBg}`}>
-                <label className={`block text-[11px] mb-1 ${mutedText}`}>Endereço Modbus</label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+              <div className="rounded-xl border p-3" style={subCardStyle}>
+                <label className="block text-[11px] mb-1" style={{ color: 'var(--f-muted)' }}>
+                  Endereço Modbus
+                </label>
                 <input
                   type="number"
                   min={1}
@@ -1755,26 +2308,32 @@ export const BenchPowerView: React.FC = () => {
                   disabled={connState !== 'disconnected'}
                   value={modbusAddr}
                   onChange={(e) => setModbusAddr(clamp(parseInt(e.target.value, 10) || 1, 1, 247))}
-                  className="w-full rounded-lg border border-slate-600/40 bg-transparent px-2.5 py-1.5 font-mono disabled:opacity-50"
+                  className="w-full rounded-lg border bg-transparent px-2.5 py-1.5 font-mono disabled:opacity-50"
+                  style={{ borderColor: 'var(--f-line)', color: 'var(--f-text)' }}
                 />
               </div>
-              <div className={`rounded-xl border p-3 ${subCardBg}`}>
-                <label className={`block text-[11px] mb-1 ${mutedText}`}>Baud (USB)</label>
+              <div className="rounded-xl border p-3" style={subCardStyle}>
+                <label className="block text-[11px] mb-1" style={{ color: 'var(--f-muted)' }}>
+                  Baud (USB)
+                </label>
                 <select
                   disabled={connState !== 'disconnected'}
                   value={baudRate}
                   onChange={(e) => setBaudRate(Number(e.target.value))}
-                  className="w-full rounded-lg border border-slate-600/40 bg-transparent px-2.5 py-1.5 font-mono disabled:opacity-50"
+                  className="w-full rounded-lg border bg-transparent px-2.5 py-1.5 font-mono disabled:opacity-50"
+                  style={{ borderColor: 'var(--f-line)', color: 'var(--f-text)' }}
                 >
                   {[115200, 9600, 19200, 38400, 57600].map((b) => (
-                    <option key={b} value={b} className="text-slate-900">
+                    <option key={b} value={b} className="bg-white text-slate-900">
                       {b}
                     </option>
                   ))}
                 </select>
               </div>
-              <div className={`rounded-xl border p-3 ${subCardBg}`}>
-                <label className={`block text-[11px] mb-1 ${mutedText}`}>Escala da corrente</label>
+              <div className="rounded-xl border p-3" style={subCardStyle}>
+                <label className="block text-[11px] mb-1" style={{ color: 'var(--f-muted)' }}>
+                  Escala da corrente
+                </label>
                 <select
                   value={iscale}
                   onChange={(e) => {
@@ -1787,22 +2346,49 @@ export const BenchPowerView: React.FC = () => {
                       );
                     }
                   }}
-                  className="w-full rounded-lg border border-slate-600/40 bg-transparent px-2.5 py-1.5 font-mono"
+                  className="w-full rounded-lg border bg-transparent px-2.5 py-1.5 font-mono"
+                  style={{ borderColor: 'var(--f-line)', color: 'var(--f-text)' }}
                 >
-                  <option value={1000} className="text-slate-900">
+                  <option value={1000} className="bg-white text-slate-900">
                     ÷1000 (0,001 A) · modelo 4008
                   </option>
-                  <option value={100} className="text-slate-900">
+                  <option value={100} className="bg-white text-slate-900">
                     ÷100 (0,01 A) · visor 2 casas
+                  </option>
+                </select>
+              </div>
+              <div className="rounded-xl border p-3" style={subCardStyle}>
+                <label
+                  htmlFor="fonte-faixa-corrente"
+                  className="block text-[11px] mb-1"
+                  style={{ color: 'var(--f-muted)' }}
+                >
+                  Faixa de corrente
+                </label>
+                <select
+                  id="fonte-faixa-corrente"
+                  value={currentRangePref}
+                  onChange={(e) => setCurrentRangePref(e.target.value as CurrentRangePref)}
+                  className="w-full rounded-lg border bg-transparent px-2.5 py-1.5 font-mono"
+                  style={{ borderColor: 'var(--f-line)', color: 'var(--f-text)' }}
+                >
+                  <option value="auto" className="bg-white text-slate-900">
+                    Automática (mA ↔ A)
+                  </option>
+                  <option value="ma" className="bg-white text-slate-900">
+                    Sempre mA (0–1000)
+                  </option>
+                  <option value="a" className="bg-white text-slate-900">
+                    Sempre A (0–10)
                   </option>
                 </select>
               </div>
             </div>
 
-            <div className={`rounded-xl border p-4 space-y-3 ${subCardBg}`}>
+            <div className="rounded-xl border p-4 space-y-3" style={subCardStyle}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-bold flex items-center gap-1.5">
-                  <ShieldCheck className="w-4 h-4 text-[#10B981]" />
+                  <ShieldCheck className="w-4 h-4" style={{ color: 'var(--f-ok)' }} />
                   Proteções da fonte (M0–M10)
                 </span>
                 <div className="flex items-center gap-2">
@@ -1812,10 +2398,11 @@ export const BenchPowerView: React.FC = () => {
                       setProtGroup(Number(e.target.value));
                       setProtReadOk(false);
                     }}
-                    className="rounded-lg border border-slate-600/40 bg-transparent px-2.5 py-1 text-xs font-mono"
+                    className="rounded-lg border bg-transparent px-2.5 py-1 text-xs font-mono"
+                    style={{ borderColor: 'var(--f-line)', color: 'var(--f-text)' }}
                   >
                     {Array.from({ length: ZK_PGRP_MAX + 1 }, (_, g) => (
-                      <option key={g} value={g} className="text-slate-900">
+                      <option key={g} value={g} className="bg-white text-slate-900">
                         M{g}
                       </option>
                     ))}
@@ -1826,12 +2413,13 @@ export const BenchPowerView: React.FC = () => {
                       setOtpUnit(e.target.value as 'C' | 'F');
                       setProtReadOk(false);
                     }}
-                    className="rounded-lg border border-slate-600/40 bg-transparent px-2 py-1 text-xs font-mono"
+                    className="rounded-lg border bg-transparent px-2 py-1 text-xs font-mono"
+                    style={{ borderColor: 'var(--f-line)', color: 'var(--f-text)' }}
                   >
-                    <option value="C" className="text-slate-900">
+                    <option value="C" className="bg-white text-slate-900">
                       °C
                     </option>
-                    <option value="F" className="text-slate-900">
+                    <option value="F" className="bg-white text-slate-900">
                       °F
                     </option>
                   </select>
@@ -1839,7 +2427,8 @@ export const BenchPowerView: React.FC = () => {
                     type="button"
                     disabled={connState !== 'connected' || protBusy}
                     onClick={() => void handleReadProtections()}
-                    className="inline-flex items-center gap-1 rounded-lg bg-[#0056ab] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-45 cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold disabled:opacity-45 cursor-pointer hover:brightness-110 transition-all"
+                    style={{ backgroundColor: 'var(--f-primary)', color: 'var(--f-primary-fg, #FFFFFF)' }}
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${protBusy ? 'animate-spin' : ''}`} />
                     <span>Ler da fonte</span>
@@ -1852,7 +2441,7 @@ export const BenchPowerView: React.FC = () => {
                   const def = protRange(k, otpUnit);
                   return (
                     <div key={k} className="space-y-1">
-                      <label className={`block text-[10px] ${mutedText}`}>
+                      <label className="block text-[10px]" style={{ color: 'var(--f-muted)' }}>
                         {def.label} ({def.unit}) [{def.min}–{def.max}]
                       </label>
                       <input
@@ -1861,7 +2450,8 @@ export const BenchPowerView: React.FC = () => {
                         disabled={!canEditProtections}
                         value={protValues[k]}
                         onChange={(e) => setProtValues((p) => ({ ...p, [k]: e.target.value }))}
-                        className="w-full rounded-lg border border-slate-600/40 bg-transparent px-2 py-1 font-mono disabled:opacity-50"
+                        className="w-full rounded-lg border bg-transparent px-2 py-1 font-mono disabled:opacity-50"
+                        style={{ borderColor: 'var(--f-line)', color: 'var(--f-text)' }}
                       />
                     </div>
                   );
@@ -1869,7 +2459,7 @@ export const BenchPowerView: React.FC = () => {
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                <span className={mutedText}>
+                <span style={{ color: 'var(--f-muted)' }}>
                   {protFeedback ||
                     (canEditProtections
                       ? 'Saída desligada e controle liberado: proteções liberadas para edição.'
@@ -1879,7 +2469,8 @@ export const BenchPowerView: React.FC = () => {
                   type="button"
                   disabled={!canEditProtections || protBusy}
                   onClick={() => setShowWriteProtModal(true)}
-                  className="rounded-lg bg-[#10B981] text-[#0B0F17] px-3.5 py-1.5 text-xs font-bold disabled:opacity-40 cursor-pointer"
+                  className="rounded-lg px-3.5 py-1.5 text-xs font-bold disabled:opacity-40 cursor-pointer hover:brightness-110 transition-all"
+                  style={{ backgroundColor: 'var(--f-ok)', color: okContrastText }}
                 >
                   Gravar proteções
                 </button>
@@ -1888,124 +2479,313 @@ export const BenchPowerView: React.FC = () => {
           </div>
         )}
 
-        {/* 3 Synchronized Canvas Oscilloscopes */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          {/* Scope 1: Voltage */}
-          <div className={`rounded-2xl border p-4 space-y-2.5 ${cardBg}`}>
-            <div className="flex items-center justify-between text-xs">
-              <span className={`font-semibold ${mutedText}`}>Tensão de saída</span>
-              <span className="font-mono font-bold" style={{ color: colV }}>
-                V-SET {sample ? `${fmtComma(sample.vSet, 2)} V` : '--'}
-              </span>
-            </div>
-            <OscilloscopeCanvas
-              values={vArr}
-              timestamps={tArr}
-              setValue={sample ? sample.vSet : null}
-              minScale={1}
-              unit="V"
-              decimals={2}
-              color={colV}
-              brandTheme={brandTheme}
-              hoverRatio={hoverRatio}
-              onHoverRatioChange={setHoverRatio}
-            />
-            <div className="flex items-baseline gap-1.5 font-mono tabular-nums">
-              <span className="text-3xl font-bold" style={{ color: colV }}>
-                {sample ? fmtComma(sample.vOut, 2) : '--,--'}
-              </span>
-              <span className={`text-sm font-semibold ${mutedText}`}>V</span>
-            </div>
-          </div>
-
-          {/* Scope 2: Current */}
-          <div className={`rounded-2xl border p-4 space-y-2.5 ${cardBg}`}>
-            <div className="flex items-center justify-between text-xs">
-              <span className={`font-semibold ${mutedText}`}>Corrente de saída</span>
-              <span className="font-mono font-bold" style={{ color: colI }}>
-                I-SET {sample ? `${fmtComma(sample.iSet, dec)} A` : '--'}
-              </span>
-            </div>
-            <OscilloscopeCanvas
-              values={iArr}
-              timestamps={tArr}
-              setValue={sample ? sample.iSet : null}
-              minScale={0.1}
-              unit="A"
-              decimals={dec}
-              color={colI}
-              brandTheme={brandTheme}
-              hoverRatio={hoverRatio}
-              onHoverRatioChange={setHoverRatio}
-            />
-            <div className="flex items-baseline gap-1.5 font-mono tabular-nums">
-              <span className="text-3xl font-bold" style={{ color: colI }}>
-                {sample ? fmtComma(sample.iOut, dec) : iscale === 1000 ? '-,---' : '-,--'}
-              </span>
-              <span className={`text-sm font-semibold ${mutedText}`}>A</span>
+        {/* Visor Switcher + 3 Synchronized Channels */}
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-end">
+            <div
+              role="group"
+              aria-label="Tipo de visor"
+              className="inline-flex rounded-xl border p-1 gap-1"
+              style={{ backgroundColor: 'var(--f-card)', borderColor: 'var(--f-line)' }}
+            >
+              {(
+                [
+                  { id: 'dig', label: 'Digital' },
+                  { id: 'ana', label: 'Analógico' },
+                ] as const
+              ).map((opt) => {
+                const active = visorMode === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setVisorMode(opt.id)}
+                    className="px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--f-v)]"
+                    style={
+                      active
+                        ? {
+                            backgroundColor: 'color-mix(in srgb, var(--f-v) 18%, var(--f-bg))',
+                            color: 'var(--f-text)',
+                          }
+                        : {
+                            backgroundColor: 'transparent',
+                            color: 'var(--f-muted)',
+                          }
+                    }
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {/* Scope 3: Power */}
-          <div className={`rounded-2xl border p-4 space-y-2.5 ${cardBg}`}>
-            <div className="flex items-center justify-between text-xs">
-              <span className={`font-semibold ${mutedText}`}>Potência</span>
-              <span className={`font-mono tabular-nums text-[11px] flex items-center gap-1 ${mutedText}`}>
-                <Thermometer className="w-3.5 h-3.5" style={{ color: isThermalAlert ? '#ef4444' : colW }} />
-                {thermalStats.current !== null ? `${fmtComma(thermalStats.current, 1)} °${otpUnit}` : `-- °${otpUnit}`}
-              </span>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            {/* Channel 1: Voltage */}
+            <div className="rounded-2xl border p-4 space-y-2.5" style={cardStyle}>
+              <div className="min-h-[24px] flex items-center justify-between text-xs">
+                <span className="font-semibold" style={{ color: 'var(--f-muted)' }}>
+                  Tensão de saída
+                </span>
+                <span className="font-mono font-bold tabular-nums" style={{ color: 'var(--f-v)' }}>
+                  V-SET {sample ? `${fmtComma(sample.vSet, 2)} V` : '--'}
+                </span>
+              </div>
+              <div className="h-[172px] lg:h-[152px] xl:h-[188px]">
+                {visorMode === 'dig' ? (
+                  <OscilloscopeCanvas
+                    values={vArr}
+                    timestamps={tArr}
+                    setValue={sample ? sample.vSet : null}
+                    minScale={1}
+                    unit="V"
+                    decimals={2}
+                    colorVar="--f-v"
+                    fallbackColor={fonteTokens.v}
+                    themeKey={themeKey}
+                    hoverRatio={hoverRatio}
+                    onHoverRatioChange={setHoverRatio}
+                  />
+                ) : (
+                  <AnalogMeterDH670
+                    channel="v"
+                    label="Tensão de saída"
+                    faceColor={fonteTokens.meterFace}
+                    needleRef={needleVRef}
+                  />
+                )}
+              </div>
+              <div
+                className={`h-9 flex items-baseline gap-1.5 font-mono tabular-nums ${
+                  visorMode === 'ana' ? 'justify-center' : ''
+                }`}
+              >
+                <span
+                  className={`${visorMode === 'ana' ? 'text-2xl' : 'text-3xl'} font-bold leading-none`}
+                  style={{ color: 'var(--f-v)' }}
+                >
+                  {sample ? fmtComma(sample.vOut, 2) : '--,--'}
+                </span>
+                <span className="text-sm font-semibold leading-none" style={{ color: 'var(--f-muted)' }}>
+                  V
+                </span>
+              </div>
             </div>
-            <OscilloscopeCanvas
-              values={pArr}
-              timestamps={tArr}
-              setValue={null}
-              minScale={1}
-              unit="W"
-              decimals={1}
-              color={colW}
-              brandTheme={brandTheme}
-              hoverRatio={hoverRatio}
-              onHoverRatioChange={setHoverRatio}
-            />
-            <div className="flex items-baseline gap-1.5 font-mono tabular-nums">
-              <span className="text-3xl font-bold" style={{ color: colW }}>
-                {sample ? fmtComma(sample.pOut, 1) : '---,-'}
-              </span>
-              <span className={`text-sm font-semibold ${mutedText}`}>W</span>
+
+            {/* Channel 2: Current */}
+            <div className="rounded-2xl border p-4 space-y-2.5" style={cardStyle}>
+              <div className="min-h-[24px] flex items-center justify-between gap-2 text-xs">
+                <span className="font-semibold" style={{ color: 'var(--f-muted)' }}>
+                  Corrente de saída
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <span className="inline-flex items-center gap-0.5 font-mono text-[10px] font-bold">
+                    <span
+                      className="px-1.5 py-0.5 rounded border transition-colors"
+                      style={
+                        effectiveRange === 'mA'
+                          ? {
+                              backgroundColor: 'color-mix(in srgb, var(--f-a) 22%, var(--f-bg))',
+                              borderColor: 'var(--f-a)',
+                              color: 'var(--f-a)',
+                            }
+                          : {
+                              backgroundColor: 'transparent',
+                              borderColor: 'var(--f-line)',
+                              color: 'var(--f-muted)',
+                            }
+                      }
+                    >
+                      mA
+                    </span>
+                    <span
+                      className="px-1.5 py-0.5 rounded border transition-colors"
+                      style={
+                        effectiveRange === 'A'
+                          ? {
+                              backgroundColor: 'color-mix(in srgb, var(--f-a) 22%, var(--f-bg))',
+                              borderColor: 'var(--f-a)',
+                              color: 'var(--f-a)',
+                            }
+                          : {
+                              backgroundColor: 'transparent',
+                              borderColor: 'var(--f-line)',
+                              color: 'var(--f-muted)',
+                            }
+                      }
+                    >
+                      A
+                    </span>
+                  </span>
+                  <span className="font-mono font-bold tabular-nums" style={{ color: 'var(--f-a)' }}>
+                    I-SET {sample ? `${fmtComma(sample.iSet, dec)} A` : '--'}
+                  </span>
+                </div>
+              </div>
+              <div className="h-[172px] lg:h-[152px] xl:h-[188px]">
+                {visorMode === 'dig' ? (
+                  <OscilloscopeCanvas
+                    values={iScopeArr}
+                    timestamps={tArr}
+                    setValue={
+                      effectiveRange === 'mA'
+                        ? sample && sample.iSet <= 1.0
+                          ? sample.iSet * 1000
+                          : null
+                        : sample
+                          ? sample.iSet
+                          : null
+                    }
+                    minScale={effectiveRange === 'mA' ? 10 : 0.1}
+                    unit={effectiveRange === 'mA' ? 'mA' : 'A'}
+                    decimals={effectiveRange === 'mA' ? 0 : dec}
+                    colorVar="--f-a"
+                    fallbackColor={fonteTokens.a}
+                    themeKey={themeKey}
+                    hoverRatio={hoverRatio}
+                    onHoverRatioChange={setHoverRatio}
+                  />
+                ) : (
+                  <AnalogMeterDH670
+                    channel="i"
+                    label="Corrente de saída"
+                    activeRange={effectiveRange}
+                    faceColor={fonteTokens.meterFace}
+                    needleRef={needleIRef}
+                  />
+                )}
+              </div>
+              <div
+                className={`h-9 flex items-baseline gap-1.5 font-mono tabular-nums ${
+                  visorMode === 'ana' ? 'justify-center' : ''
+                }`}
+              >
+                <span
+                  className={`${visorMode === 'ana' ? 'text-2xl' : 'text-3xl'} font-bold leading-none`}
+                  style={{ color: 'var(--f-a)' }}
+                >
+                  {effectiveRange === 'mA'
+                    ? sample
+                      ? fmtComma(sample.iOut * 1000, 0)
+                      : '---'
+                    : sample
+                      ? fmtComma(sample.iOut, dec)
+                      : iscale === 1000
+                        ? '-,---'
+                        : '-,--'}
+                </span>
+                <span className="text-sm font-semibold leading-none" style={{ color: 'var(--f-muted)' }}>
+                  {effectiveRange === 'mA' ? 'mA' : 'A'}
+                </span>
+              </div>
+            </div>
+
+            {/* Channel 3: Power */}
+            <div className="rounded-2xl border p-4 space-y-2.5" style={cardStyle}>
+              <div className="min-h-[24px] flex items-center justify-between text-xs">
+                <span className="font-semibold" style={{ color: 'var(--f-muted)' }}>
+                  Potência
+                </span>
+                <span
+                  className="font-mono tabular-nums text-[11px] flex items-center gap-1"
+                  style={{ color: isThermalAlert ? 'var(--f-err)' : 'var(--f-muted)' }}
+                >
+                  <Thermometer
+                    className="w-3.5 h-3.5"
+                    style={{ color: isThermalAlert ? 'var(--f-err)' : 'var(--f-temp)' }}
+                  />
+                  {thermalStats.current !== null
+                    ? `${fmtComma(thermalStats.current, 1)} °${otpUnit}`
+                    : `-- °${otpUnit}`}
+                </span>
+              </div>
+              <div className="h-[172px] lg:h-[152px] xl:h-[188px]">
+                {visorMode === 'dig' ? (
+                  <OscilloscopeCanvas
+                    values={pArr}
+                    timestamps={tArr}
+                    setValue={null}
+                    minScale={1}
+                    unit="W"
+                    decimals={1}
+                    colorVar="--f-w"
+                    fallbackColor={fonteTokens.w}
+                    themeKey={themeKey}
+                    hoverRatio={hoverRatio}
+                    onHoverRatioChange={setHoverRatio}
+                  />
+                ) : (
+                  <AnalogMeterDH670
+                    channel="w"
+                    label="Potência"
+                    faceColor={fonteTokens.meterFace}
+                    needleRef={needleWRef}
+                  />
+                )}
+              </div>
+              <div
+                className={`h-9 flex items-baseline gap-1.5 font-mono tabular-nums ${
+                  visorMode === 'ana' ? 'justify-center' : ''
+                }`}
+              >
+                <span
+                  className={`${visorMode === 'ana' ? 'text-2xl' : 'text-3xl'} font-bold leading-none`}
+                  style={{ color: 'var(--f-w)' }}
+                >
+                  {sample ? fmtComma(sample.pOut, 1) : '---,-'}
+                </span>
+                <span className="text-sm font-semibold leading-none" style={{ color: 'var(--f-muted)' }}>
+                  W
+                </span>
+              </div>
             </div>
           </div>
         </div>
 
         {/* Secondary Telemetry Strip with Integrated 5-Min Thermal Oscilloscope */}
-        <div className={`rounded-2xl border p-3.5 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center text-xs ${cardBg}`}>
+        <div
+          className="rounded-2xl border p-3.5 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center text-xs"
+          style={cardStyle}
+        >
           {/* Other 5 Secondary Readouts */}
           <div className="lg:col-span-5 grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-3 gap-x-4 gap-y-2.5">
             <div>
-              <span className={`block text-[10px] uppercase tracking-wider ${mutedText}`}>Entrada</span>
+              <span className="block text-[10px] uppercase tracking-wider" style={{ color: 'var(--f-muted)' }}>
+                Entrada
+              </span>
               <strong className="font-mono text-sm tabular-nums">
                 {sample ? `${fmtComma(sample.uIn, 2)} V` : '-- V'}
               </strong>
             </div>
             <div>
-              <span className={`block text-[10px] uppercase tracking-wider ${mutedText}`}>Capacidade</span>
+              <span className="block text-[10px] uppercase tracking-wider" style={{ color: 'var(--f-muted)' }}>
+                Capacidade
+              </span>
               <strong className="font-mono text-sm tabular-nums">
                 {sample ? `${fmtComma(sample.ah, 3)} Ah` : '-- Ah'}
               </strong>
             </div>
             <div>
-              <span className={`block text-[10px] uppercase tracking-wider ${mutedText}`}>Energia</span>
+              <span className="block text-[10px] uppercase tracking-wider" style={{ color: 'var(--f-muted)' }}>
+                Energia
+              </span>
               <strong className="font-mono text-sm tabular-nums">
                 {sample ? `${fmtComma(sample.wh, 3)} Wh` : '-- Wh'}
               </strong>
             </div>
             <div>
-              <span className={`block text-[10px] uppercase tracking-wider ${mutedText}`}>Tempo ligada</span>
+              <span className="block text-[10px] uppercase tracking-wider" style={{ color: 'var(--f-muted)' }}>
+                Tempo ligada
+              </span>
               <strong className="font-mono text-sm tabular-nums">
                 {sample ? sample.durationStr : '--:--:--'}
               </strong>
             </div>
             <div className="col-span-2 sm:col-span-1 lg:col-span-2">
-              <span className={`block text-[10px] uppercase tracking-wider ${mutedText}`}>Modelo / firmware</span>
+              <span className="block text-[10px] uppercase tracking-wider" style={{ color: 'var(--f-muted)' }}>
+                Modelo / firmware
+              </span>
               <strong className="font-mono text-sm tabular-nums">
                 {sample ? `${sample.model} / ${sample.firmware}` : '-- / --'}
               </strong>
@@ -2014,16 +2794,18 @@ export const BenchPowerView: React.FC = () => {
 
           {/* Temperature Readout + 5-Min Statistics + Thermal Oscilloscope */}
           <div
-            className={`lg:col-span-7 flex flex-col md:flex-row md:items-center gap-3 pt-3 border-t lg:pt-0 lg:border-t-0 lg:border-l lg:pl-4 ${
-              brandTheme ? 'border-[#D9E0EC]' : 'border-[#2A3954]'
-            }`}
+            className="lg:col-span-7 flex flex-col md:flex-row md:items-center gap-3 pt-3 border-t lg:pt-0 lg:border-t-0 lg:border-l lg:pl-4"
+            style={{ borderColor: 'var(--f-line)' }}
           >
             <div className="md:w-44 shrink-0 flex flex-row md:flex-col justify-between items-start gap-2">
               <div>
-                <span className={`flex items-center gap-1 text-[10px] uppercase tracking-wider ${mutedText}`}>
+                <span
+                  className="flex items-center gap-1 text-[10px] uppercase tracking-wider"
+                  style={{ color: 'var(--f-muted)' }}
+                >
                   <Thermometer
                     className="w-3 h-3"
-                    style={{ color: isThermalAlert ? '#ef4444' : '#f59e0b' }}
+                    style={{ color: isThermalAlert ? 'var(--f-err)' : 'var(--f-temp)' }}
                   />
                   <span>Temperatura</span>
                 </span>
@@ -2032,12 +2814,10 @@ export const BenchPowerView: React.FC = () => {
                   style={{
                     color:
                       thermalStats.current === null
-                        ? undefined
+                        ? 'var(--f-text)'
                         : isThermalAlert
-                          ? '#ef4444'
-                          : brandTheme
-                            ? '#091b36'
-                            : '#f8fafc',
+                          ? 'var(--f-err)'
+                          : 'var(--f-text)',
                   }}
                 >
                   {thermalStats.current !== null
@@ -2047,7 +2827,7 @@ export const BenchPowerView: React.FC = () => {
               </div>
 
               <div className="space-y-0.5 text-[11px] font-mono tabular-nums text-right md:text-left">
-                <div className={mutedText}>
+                <div style={{ color: 'var(--f-muted)' }}>
                   {thermalStats.min !== null && thermalStats.max !== null
                     ? `Mín ${fmtComma(thermalStats.min, 1)}° · Máx ${fmtComma(thermalStats.max, 1)}°`
                     : 'Mín -- · Máx --'}
@@ -2057,24 +2837,18 @@ export const BenchPowerView: React.FC = () => {
                   style={{
                     color:
                       thermalStats.trendKind === 'idle'
-                        ? undefined
+                        ? 'var(--f-muted)'
                         : thermalStats.trendKind === 'stable'
-                          ? brandTheme
-                            ? '#059669'
-                            : '#10B981'
+                          ? 'var(--f-ok)'
                           : thermalStats.trendKind === 'rising'
                             ? isThermalAlert
-                              ? '#ef4444'
-                              : brandTheme
-                                ? '#d97706'
-                                : '#f59e0b'
-                            : brandTheme
-                              ? '#0284c7'
-                              : '#06B6D4',
+                              ? 'var(--f-err)'
+                              : 'var(--f-temp)'
+                            : 'var(--f-v)',
                   }}
                 >
                   {thermalStats.trendKind === 'idle' || thermalStats.delta === null ? (
-                    <span className={mutedText}>ΔT (5m): --</span>
+                    <span>ΔT (5m): --</span>
                   ) : thermalStats.trendKind === 'stable' ? (
                     <span>● Estável (5m)</span>
                   ) : thermalStats.trendKind === 'rising' ? (
@@ -2097,7 +2871,7 @@ export const BenchPowerView: React.FC = () => {
                 unit={otpUnit}
                 otpLimit={otpThreshold}
                 isAlert={isThermalAlert}
-                brandTheme={brandTheme}
+                themeKey={themeKey}
               />
             </div>
           </div>
@@ -2106,16 +2880,32 @@ export const BenchPowerView: React.FC = () => {
         {/* Memories & Rotary Control Panel */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           {/* Persistent Memories (fonteMem) */}
-          <div className={`lg:col-span-5 rounded-2xl border p-5 space-y-4 ${cardBg}`}>
+          <div className="lg:col-span-5 rounded-2xl border p-5 space-y-4" style={cardStyle}>
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold">Memórias salvas</h2>
-              <span className={`text-[11px] font-mono ${mutedText}`}>
+              <div className="flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className="w-2.5 h-2.5 rounded-full shrink-0"
+                  style={{ backgroundColor: 'var(--f-mem)' }}
+                />
+                <h2 className="text-sm font-bold" style={{ color: 'var(--f-text)' }}>
+                  Memórias salvas
+                </h2>
+              </div>
+              <span
+                className="text-[11px] font-mono px-2 py-0.5 rounded-md border"
+                style={{
+                  backgroundColor: 'color-mix(in srgb, var(--f-mem) 12%, transparent)',
+                  borderColor: 'color-mix(in srgb, var(--f-mem) 35%, transparent)',
+                  color: 'var(--f-muted)',
+                }}
+              >
                 {(state.fonteMem || []).length} presets
               </span>
             </div>
 
             {(state.fonteMem || []).length === 0 ? (
-              <p className={`text-xs ${mutedText}`}>
+              <p className="text-xs" style={{ color: 'var(--f-muted)' }}>
                 Nenhuma memória salva. Ajuste a tensão e a corrente e toque em &quot;Salvar como memória&quot;.
               </p>
             ) : (
@@ -2127,16 +2917,22 @@ export const BenchPowerView: React.FC = () => {
                       key={mem.id}
                       type="button"
                       onClick={() => handleSelectMemory(mem)}
-                      className={`rounded-xl border p-2.5 text-left transition-colors cursor-pointer ${
+                      className="rounded-xl border p-2.5 text-left transition-colors cursor-pointer hover:border-[var(--f-mem)]"
+                      style={
                         active
-                          ? 'bg-[#06B6D4]/15 border-[#06B6D4]'
-                          : brandTheme
-                            ? 'bg-[#F3F6FB] border-[#D9E0EC] hover:border-[#0056ab]'
-                            : 'bg-[#0B0F17] border-[#2A3954] hover:border-slate-500'
-                      }`}
+                          ? {
+                              backgroundColor: 'color-mix(in srgb, var(--f-mem) 15%, transparent)',
+                              borderColor: 'var(--f-mem)',
+                              color: 'var(--f-text)',
+                            }
+                          : subCardStyle
+                      }
                     >
                       <span className="block text-xs font-bold truncate">{mem.nome}</span>
-                      <span className={`block text-[11px] font-mono tabular-nums mt-0.5 ${mutedText}`}>
+                      <span
+                        className="block text-[11px] font-mono tabular-nums mt-0.5"
+                        style={{ color: 'var(--f-muted)' }}
+                      >
                         {fmtComma(mem.v, 2)} V · {fmtComma(mem.i, 3)} A
                       </span>
                     </button>
@@ -2152,13 +2948,15 @@ export const BenchPowerView: React.FC = () => {
                 value={memNameInput}
                 onChange={(e) => setMemNameInput(e.target.value)}
                 placeholder="Nome da memória (ex.: Boot Placa 4,2V)"
-                className={`w-full rounded-xl border px-3 py-2 text-xs ${subCardBg}`}
+                className="w-full rounded-xl border px-3 py-2 text-xs placeholder:text-[var(--f-muted)]"
+                style={subCardStyle}
               />
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={handleSaveMemory}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#0056ab] hover:bg-[#1b6fd1] text-white px-3.5 py-2 text-xs font-semibold cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold cursor-pointer hover:brightness-110 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--f-mem)]"
+                  style={{ backgroundColor: 'var(--f-mem)', color: memContrastText }}
                 >
                   <Save className="w-3.5 h-3.5" />
                   <span>Salvar como memória</span>
@@ -2167,7 +2965,12 @@ export const BenchPowerView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setConfirmDeleteMemId(selectedMemId)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#FEE2E2] text-[#DC2626] px-3 py-2 text-xs font-semibold cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer hover:brightness-110 transition-all"
+                    style={{
+                      backgroundColor: 'color-mix(in srgb, var(--f-err) 14%, transparent)',
+                      borderColor: 'color-mix(in srgb, var(--f-err) 35%, transparent)',
+                      color: 'var(--f-err)',
+                    }}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>Excluir selecionada</span>
@@ -2176,20 +2979,35 @@ export const BenchPowerView: React.FC = () => {
               </div>
 
               {confirmDeleteMemId && (
-                <div className="rounded-xl bg-[#FEE2E2]/90 border border-[#DC2626]/40 px-3 py-2 text-xs text-[#B91C1C] flex items-center justify-between gap-2">
-                  <span className="font-semibold">Excluir esta memória salva?</span>
+                <div
+                  className="rounded-xl border px-3 py-2 text-xs flex items-center justify-between gap-2"
+                  style={{
+                    backgroundColor: 'color-mix(in srgb, var(--f-err) 14%, var(--f-card))',
+                    borderColor: 'color-mix(in srgb, var(--f-err) 45%, transparent)',
+                    color: 'var(--f-text)',
+                  }}
+                >
+                  <span className="font-semibold" style={{ color: 'var(--f-err)' }}>
+                    Excluir esta memória salva?
+                  </span>
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => handleConfirmDeleteMemory(confirmDeleteMemId)}
-                      className="rounded-lg bg-[#DC2626] text-white px-2.5 py-1 font-bold cursor-pointer"
+                      className="rounded-lg px-2.5 py-1 font-bold cursor-pointer hover:brightness-110"
+                      style={{ backgroundColor: 'var(--f-err)', color: errContrastText }}
                     >
                       Excluir
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmDeleteMemId(null)}
-                      className="rounded-lg bg-white text-[#414752] px-2.5 py-1 font-semibold cursor-pointer"
+                      className="rounded-lg border px-2.5 py-1 font-semibold cursor-pointer"
+                      style={{
+                        backgroundColor: 'var(--f-card)',
+                        borderColor: 'var(--f-line)',
+                        color: 'var(--f-text)',
+                      }}
                     >
                       Cancelar
                     </button>
@@ -2197,14 +3015,14 @@ export const BenchPowerView: React.FC = () => {
                 </div>
               )}
 
-              <p className={`text-[11px] ${mutedText}`}>
+              <p className="text-[11px]" style={{ color: 'var(--f-muted)' }}>
                 Tocar em uma memória só preenche os campos de controle. Nada é enviado à fonte e a saída não liga sozinha.
               </p>
             </div>
           </div>
 
           {/* Rotary Knobs & Output Interlocks */}
-          <div className={`lg:col-span-7 rounded-2xl border p-5 space-y-4 ${cardBg}`}>
+          <div className="lg:col-span-7 rounded-2xl border p-5 space-y-4" style={cardStyle}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-bold">Controle da Fonte</h2>
               <button
@@ -2214,11 +3032,20 @@ export const BenchPowerView: React.FC = () => {
                   clearConfirmOn();
                   setControlUnlocked((u) => !u);
                 }}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold border cursor-pointer disabled:opacity-45 ${
+                className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold border cursor-pointer disabled:opacity-45 hover:brightness-110 transition-all"
+                style={
                   controlUnlocked
-                    ? 'bg-[#10B981]/15 border-[#10B981] text-[#10B981]'
-                    : 'bg-[#F59E0B]/15 border-[#F59E0B]/60 text-[#F59E0B]'
-                }`}
+                    ? {
+                        backgroundColor: 'color-mix(in srgb, var(--f-ok) 15%, transparent)',
+                        borderColor: 'var(--f-ok)',
+                        color: 'var(--f-ok)',
+                      }
+                    : {
+                        backgroundColor: 'color-mix(in srgb, var(--f-warn) 15%, transparent)',
+                        borderColor: 'color-mix(in srgb, var(--f-warn) 60%, transparent)',
+                        color: 'var(--f-warn)',
+                      }
+                }
               >
                 {controlUnlocked ? <Unlock className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
                 <span>{controlUnlocked ? 'Controle liberado' : 'Liberar controle'}</span>
@@ -2227,10 +3054,10 @@ export const BenchPowerView: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Knob V-SET */}
-              <div className={`rounded-2xl border p-4 space-y-3 ${subCardBg}`}>
+              <div className="rounded-2xl border p-4 space-y-3" style={subCardStyle}>
                 <div className="flex items-center justify-between text-xs">
-                  <strong style={{ color: colV }}>V-SET</strong>
-                  <span className={mutedText}>0–48 V</span>
+                  <strong style={{ color: 'var(--f-v)' }}>V-SET</strong>
+                  <span style={{ color: 'var(--f-muted)' }}>0–48 V</span>
                 </div>
                 <RotaryKnob
                   label="Tensão V-SET"
@@ -2240,8 +3067,9 @@ export const BenchPowerView: React.FC = () => {
                   ticksCount={40}
                   tickStep={ZK_LIMITS.vmax / 40}
                   decimals={2}
-                  color={colV}
-                  brandTheme={brandTheme}
+                  colorVar="--f-v"
+                  fallbackColor={fonteTokens.v}
+                  themeKey={themeKey}
                   disabled={!controlUnlocked && connState === 'connected'}
                   onChange={(next) => setTargetVoltage(next.toFixed(2))}
                 />
@@ -2253,7 +3081,8 @@ export const BenchPowerView: React.FC = () => {
                     onClick={() =>
                       setTargetVoltage(clamp(vNum - 0.1, ZK_LIMITS.vmin, ZK_LIMITS.vmax).toFixed(2))
                     }
-                    className="w-8 h-8 rounded-lg border border-slate-500/40 font-bold text-sm cursor-pointer disabled:opacity-45"
+                    className="w-8 h-8 rounded-lg border font-bold text-sm cursor-pointer disabled:opacity-45"
+                    style={{ borderColor: 'var(--f-line)', color: 'var(--f-text)' }}
                   >
                     −
                   </button>
@@ -2265,8 +3094,8 @@ export const BenchPowerView: React.FC = () => {
                     disabled={!controlUnlocked && connState === 'connected'}
                     value={targetVoltage}
                     onChange={(e) => setTargetVoltage(e.target.value)}
-                    className="flex-1 min-w-0 rounded-lg border border-slate-500/40 bg-transparent px-2.5 py-1.5 text-center font-mono text-sm font-bold disabled:opacity-45"
-                    style={{ color: colV }}
+                    className="flex-1 min-w-0 rounded-lg border bg-transparent px-2.5 py-1.5 text-center font-mono text-sm font-bold disabled:opacity-45"
+                    style={{ borderColor: 'var(--f-line)', color: 'var(--f-v)' }}
                   />
                   <button
                     type="button"
@@ -2275,25 +3104,31 @@ export const BenchPowerView: React.FC = () => {
                     onClick={() =>
                       setTargetVoltage(clamp(vNum + 0.1, ZK_LIMITS.vmin, ZK_LIMITS.vmax).toFixed(2))
                     }
-                    className="w-8 h-8 rounded-lg border border-slate-500/40 font-bold text-sm cursor-pointer disabled:opacity-45"
+                    className="w-8 h-8 rounded-lg border font-bold text-sm cursor-pointer disabled:opacity-45"
+                    style={{ borderColor: 'var(--f-line)', color: 'var(--f-text)' }}
                   >
                     +
                   </button>
                   <span
                     title={pendingV ? 'Valor ainda não aplicado na fonte' : 'Sincronizado com V-SET'}
-                    className={`w-2.5 h-2.5 rounded-full shrink-0 ${
-                      pendingV ? 'bg-[#F59E0B] animate-pulse' : 'bg-slate-600/30'
-                    }`}
+                    className={`w-2.5 h-2.5 rounded-full shrink-0 ${pendingV ? 'animate-pulse' : ''}`}
+                    style={{
+                      backgroundColor: pendingV
+                        ? 'var(--f-warn)'
+                        : 'color-mix(in srgb, var(--f-muted) 30%, transparent)',
+                    }}
                   />
                 </div>
-                <p className={`text-[10px] text-center ${mutedText}`}>Roda do mouse · Arrastar · Setas</p>
+                <p className="text-[10px] text-center" style={{ color: 'var(--f-muted)' }}>
+                  Roda do mouse · Arrastar · Setas
+                </p>
               </div>
 
               {/* Knob I-SET */}
-              <div className={`rounded-2xl border p-4 space-y-3 ${subCardBg}`}>
+              <div className="rounded-2xl border p-4 space-y-3" style={subCardStyle}>
                 <div className="flex items-center justify-between text-xs">
-                  <strong style={{ color: colI }}>I-SET</strong>
-                  <span className={mutedText}>0–8,2 A</span>
+                  <strong style={{ color: 'var(--f-a)' }}>I-SET</strong>
+                  <span style={{ color: 'var(--f-muted)' }}>0–8,2 A</span>
                 </div>
                 <RotaryKnob
                   label="Corrente I-SET"
@@ -2303,8 +3138,9 @@ export const BenchPowerView: React.FC = () => {
                   ticksCount={41}
                   tickStep={0.2}
                   decimals={3}
-                  color={colI}
-                  brandTheme={brandTheme}
+                  colorVar="--f-a"
+                  fallbackColor={fonteTokens.a}
+                  themeKey={themeKey}
                   disabled={!controlUnlocked && connState === 'connected'}
                   onChange={(next) => setTargetCurrent(next.toFixed(3))}
                 />
@@ -2316,7 +3152,8 @@ export const BenchPowerView: React.FC = () => {
                     onClick={() =>
                       setTargetCurrent(clamp(iNum - 0.05, 0, ZK_LIMITS.imax).toFixed(3))
                     }
-                    className="w-8 h-8 rounded-lg border border-slate-500/40 font-bold text-sm cursor-pointer disabled:opacity-45"
+                    className="w-8 h-8 rounded-lg border font-bold text-sm cursor-pointer disabled:opacity-45"
+                    style={{ borderColor: 'var(--f-line)', color: 'var(--f-text)' }}
                   >
                     −
                   </button>
@@ -2328,8 +3165,8 @@ export const BenchPowerView: React.FC = () => {
                     disabled={!controlUnlocked && connState === 'connected'}
                     value={targetCurrent}
                     onChange={(e) => setTargetCurrent(e.target.value)}
-                    className="flex-1 min-w-0 rounded-lg border border-slate-500/40 bg-transparent px-2.5 py-1.5 text-center font-mono text-sm font-bold disabled:opacity-45"
-                    style={{ color: colI }}
+                    className="flex-1 min-w-0 rounded-lg border bg-transparent px-2.5 py-1.5 text-center font-mono text-sm font-bold disabled:opacity-45"
+                    style={{ borderColor: 'var(--f-line)', color: 'var(--f-a)' }}
                   />
                   <button
                     type="button"
@@ -2338,18 +3175,24 @@ export const BenchPowerView: React.FC = () => {
                     onClick={() =>
                       setTargetCurrent(clamp(iNum + 0.05, 0, ZK_LIMITS.imax).toFixed(3))
                     }
-                    className="w-8 h-8 rounded-lg border border-slate-500/40 font-bold text-sm cursor-pointer disabled:opacity-45"
+                    className="w-8 h-8 rounded-lg border font-bold text-sm cursor-pointer disabled:opacity-45"
+                    style={{ borderColor: 'var(--f-line)', color: 'var(--f-text)' }}
                   >
                     +
                   </button>
                   <span
                     title={pendingI ? 'Valor ainda não aplicado na fonte' : 'Sincronizado com I-SET'}
-                    className={`w-2.5 h-2.5 rounded-full shrink-0 ${
-                      pendingI ? 'bg-[#F59E0B] animate-pulse' : 'bg-slate-600/30'
-                    }`}
+                    className={`w-2.5 h-2.5 rounded-full shrink-0 ${pendingI ? 'animate-pulse' : ''}`}
+                    style={{
+                      backgroundColor: pendingI
+                        ? 'var(--f-warn)'
+                        : 'color-mix(in srgb, var(--f-muted) 30%, transparent)',
+                    }}
                   />
                 </div>
-                <p className={`text-[10px] text-center ${mutedText}`}>Roda do mouse · Arrastar · Setas</p>
+                <p className="text-[10px] text-center" style={{ color: 'var(--f-muted)' }}>
+                  Roda do mouse · Arrastar · Setas
+                </p>
               </div>
             </div>
 
@@ -2358,7 +3201,8 @@ export const BenchPowerView: React.FC = () => {
                 type="button"
                 disabled={connState !== 'connected' || !controlUnlocked || cmdBusy}
                 onClick={() => void handleApplySetpoint()}
-                className="flex-1 min-w-[160px] rounded-xl bg-[#0056ab] hover:bg-[#1b6fd1] text-white py-2.5 px-4 text-xs font-bold disabled:opacity-40 cursor-pointer"
+                className="flex-1 min-w-[160px] rounded-xl py-2.5 px-4 text-xs font-bold disabled:opacity-40 cursor-pointer hover:brightness-110 transition-all"
+                style={{ backgroundColor: 'var(--f-primary)', color: 'var(--f-primary-fg, #FFFFFF)' }}
               >
                 Aplicar V e I
               </button>
@@ -2368,21 +3212,26 @@ export const BenchPowerView: React.FC = () => {
                   type="button"
                   disabled={connState !== 'connected' || !controlUnlocked || cmdBusy}
                   onClick={() => void handleToggleOutput()}
-                  className={`flex-1 min-w-[160px] inline-flex items-center justify-center gap-1.5 rounded-xl py-2.5 px-4 text-xs font-bold disabled:opacity-40 cursor-pointer ${
+                  className="flex-1 min-w-[160px] inline-flex items-center justify-center gap-1.5 rounded-xl py-2.5 px-4 text-xs font-bold disabled:opacity-40 cursor-pointer hover:brightness-110 transition-all"
+                  style={
                     sample?.outputOn
-                      ? 'bg-[#10B981] text-[#0B0F17] hover:bg-[#34d399]'
-                      : 'bg-[#DC2626] text-white hover:bg-[#ef4444]'
-                  }`}
+                      ? { backgroundColor: 'var(--f-ok)', color: okContrastText }
+                      : { backgroundColor: 'var(--f-err)', color: errContrastText }
+                  }
                 >
                   <Power className="w-4 h-4" />
                   <span>{sample?.outputOn ? 'Desligar saída' : 'Ligar saída'}</span>
                 </button>
               ) : (
-                <div className="flex-1 min-w-[220px] inline-flex items-center gap-1.5 bg-[#0B0F17] border border-[#F59E0B] rounded-xl p-1">
+                <div
+                  className="flex-1 min-w-[220px] inline-flex items-center gap-1.5 border rounded-xl p-1"
+                  style={{ backgroundColor: 'var(--f-bg)', borderColor: 'var(--f-warn)' }}
+                >
                   <button
                     type="button"
                     onClick={() => void handleToggleOutput()}
-                    className="flex-1 rounded-lg bg-[#10B981] text-[#0B0F17] px-3 py-1.5 text-xs font-bold cursor-pointer"
+                    className="flex-1 rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer hover:brightness-110"
+                    style={{ backgroundColor: 'var(--f-ok)', color: okContrastText }}
                   >
                     Confirmar: ligar {sample ? fmtComma(sample.vSet, 2) : targetVoltage} V ·{' '}
                     {sample ? fmtComma(sample.iSet, dec) : targetCurrent} A
@@ -2390,33 +3239,37 @@ export const BenchPowerView: React.FC = () => {
                   <button
                     type="button"
                     onClick={clearConfirmOn}
-                    className="rounded-lg px-2.5 py-1.5 text-xs text-slate-300 hover:text-white cursor-pointer"
+                    className="rounded-lg px-2.5 py-1.5 text-xs cursor-pointer hover:opacity-80"
+                    style={{ color: 'var(--f-muted)' }}
                   >
                     Cancelar
                   </button>
                 </div>
               )}
             </div>
-            <p className={`text-[11px] ${mutedText}`}>
+            <p className="text-[11px]" style={{ color: 'var(--f-muted)' }}>
               Ligar a saída pede uma segunda confirmação no próprio botão (expira em 6 segundos).
             </p>
           </div>
         </div>
 
         {/* Electrical Signature Detector Feed (sesFeed) */}
-        <div className={`rounded-2xl border p-5 space-y-3 ${cardBg}`}>
+        <div className="rounded-2xl border p-5 space-y-3" style={cardStyle}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Activity className="w-4 h-4 text-[#06B6D4]" />
+              <Activity className="w-4 h-4" style={{ color: 'var(--f-v)' }} />
               <h2 className="text-sm font-bold">Detector de assinatura elétrica da sessão</h2>
             </div>
             <div className="flex items-center gap-2">
-              <span className={`text-xs font-mono ${mutedText}`}>{events.length} eventos</span>
+              <span className="text-xs font-mono" style={{ color: 'var(--f-muted)' }}>
+                {events.length} eventos
+              </span>
               {activeSession && (
                 <button
                   type="button"
                   onClick={handleOpenReport}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#0056ab] hover:bg-[#1b6fd1] text-white px-3 py-1.5 text-xs font-bold cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer hover:brightness-110 transition-all"
+                  style={{ backgroundColor: 'var(--f-primary)', color: 'var(--f-primary-fg, #FFFFFF)' }}
                 >
                   <FileText className="w-3.5 h-3.5" />
                   <span>Relatório &amp; Vincular OS</span>
@@ -2425,37 +3278,124 @@ export const BenchPowerView: React.FC = () => {
             </div>
           </div>
 
-          <div className={`rounded-xl border p-3 max-h-48 overflow-y-auto space-y-1.5 text-xs ${subCardBg}`}>
+          <div
+            className="rounded-xl border p-3 max-h-48 overflow-y-auto space-y-1.5 text-xs"
+            style={subCardStyle}
+          >
             {events.length === 0 ? (
-              <p className={mutedText}>
+              <p style={{ color: 'var(--f-muted)' }}>
                 Conecte a fonte (Bluetooth, USB ou Simulação) para detectar automaticamente fuga de corrente (&gt;20 mA),
                 pulso de boot (&ge;150 mA), disparo de curto/CC e consumo sustentado elevado (&ge;800 mA).
               </p>
             ) : (
-              [...events].reverse().map((ev, idx) => (
-                <div key={`${ev.timestamp}-${idx}`} className="flex items-start gap-2">
-                  <span className={`font-mono text-[10px] shrink-0 mt-0.5 ${mutedText}`}>
-                    {fmtHms(new Date(ev.timestamp))}
-                  </span>
-                  <span
-                    className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 ${
-                      ev.kind === 'curto' || ev.kind === 'prot'
-                        ? 'bg-red-500/20 text-red-400'
-                        : ev.kind === 'fuga' || ev.kind === 'alto'
-                          ? 'bg-amber-500/20 text-amber-400'
-                          : ev.kind === 'pulso'
-                            ? 'bg-cyan-500/20 text-cyan-400'
-                            : 'bg-slate-600/25 text-slate-300'
-                    }`}
-                  >
-                    {ev.kind}
-                  </span>
-                  <span className="leading-snug">{ev.text}</span>
-                </div>
-              ))
+              [...events].reverse().map((ev, idx) => {
+                const badgeStyle: React.CSSProperties =
+                  ev.kind === 'curto' || ev.kind === 'prot'
+                    ? {
+                        backgroundColor: 'color-mix(in srgb, var(--f-err) 20%, transparent)',
+                        color: 'var(--f-err)',
+                      }
+                    : ev.kind === 'fuga' || ev.kind === 'alto'
+                      ? {
+                          backgroundColor: 'color-mix(in srgb, var(--f-warn) 20%, transparent)',
+                          color: 'var(--f-warn)',
+                        }
+                      : ev.kind === 'pulso'
+                        ? {
+                            backgroundColor: 'color-mix(in srgb, var(--f-v) 20%, transparent)',
+                            color: 'var(--f-v)',
+                          }
+                        : {
+                            backgroundColor: 'color-mix(in srgb, var(--f-muted) 22%, transparent)',
+                            color: 'var(--f-muted)',
+                          };
+                return (
+                  <div key={`${ev.timestamp}-${idx}`} className="flex items-start gap-2">
+                    <span
+                      className="font-mono text-[10px] shrink-0 mt-0.5"
+                      style={{ color: 'var(--f-muted)' }}
+                    >
+                      {fmtHms(new Date(ev.timestamp))}
+                    </span>
+                    <span
+                      className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0"
+                      style={badgeStyle}
+                    >
+                      {ev.kind}
+                    </span>
+                    <span className="leading-snug">{ev.text}</span>
+                  </div>
+                );
+              })
             )}
           </div>
         </div>
+
+        {/* Simulation Load Control Bar (only when Simulação is active) */}
+        {connState === 'connected' && connMode === 'sim' && (
+          <div
+            className="rounded-2xl border border-dashed px-4 py-3 flex flex-wrap items-center gap-x-5 gap-y-2.5 text-xs"
+            style={{
+              backgroundColor: 'color-mix(in srgb, var(--f-card) 85%, transparent)',
+              borderColor: 'var(--f-line)',
+            }}
+          >
+            <span className="font-semibold shrink-0" style={{ color: 'var(--f-muted)' }}>
+              Carga simulada
+            </span>
+            <div className="flex items-center gap-3 flex-1 min-w-[220px]">
+              <label
+                htmlFor="sim-resistance-slider"
+                className="text-[11px] shrink-0"
+                style={{ color: 'var(--f-muted)' }}
+              >
+                Resistência
+              </label>
+              <input
+                id="sim-resistance-slider"
+                type="range"
+                min={0}
+                max={1000}
+                value={resistanceToSlider(simResistanceOhms)}
+                onChange={(e) => {
+                  const nextR = sliderToResistance(Number(e.target.value));
+                  setSimAutoCycle(false);
+                  setSimResistanceOhms(nextR);
+                  simTransportRef.current?.setLoadOptions({
+                    autoCycle: false,
+                    resistanceOhms: nextR,
+                  });
+                }}
+                className="flex-1 min-w-[120px] cursor-pointer accent-[var(--f-a)]"
+              />
+              <span
+                className="font-mono font-bold tabular-nums w-16 text-right shrink-0"
+                style={{ color: 'var(--f-text)' }}
+              >
+                {fmtResistance(simResistanceOhms)}
+              </span>
+            </div>
+            <label
+              className="inline-flex items-center gap-2 cursor-pointer select-none shrink-0"
+              style={{ color: 'var(--f-muted)' }}
+            >
+              <input
+                type="checkbox"
+                checked={simAutoCycle}
+                onChange={(e) => {
+                  const checked = e.target.checked;
+                  setSimAutoCycle(checked);
+                  simTransportRef.current?.setLoadOptions({
+                    autoCycle: checked,
+                    resistanceOhms: simResistanceOhms,
+                  });
+                }}
+                className="rounded cursor-pointer accent-[var(--f-v)]"
+              />
+              <span>Ciclo automático (50 mA a 6 A)</span>
+            </label>
+          </div>
+        )}
 
         {/* Protections Write Confirmation Modal */}
         {showWriteProtModal && (
@@ -2463,27 +3403,29 @@ export const BenchPowerView: React.FC = () => {
             role="dialog"
             aria-modal="true"
             aria-label="Confirmar gravação de proteções"
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#091b36]/75 backdrop-blur-xs p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-xs p-4"
+            style={{ backgroundColor: 'color-mix(in srgb, var(--f-bg) 78%, transparent)' }}
           >
-            <div className="w-full max-w-md rounded-2xl bg-[#131B2E] border border-[#2A3954] p-5 text-white space-y-4">
+            <div className="w-full max-w-md rounded-2xl border p-5 space-y-4 shadow-2xl" style={cardStyle}>
               <div className="flex items-center justify-between">
-                <h3 className="text-base font-bold text-[#F59E0B]">
+                <h3 className="text-base font-bold" style={{ color: 'var(--f-warn)' }}>
                   Gravar proteções no grupo M{protGroup}?
                 </h3>
                 <button
                   type="button"
                   onClick={() => setShowWriteProtModal(false)}
-                  className="text-slate-400 hover:text-white cursor-pointer"
+                  className="cursor-pointer hover:opacity-80"
+                  style={{ color: 'var(--f-muted)' }}
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <div className="rounded-xl bg-[#0B0F17] border border-[#2A3954] p-3 font-mono text-xs space-y-1">
+              <div className="rounded-xl border p-3 font-mono text-xs space-y-1" style={subCardStyle}>
                 {ZK_PROT_KEYS.map((k) => {
                   const def = protRange(k, otpUnit);
                   return (
                     <div key={k} className="flex justify-between">
-                      <span className="text-slate-400">{def.label}:</span>
+                      <span style={{ color: 'var(--f-muted)' }}>{def.label}:</span>
                       <strong>
                         {protValues[k]} {def.unit}
                       </strong>
@@ -2491,21 +3433,23 @@ export const BenchPowerView: React.FC = () => {
                   );
                 })}
               </div>
-              <p className="text-[11px] text-slate-300">
+              <p className="text-[11px]" style={{ color: 'var(--f-muted)' }}>
                 Confira os valores no visor da fonte após a gravação.
               </p>
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setShowWriteProtModal(false)}
-                  className="rounded-xl border border-[#2A3954] px-4 py-2 text-xs text-slate-300 cursor-pointer"
+                  className="rounded-xl border px-4 py-2 text-xs cursor-pointer"
+                  style={{ borderColor: 'var(--f-line)', color: 'var(--f-muted)' }}
                 >
                   Cancelar
                 </button>
                 <button
                   type="button"
                   onClick={() => void handleWriteProtectionsConfirmed()}
-                  className="rounded-xl bg-[#10B981] text-[#0B0F17] px-4 py-2 text-xs font-bold cursor-pointer"
+                  className="rounded-xl px-4 py-2 text-xs font-bold cursor-pointer hover:brightness-110"
+                  style={{ backgroundColor: 'var(--f-ok)', color: okContrastText }}
                 >
                   Confirmar gravação
                 </button>
@@ -2520,17 +3464,22 @@ export const BenchPowerView: React.FC = () => {
             role="dialog"
             aria-modal="true"
             aria-label="Relatório da sessão da fonte"
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#091b36]/75 backdrop-blur-xs p-4 overflow-y-auto"
+            className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-xs p-4 overflow-y-auto"
+            style={{ backgroundColor: 'color-mix(in srgb, var(--f-bg) 78%, transparent)' }}
           >
-            <div className="w-full max-w-2xl rounded-2xl bg-white border border-[#D9E0EC] p-5 sm:p-6 text-[#091b36] shadow-2xl space-y-4 my-auto">
+            <div
+              className="w-full max-w-2xl rounded-2xl border p-5 sm:p-6 shadow-2xl space-y-4 my-auto"
+              style={cardStyle}
+            >
               <div className="flex items-center justify-between">
-                <h2 className="text-base sm:text-lg font-bold">
+                <h2 className="text-base sm:text-lg font-bold" style={{ color: 'var(--f-text)' }}>
                   Relatório da sessão · Fonte de bancada
                 </h2>
                 <button
                   type="button"
                   onClick={() => setShowReportModal(false)}
-                  className="p-1.5 rounded-lg text-[#727784] hover:bg-[#F3F6FB] cursor-pointer"
+                  className="p-1.5 rounded-lg cursor-pointer hover:opacity-80"
+                  style={{ color: 'var(--f-muted)' }}
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -2538,7 +3487,7 @@ export const BenchPowerView: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div>
-                  <label className="block font-bold text-[#091b36] mb-1">
+                  <label className="block font-bold mb-1" style={{ color: 'var(--f-text)' }}>
                     Vincular a uma OS (opcional)
                   </label>
                   <select
@@ -2554,11 +3503,14 @@ export const BenchPowerView: React.FC = () => {
                       }
                       syncReportToOs(nextId, reportNotes, reportSnapshot);
                     }}
-                    className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs text-[#091b36]"
+                    className="w-full rounded-xl border px-3 py-2 text-xs"
+                    style={subCardStyle}
                   >
-                    <option value="">Sem vínculo</option>
+                    <option value="" className="bg-white text-slate-900">
+                      Sem vínculo
+                    </option>
                     {sortedOrders.map((o) => (
-                      <option key={o.id} value={String(o.id)}>
+                      <option key={o.id} value={String(o.id)} className="bg-white text-slate-900">
                         #{o.id} · {o.clientName || 'sem cliente'} · {o.device}
                       </option>
                     ))}
@@ -2566,20 +3518,25 @@ export const BenchPowerView: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block font-bold text-[#091b36] mb-1">Modelo do aparelho</label>
+                  <label className="block font-bold mb-1" style={{ color: 'var(--f-text)' }}>
+                    Modelo do aparelho
+                  </label>
                   <input
                     type="text"
                     maxLength={60}
                     value={reportModel}
                     onChange={(e) => setReportModel(e.target.value)}
                     placeholder="Ex.: iPhone 13 Pro / Galaxy A54"
-                    className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs text-[#091b36]"
+                    className="w-full rounded-xl border px-3 py-2 text-xs placeholder:text-[var(--f-muted)]"
+                    style={subCardStyle}
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#091b36] mb-1">Notas do técnico</label>
+                <label className="block text-xs font-bold mb-1" style={{ color: 'var(--f-text)' }}>
+                  Notas do técnico
+                </label>
                 <textarea
                   rows={3}
                   maxLength={600}
@@ -2589,60 +3546,81 @@ export const BenchPowerView: React.FC = () => {
                     if (reportOrderId) syncReportToOs(reportOrderId, reportNotes, reportSnapshot);
                   }}
                   placeholder="Observações da inspeção na bancada..."
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs text-[#091b36]"
+                  className="w-full rounded-xl border px-3 py-2 text-xs placeholder:text-[var(--f-muted)]"
+                  style={subCardStyle}
                 />
               </div>
 
               <div>
-                <h3 className="text-xs font-bold uppercase text-[#727784] mb-1.5">
+                <h3
+                  className="text-xs font-bold uppercase mb-1.5"
+                  style={{ color: 'var(--f-muted)' }}
+                >
                   Resumo da sessão
                 </h3>
-                <div className="rounded-xl border border-[#D9E0EC] overflow-hidden text-xs">
+                <div
+                  className="rounded-xl border overflow-hidden text-xs"
+                  style={{ borderColor: 'var(--f-line)' }}
+                >
                   <table className="w-full">
-                    <tbody className="divide-y divide-[#D9E0EC]">
-                      <tr>
-                        <td className="px-3 py-2 text-[#414752]">Período</td>
+                    <tbody>
+                      <tr className="border-b" style={{ borderColor: 'var(--f-line)' }}>
+                        <td className="px-3 py-2" style={{ color: 'var(--f-muted)' }}>
+                          Período
+                        </td>
                         <td className="px-3 py-2 font-mono font-semibold text-right">
                           {fmtStamp(reportSnapshot.ini)} a {fmtStamp(reportSnapshot.fim)}
                         </td>
                       </tr>
-                      <tr>
-                        <td className="px-3 py-2 text-[#414752]">V-SET · I-SET (últimos)</td>
+                      <tr className="border-b" style={{ borderColor: 'var(--f-line)' }}>
+                        <td className="px-3 py-2" style={{ color: 'var(--f-muted)' }}>
+                          V-SET · I-SET (últimos)
+                        </td>
                         <td className="px-3 py-2 font-mono font-semibold text-right">
                           {reportSnapshot.vset !== null ? fmtComma(reportSnapshot.vset, 2) : '--'} V ·{' '}
                           {reportSnapshot.iset !== null ? fmtComma(reportSnapshot.iset, dec) : '--'} A
                         </td>
                       </tr>
-                      <tr>
-                        <td className="px-3 py-2 text-[#414752]">Corrente mín. / média / pico</td>
+                      <tr className="border-b" style={{ borderColor: 'var(--f-line)' }}>
+                        <td className="px-3 py-2" style={{ color: 'var(--f-muted)' }}>
+                          Corrente mín. / média / pico
+                        </td>
                         <td className="px-3 py-2 font-mono font-semibold text-right">
                           {reportSnapshot.imin !== null ? fmtComma(reportSnapshot.imin, dec) : '--'} /{' '}
                           {reportSnapshot.iavg !== null ? fmtComma(reportSnapshot.iavg, dec) : '--'} /{' '}
                           {reportSnapshot.ipk !== null ? fmtComma(reportSnapshot.ipk, dec) : '--'} A
                         </td>
                       </tr>
-                      <tr>
-                        <td className="px-3 py-2 text-[#414752]">Tensão média / pico</td>
+                      <tr className="border-b" style={{ borderColor: 'var(--f-line)' }}>
+                        <td className="px-3 py-2" style={{ color: 'var(--f-muted)' }}>
+                          Tensão média / pico
+                        </td>
                         <td className="px-3 py-2 font-mono font-semibold text-right">
                           {reportSnapshot.vavg !== null ? fmtComma(reportSnapshot.vavg, 2) : '--'} /{' '}
                           {reportSnapshot.vpk !== null ? fmtComma(reportSnapshot.vpk, 2) : '--'} V
                         </td>
                       </tr>
-                      <tr>
-                        <td className="px-3 py-2 text-[#414752]">Potência média / máxima</td>
+                      <tr className="border-b" style={{ borderColor: 'var(--f-line)' }}>
+                        <td className="px-3 py-2" style={{ color: 'var(--f-muted)' }}>
+                          Potência média / máxima
+                        </td>
                         <td className="px-3 py-2 font-mono font-semibold text-right">
                           {reportSnapshot.pavg !== null ? fmtComma(reportSnapshot.pavg, 1) : '--'} /{' '}
                           {reportSnapshot.pmax !== null ? fmtComma(reportSnapshot.pmax, 1) : '--'} W
                         </td>
                       </tr>
-                      <tr>
-                        <td className="px-3 py-2 text-[#414752]">Tempo com a saída ligada</td>
+                      <tr className="border-b" style={{ borderColor: 'var(--f-line)' }}>
+                        <td className="px-3 py-2" style={{ color: 'var(--f-muted)' }}>
+                          Tempo com a saída ligada
+                        </td>
                         <td className="px-3 py-2 font-mono font-semibold text-right">
                           {fmtDur(reportSnapshot.ms)}
                         </td>
                       </tr>
                       <tr>
-                        <td className="px-3 py-2 text-[#414752]">Proteções disparadas</td>
+                        <td className="px-3 py-2" style={{ color: 'var(--f-muted)' }}>
+                          Proteções disparadas
+                        </td>
                         <td className="px-3 py-2 font-semibold text-right">
                           {reportSnapshot.prots.length > 0
                             ? reportSnapshot.prots.map((x) => `${fmtHms(new Date(x.t))} ${x.nm}`).join('; ')
@@ -2655,17 +3633,27 @@ export const BenchPowerView: React.FC = () => {
               </div>
 
               <div>
-                <h3 className="text-xs font-bold uppercase text-[#727784] mb-1.5">
+                <h3
+                  className="text-xs font-bold uppercase mb-1.5"
+                  style={{ color: 'var(--f-muted)' }}
+                >
                   Evidências detectadas
                 </h3>
                 {reportSnapshot.evid.length === 0 ? (
-                  <p className="text-xs text-[#727784]">Nenhuma evidência detectada nesta sessão.</p>
+                  <p className="text-xs" style={{ color: 'var(--f-muted)' }}>
+                    Nenhuma evidência detectada nesta sessão.
+                  </p>
                 ) : (
                   <div className="space-y-1.5 max-h-36 overflow-y-auto">
                     {reportSnapshot.evid.map((e, idx) => (
                       <div
                         key={`${e.timestamp}-${idx}`}
-                        className="rounded-lg bg-[#FFF7E6] border border-[#D97706]/30 px-3 py-2 text-xs text-[#091b36]"
+                        className="rounded-lg border px-3 py-2 text-xs"
+                        style={{
+                          backgroundColor: 'color-mix(in srgb, var(--f-warn) 12%, var(--f-bg))',
+                          borderColor: 'color-mix(in srgb, var(--f-warn) 35%, transparent)',
+                          color: 'var(--f-text)',
+                        }}
                       >
                         <strong className="font-mono">{fmtHms(new Date(e.timestamp))}</strong> · {e.text}
                       </div>
@@ -2675,7 +3663,7 @@ export const BenchPowerView: React.FC = () => {
               </div>
 
               {reportStatusMsg && (
-                <p role="status" className="text-xs font-semibold text-[#16A34A]">
+                <p role="status" className="text-xs font-semibold" style={{ color: 'var(--f-ok)' }}>
                   {reportStatusMsg}
                 </p>
               )}
@@ -2685,7 +3673,8 @@ export const BenchPowerView: React.FC = () => {
                   readOnly
                   rows={5}
                   value={wppFallbackText}
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] p-2.5 text-xs font-mono"
+                  className="w-full rounded-xl border p-2.5 text-xs font-mono"
+                  style={subCardStyle}
                 />
               )}
 
@@ -2693,7 +3682,8 @@ export const BenchPowerView: React.FC = () => {
                 <button
                   type="button"
                   onClick={handlePrintA4Report}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#0056ab] hover:bg-[#1b6fd1] text-white px-4 py-2 text-xs font-bold cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold cursor-pointer hover:brightness-110"
+                  style={{ backgroundColor: 'var(--f-primary)', color: 'var(--f-primary-fg, #FFFFFF)' }}
                 >
                   <Printer className="w-4 h-4" />
                   <span>Imprimir / Salvar PDF</span>
@@ -2701,7 +3691,12 @@ export const BenchPowerView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => void handleCopyReportWhatsapp()}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#EAF2FD] hover:bg-[#dce9fc] text-[#0056ab] px-4 py-2 text-xs font-bold cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl border px-4 py-2 text-xs font-bold cursor-pointer hover:brightness-110"
+                  style={{
+                    backgroundColor: 'color-mix(in srgb, var(--f-primary) 14%, var(--f-card))',
+                    borderColor: 'color-mix(in srgb, var(--f-primary) 35%, transparent)',
+                    color: isLightTheme ? 'var(--f-primary)' : 'var(--f-v)',
+                  }}
                 >
                   {copiedWpp ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                   <span>{copiedWpp ? 'Copiado!' : 'Copiar resumo para WhatsApp'}</span>
@@ -2709,7 +3704,8 @@ export const BenchPowerView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowReportModal(false)}
-                  className="ml-auto rounded-xl border border-[#D9E0EC] px-4 py-2 text-xs font-semibold text-[#414752] cursor-pointer"
+                  className="ml-auto rounded-xl border px-4 py-2 text-xs font-semibold cursor-pointer"
+                  style={{ borderColor: 'var(--f-line)', color: 'var(--f-muted)' }}
                 >
                   Fechar
                 </button>
@@ -2721,7 +3717,7 @@ export const BenchPowerView: React.FC = () => {
 
       {/* Printable A4 Report Layout (docPrint v17) */}
       {showReportModal && reportSnapshot && (
-        <div className="hidden print:block text-black bg-white text-xs leading-relaxed space-y-4">
+        <div className="hidden print:block print-force-light text-black bg-white text-xs leading-relaxed space-y-4">
           <div className="flex items-start justify-between border-b-2 border-[#091b36] pb-3">
             <div className="flex items-center gap-3">
               <img

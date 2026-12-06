@@ -1,3 +1,5 @@
+import type { PersistedBenchThemeV1, PersistedSysThemeV1 } from '../services/benchPowerTheme';
+
 export type RouteId =
   | 'inicio'
   | 'nova-os'
@@ -247,7 +249,8 @@ export interface LabConfig {
   condExec: string;
   termoPecaCli: string;
   catDesp: string[];
-  fonteTema: string;
+  fonteTema: '' | 'br' | PersistedBenchThemeV1 | string;
+  sysTheme?: '' | PersistedSysThemeV1 | string;
   tempCal: Record<string, string>;
   pmicMin: number;
   defeitosExtra: CustomDefectItem[];
@@ -666,23 +669,23 @@ export const ORDER_NOTE_TAG_META: Record<
 > = {
   checkin: {
     label: 'Check-in',
-    badgeClass: 'bg-[#EAF2FD] text-[#0056ab] border-[#0056ab]/20',
+    badgeClass: 'bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent)]/30',
   },
   diagnostico: {
     label: 'Diagnóstico',
-    badgeClass: 'bg-[#FFF7E6] text-[#D97706] border-[#D97706]/25',
+    badgeClass: 'bg-[var(--warn-soft)] text-[var(--warn)] border-[var(--warn)]/30',
   },
   bancada: {
     label: 'Bancada',
-    badgeClass: 'bg-sky-50 text-sky-700 border-sky-200/80',
+    badgeClass: 'bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent)]/25',
   },
   cliente: {
     label: 'Cliente',
-    badgeClass: 'bg-[#DCFCE7] text-[#16A34A] border-[#16A34A]/25',
+    badgeClass: 'bg-[var(--ok-soft)] text-[var(--ok)] border-[var(--ok)]/30',
   },
   geral: {
     label: 'Registro',
-    badgeClass: 'bg-slate-100 text-slate-600 border-slate-200/80',
+    badgeClass: 'bg-[var(--bg-soft)] text-[var(--text-soft)] border-[var(--line)]',
   },
 };
 

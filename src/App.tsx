@@ -21,11 +21,22 @@ import { BenchReferenceView } from './views/BenchReferenceView';
 import { SettingsView } from './views/SettingsView';
 import { PublicAcceptanceView } from './views/PublicAcceptanceView';
 import { parsePublicAcceptanceParamsFromLocation } from './services/publicAcceptance';
+import { buildGlobalThemeCssVars, resolveSysThemeState } from './services/benchPowerTheme';
 
 function LabAppRouter() {
-  const { currentUser, canAccessRoute } = useLabStore();
+  const { state, currentUser, canAccessRoute } = useLabStore();
   const [route, setRoute] = useState<RouteId>('inicio');
   const [selectedOrderId, setSelectedOrderId] = useState<number | null>(null);
+
+  useEffect(() => {
+    const resolved = resolveSysThemeState(state.cfg.sysTheme);
+    const vars = buildGlobalThemeCssVars(resolved.tokens);
+    const root = document.documentElement;
+    Object.entries(vars).forEach(([k, v]) => {
+      root.style.setProperty(k, v);
+    });
+    root.style.colorScheme = resolved.isDark ? 'dark' : 'light';
+  }, [state.cfg.sysTheme]);
   const [pixState, setPixState] = useState<{
     isOpen: boolean;
     amount: number;

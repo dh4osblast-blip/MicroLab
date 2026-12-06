@@ -94,36 +94,37 @@ export const PurchaseOrderModal: React.FC<PurchaseOrderModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#091b36]/55 backdrop-blur-xs p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-xs p-4 overflow-y-auto"
+      style={{ backgroundColor: 'var(--scrim)' }}
       onClick={onClose}
     >
       <form
         onSubmit={handleSubmit}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl border border-[#D9E0EC] space-y-4 my-auto"
+        className="w-full max-w-2xl rounded-2xl bg-[var(--card)] p-6 shadow-xl border border-[var(--line)] space-y-4 my-auto"
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <PackageCheck className="w-5 h-5 text-[#0056ab]" />
-            <h3 className="text-base font-bold text-[#091b36]">{title}</h3>
+            <PackageCheck className="w-5 h-5 text-[var(--accent)]" />
+            <h3 className="text-base font-bold text-[var(--text)]">{title}</h3>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#727784] hover:bg-[#F3F6FB] cursor-pointer"
+            className="p-1.5 rounded-lg text-[var(--muted)] hover:bg-[var(--bg-soft)] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {errorMsg && (
-          <div className="rounded-xl bg-[#FEE2E2] border border-[#FECACA] px-3 py-2 text-xs font-semibold text-[#DC2626]">
+          <div className="rounded-xl bg-[var(--err-soft)] border border-[var(--err)]/35 px-3 py-2 text-xs font-semibold text-[var(--err)]">
             {errorMsg}
           </div>
         )}
 
         <div>
-          <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+          <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
             Fornecedor *
           </label>
           {state.suppliers.length > 0 ? (
@@ -131,7 +132,7 @@ export const PurchaseOrderModal: React.FC<PurchaseOrderModalProps> = ({
               required
               value={supplierKey}
               onChange={(e) => setSupplierKey(e.target.value)}
-              className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs text-[#091b36]"
+              className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
             >
               <option value="">Selecione um fornecedor...</option>
               {state.suppliers.map((s) => (
@@ -146,18 +147,18 @@ export const PurchaseOrderModal: React.FC<PurchaseOrderModalProps> = ({
               value={customSupplierName}
               onChange={(e) => setCustomSupplierName(e.target.value)}
               placeholder="Nome do fornecedor (cadastre em Fornecedores para salvar contato)"
-              className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs text-[#091b36]"
+              className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
             />
           )}
         </div>
 
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-[#091b36]">Itens do Pedido</span>
+            <span className="text-[11px] font-bold text-[var(--text)]">Itens do Pedido</span>
             <button
               type="button"
               onClick={() => setItems((prev) => [...prev, { p: undefined, d: '', q: 1, v: 0 }])}
-              className="inline-flex items-center gap-1 rounded-lg bg-[#EAF2FD] px-2.5 py-1 text-[11px] font-semibold text-[#0056ab] hover:bg-[#dbeafe] cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-lg bg-[var(--accent-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft-hover)] cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Adicionar item</span>
@@ -168,12 +169,12 @@ export const PurchaseOrderModal: React.FC<PurchaseOrderModalProps> = ({
             {items.map((it, idx) => (
               <div
                 key={idx}
-                className="rounded-xl bg-[#F3F6FB] border border-[#D9E0EC] p-2.5 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center"
+                className="rounded-xl bg-[var(--bg-soft)] border border-[var(--line)] p-2.5 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center"
               >
                 <select
                   value={it.p || ''}
                   onChange={(e) => handleSelectPart(idx, e.target.value)}
-                  className="sm:col-span-4 rounded-lg border border-[#D9E0EC] bg-white px-2 py-1.5 text-[11px] text-[#091b36]"
+                  className="sm:col-span-4 rounded-lg border border-[var(--line)] bg-[var(--card)] px-2 py-1.5 text-[11px] text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                 >
                   <option value="">Item avulso (sem vínculo)</option>
                   {state.parts.map((p) => (
@@ -190,7 +191,7 @@ export const PurchaseOrderModal: React.FC<PurchaseOrderModalProps> = ({
                     )
                   }
                   placeholder="Descrição do item..."
-                  className="sm:col-span-4 rounded-lg border border-[#D9E0EC] bg-white px-2.5 py-1.5 text-xs text-[#091b36]"
+                  className="sm:col-span-4 rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1.5 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                 />
                 <input
                   type="number"
@@ -207,7 +208,7 @@ export const PurchaseOrderModal: React.FC<PurchaseOrderModalProps> = ({
                     )
                   }
                   title="Quantidade"
-                  className="sm:col-span-1 rounded-lg border border-[#D9E0EC] bg-white px-2 py-1.5 text-xs text-center tabular-nums"
+                  className="sm:col-span-1 rounded-lg border border-[var(--line)] bg-[var(--card)] px-2 py-1.5 text-xs text-[var(--text)] text-center tabular-nums focus:outline-none focus:border-[var(--accent)]"
                 />
                 <input
                   type="number"
@@ -223,13 +224,13 @@ export const PurchaseOrderModal: React.FC<PurchaseOrderModalProps> = ({
                   }
                   title="Custo unitário (R$)"
                   placeholder="Custo"
-                  className="sm:col-span-2 rounded-lg border border-[#D9E0EC] bg-white px-2 py-1.5 text-xs tabular-nums"
+                  className="sm:col-span-2 rounded-lg border border-[var(--line)] bg-[var(--card)] px-2 py-1.5 text-xs text-[var(--text)] tabular-nums focus:outline-none focus:border-[var(--accent)]"
                 />
                 <button
                   type="button"
                   onClick={() => setItems((prev) => prev.filter((_, i) => i !== idx))}
                   title="Remover item"
-                  className="sm:col-span-1 p-1.5 rounded-lg text-[#DC2626] hover:bg-[#FEE2E2] flex items-center justify-center cursor-pointer"
+                  className="sm:col-span-1 p-1.5 rounded-lg text-[var(--err)] hover:bg-[var(--err-soft)] flex items-center justify-center cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -240,7 +241,7 @@ export const PurchaseOrderModal: React.FC<PurchaseOrderModalProps> = ({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end pt-1">
           <div>
-            <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+            <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
               Frete da Compra (R$, rateado no recebimento)
             </label>
             <input
@@ -249,30 +250,30 @@ export const PurchaseOrderModal: React.FC<PurchaseOrderModalProps> = ({
               step="0.01"
               value={frete}
               onChange={(e) => setFrete(e.target.value)}
-              className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs font-bold tabular-nums"
+              className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] font-bold tabular-nums focus:outline-none focus:border-[var(--accent)]"
             />
           </div>
-          <div className="rounded-xl bg-[#F3F6FB] border border-[#D9E0EC] px-3.5 py-2 flex items-center justify-between">
-            <span className="text-xs text-[#727784]">Total do Pedido</span>
-            <strong className="text-base text-[#091b36] tabular-nums">{formatBRL(total)}</strong>
+          <div className="rounded-xl bg-[var(--bg-soft)] border border-[var(--line)] px-3.5 py-2 flex items-center justify-between">
+            <span className="text-xs text-[var(--muted)]">Total do Pedido</span>
+            <strong className="text-base text-[var(--text)] tabular-nums">{formatBRL(total)}</strong>
           </div>
         </div>
 
-        <div className="rounded-xl bg-[#F3F6FB] border border-[#D9E0EC] p-3 space-y-2">
-          <label className="flex items-center gap-2 text-xs font-semibold text-[#091b36] cursor-pointer">
+        <div className="rounded-xl bg-[var(--bg-soft)] border border-[var(--line)] p-3 space-y-2">
+          <label className="flex items-center gap-2 text-xs font-semibold text-[var(--text)] cursor-pointer">
             <input
               type="checkbox"
               checked={schedulePayable}
               onChange={(e) => setSchedulePayable(e.target.checked)}
-              className="rounded border-[#D9E0EC]"
+              className="rounded border-[var(--line)] accent-[var(--accent)]"
             />
-            <Calendar className="w-3.5 h-3.5 text-[#0056ab]" />
+            <Calendar className="w-3.5 h-3.5 text-[var(--accent)]" />
             <span>Agendar em Contas a Pagar (compra a prazo / boleto / fatura)</span>
           </label>
           {schedulePayable && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 items-center pl-5">
               <div>
-                <label className="block text-[10px] font-semibold text-[#414752] mb-0.5">
+                <label className="block text-[10px] font-semibold text-[var(--text-soft)] mb-0.5">
                   Data de vencimento *
                 </label>
                 <input
@@ -280,17 +281,17 @@ export const PurchaseOrderModal: React.FC<PurchaseOrderModalProps> = ({
                   required={schedulePayable}
                   value={payableDueDate}
                   onChange={(e) => setPayableDueDate(e.target.value)}
-                  className="w-full rounded-lg border border-[#D9E0EC] bg-white px-2.5 py-1.5 text-xs text-[#091b36]"
+                  className="w-full rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1.5 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
-              <p className="text-[10.5px] text-[#414752]">
+              <p className="text-[10.5px] text-[var(--text-soft)]">
                 Ao receber o pedido, apenas o estoque será atualizado. A saída no caixa ocorrerá na baixa da conta a pagar (sem dupla contagem).
               </p>
             </div>
           )}
         </div>
 
-        <p className="text-[11px] text-[#727784]">
+        <p className="text-[11px] text-[var(--muted)]">
           O pedido é salvo com status <strong>A caminho</strong>. Ao confirmar <strong>Receber</strong>, o estoque é atualizado com custo médio ponderado (incluindo rateio do frete){schedulePayable ? ' e o financeiro segue pelo vencimento agendado.' : ' e a saída é lançada na categoria Peças.'}
         </p>
 
@@ -298,13 +299,13 @@ export const PurchaseOrderModal: React.FC<PurchaseOrderModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 rounded-xl border border-[#D9E0EC] py-2.5 text-xs font-semibold text-[#414752] cursor-pointer"
+            className="flex-1 rounded-xl border border-[var(--line)] bg-[var(--card)] py-2.5 text-xs font-semibold text-[var(--text-soft)] hover:bg-[var(--bg-soft)] cursor-pointer"
           >
             Cancelar
           </button>
           <button
             type="submit"
-            className="flex-1 rounded-xl bg-[#0056ab] py-2.5 text-xs font-semibold text-white hover:bg-[#1b6fd1] cursor-pointer"
+            className="flex-1 rounded-xl bg-[var(--accent)] py-2.5 text-xs font-semibold text-[var(--accent-fg)] hover:brightness-110 cursor-pointer"
           >
             Salvar Pedido de Compra
           </button>

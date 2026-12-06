@@ -88,7 +88,7 @@ export const OrderThermalReceipt: React.FC<OrderThermalReceiptProps> = ({
   return (
     <section
       id="print-os-thermal"
-      className={`hidden print:block bg-white text-black font-mono leading-tight mx-auto ${
+      className={`hidden print:block print-force-light bg-white text-black font-mono leading-tight mx-auto ${
         is58 ? 'thermal-page-58 text-[9px]' : 'thermal-page-80 text-[10px]'
       }`}
     >
@@ -340,7 +340,7 @@ export const PosThermalReceipt: React.FC<PosThermalReceiptProps> = ({
   return (
     <section
       id="print-pos-thermal"
-      className={`hidden print:block bg-white text-black font-mono leading-tight mx-auto ${
+      className={`hidden print:block print-force-light bg-white text-black font-mono leading-tight mx-auto ${
         is58 ? 'thermal-page-58 text-[9px]' : 'thermal-page-80 text-[10px]'
       }`}
     >

@@ -36,6 +36,13 @@ import {
   inferLegacyNoteTag,
 } from '../types/lab';
 import {
+  DEFAULT_SYS_THEME_TOKENS,
+  PersistedBenchThemeV1,
+  PersistedSysThemeV1,
+  parsePersistedBenchTheme,
+  parsePersistedSysTheme,
+} from '../services/benchPowerTheme';
+import {
   canRoleAccessRoute,
   clearLoginLockout,
   generateSalt,
@@ -600,6 +607,16 @@ function hydrateLabState(
         : undefined,
     autoPrintTechSignature: rawCfg.autoPrintTechSignature !== false,
     thermalWidth: rawCfg.thermalWidth === '58mm' ? '58mm' : '80mm',
+    fonteTema:
+      rawCfg.fonteTema === 'br' || rawCfg.fonteTema === ''
+        ? rawCfg.fonteTema
+        : (parsePersistedBenchTheme(rawCfg.fonteTema) ?? ''),
+    sysTheme:
+      parsePersistedSysTheme(rawCfg.sysTheme) ?? {
+        v: 1,
+        presetId: 'microlab',
+        tokens: { ...DEFAULT_SYS_THEME_TOKENS },
+      },
     _ts: rawCfg._ts && typeof rawCfg._ts === 'object' ? { ...rawCfg._ts } : {},
   };
   const cfgRecord = mergedCfg as unknown as Record<string, unknown>;
@@ -872,7 +889,8 @@ interface LabContextValue {
   deleteCustomDefect: (id: string) => void;
   setTempCalibration: (id: string, value: string) => void;
   setPmicMinVoltage: (value: number) => void;
-  setPowerSupplyTheme: (theme: '' | 'br') => void;
+  setPowerSupplyTheme: (theme: '' | 'br' | PersistedBenchThemeV1) => void;
+  setSystemTheme: (theme: PersistedSysThemeV1) => void;
 }
 
 const LabContext = createContext<LabContextValue | null>(null);
@@ -2597,13 +2615,35 @@ export const LabProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     scheduleCloudSync(3000);
   };
 
-  const setPowerSupplyTheme = (theme: '' | 'br') => {
+  const setPowerSupplyTheme = (theme: '' | 'br' | PersistedBenchThemeV1) => {
+    const cleanTheme =
+      theme === '' || theme === 'br'
+        ? theme
+        : (parsePersistedBenchTheme(theme) ?? '');
     setState((prev) => ({
       ...prev,
       cfg: {
         ...prev.cfg,
-        fonteTema: theme,
+        fonteTema: cleanTheme,
         _ts: { ...(prev.cfg._ts || {}), fonteTema: Date.now() },
+        updatedAt: Date.now(),
+      },
+    }));
+    scheduleCloudSync(3000);
+  };
+
+  const setSystemTheme = (theme: PersistedSysThemeV1) => {
+    const cleanTheme = parsePersistedSysTheme(theme) ?? {
+      v: 1,
+      presetId: 'microlab',
+      tokens: { ...DEFAULT_SYS_THEME_TOKENS },
+    };
+    setState((prev) => ({
+      ...prev,
+      cfg: {
+        ...prev.cfg,
+        sysTheme: cleanTheme,
+        _ts: { ...(prev.cfg._ts || {}), sysTheme: Date.now() },
         updatedAt: Date.now(),
       },
     }));
@@ -4126,6 +4166,7 @@ export const LabProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setTempCalibration,
         setPmicMinVoltage,
         setPowerSupplyTheme,
+        setSystemTheme,
       }}
     >
       {children}

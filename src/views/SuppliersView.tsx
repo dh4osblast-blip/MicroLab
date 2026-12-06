@@ -186,10 +186,10 @@ export const SuppliersView: React.FC = () => {
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-lg sm:text-xl font-bold text-[#091b36]">
+          <h1 className="text-lg sm:text-xl font-bold text-[var(--text)]">
             Fornecedores &amp; Pedidos de Compra
           </h1>
-          <p className="text-xs text-[#727784]">
+          <p className="text-xs text-[var(--muted)]">
             Gestão de compras (`A caminho` / `Recebido`), custo médio ponderado com rateio de frete e envio ao fornecedor
           </p>
         </div>
@@ -197,23 +197,23 @@ export const SuppliersView: React.FC = () => {
           <button
             type="button"
             onClick={handleOpenReplenishment}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#D9E0EC] bg-white px-3 py-2 text-xs font-semibold text-[#091b36] hover:bg-[#FFF7E6] cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-xs font-semibold text-[var(--text)] hover:bg-[var(--warn-soft)] cursor-pointer whitespace-nowrap"
           >
-            <ShoppingCart className="w-4 h-4 text-[#D97706]" />
-            <span>Reposição ({criticalParts.length})</span>
+            <ShoppingCart className="w-4 h-4 text-[var(--warn)]" />
+            <span className="tabular-nums">Reposição ({criticalParts.length})</span>
           </button>
           <button
             type="button"
             onClick={() => handleOpenNewPurchase()}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#091b36] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0056ab] cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3.5 py-2 text-xs font-semibold text-[var(--text)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)] cursor-pointer whitespace-nowrap"
           >
-            <PackageCheck className="w-4 h-4" />
+            <PackageCheck className="w-4 h-4 text-[var(--accent)]" />
             <span>Novo Pedido de Compra</span>
           </button>
           <button
             type="button"
             onClick={openAddSupplierModal}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0056ab] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#1b6fd1] cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)] px-3.5 py-2 text-xs font-semibold text-[var(--accent-fg)] hover:brightness-110 cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
             <span>Cadastrar Fornecedor</span>
@@ -222,26 +222,26 @@ export const SuppliersView: React.FC = () => {
       </div>
 
       {toastMsg && (
-        <div className="rounded-xl bg-[#DCFCE7] border border-[#16A34A]/30 px-4 py-2.5 text-xs font-semibold text-[#16A34A] flex items-center gap-2">
+        <div className="rounded-xl bg-[var(--ok-soft)] border border-[var(--ok)]/30 px-4 py-2.5 text-xs font-semibold text-[var(--ok)] flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{toastMsg}</span>
         </div>
       )}
 
       {warnMsg && (
-        <div className="rounded-xl bg-[#FFFBEB] border border-[#FDE68A] px-4 py-2.5 text-xs font-semibold text-[#92400E]">
+        <div className="rounded-xl bg-[var(--warn-soft)] border border-[var(--warn)]/30 px-4 py-2.5 text-xs font-semibold text-[var(--warn)]">
           {warnMsg}
         </div>
       )}
 
       {/* Pedidos de Compra (`compras`) */}
-      <div className="rounded-2xl bg-white p-5 border border-[#D9E0EC] space-y-3.5">
+      <div className="rounded-2xl bg-[var(--card)] p-5 border border-[var(--line)] space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-bold text-[#091b36] flex items-center gap-2">
-            <Truck className="w-4 h-4 text-[#0056ab]" />
-            <span>Pedidos de Compra ({sortedPurchases.length})</span>
+          <h2 className="text-sm font-bold text-[var(--text)] flex items-center gap-2">
+            <Truck className="w-4 h-4 text-[var(--accent)]" />
+            <span className="tabular-nums">Pedidos de Compra ({sortedPurchases.length})</span>
           </h2>
-          <span className="text-[11px] text-[#727784]">
+          <span className="text-[11px] text-[var(--muted)]">
             Ao receber, o frete é rateado por valor, o custo médio ponderado é recalculado e o caixa é debitado em Peças.
           </span>
         </div>
@@ -257,33 +257,33 @@ export const SuppliersView: React.FC = () => {
             return (
               <div
                 key={purchase.id}
-                className="rounded-xl border border-[#D9E0EC] bg-[#F3F6FB]/50 p-4 space-y-2.5"
+                className="rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] p-4 space-y-2.5"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs font-bold text-[#0056ab] tabular-nums">
+                    <span className="text-xs font-bold text-[var(--accent)] tabular-nums">
                       Pedido nº {purchase.n}
                     </span>
-                    <span className="text-xs font-bold text-[#091b36]">{supName}</span>
+                    <span className="text-xs font-bold text-[var(--text)]">{supName}</span>
                     <span
                       className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                         purchase.st === 'Recebido'
-                          ? 'bg-[#DCFCE7] text-[#16A34A]'
-                          : 'bg-[#FFF7E6] text-[#D97706]'
+                          ? 'bg-[var(--ok-soft)] text-[var(--ok)]'
+                          : 'bg-[var(--warn-soft)] text-[var(--warn)]'
                       }`}
                     >
                       {purchase.st}
                     </span>
-                    <span className="text-[11px] text-[#727784]">
+                    <span className="text-[11px] text-[var(--muted)]">
                       Criado em {formatDateBR(purchase.data)}
                       {purchase.recebido ? ` · Recebido em ${formatDateBR(purchase.recebido)}` : ''}
                     </span>
                   </div>
 
-                  <div className="text-sm font-bold text-[#091b36] tabular-nums">
+                  <div className="text-sm font-bold text-[var(--text)] tabular-nums">
                     {formatBRL(total)}
                     {purchase.frete > 0 && (
-                      <span className="ml-1.5 text-[10px] font-normal text-[#727784]">
+                      <span className="ml-1.5 text-[10px] font-normal text-[var(--muted)]">
                         (frete {formatBRL(purchase.frete)})
                       </span>
                     )}
@@ -295,21 +295,21 @@ export const SuppliersView: React.FC = () => {
                   {purchase.itens.map((it, idx) => (
                     <span
                       key={idx}
-                      className="rounded-lg bg-white border border-[#D9E0EC] px-2 py-1 text-[11px] text-[#414752] tabular-nums"
+                      className="rounded-lg bg-[var(--card)] border border-[var(--line)] px-2 py-1 text-[11px] text-[var(--text-soft)] tabular-nums"
                     >
-                      <strong>{it.q}x</strong> {it.d} ({formatBRL(it.v)})
+                      <strong className="text-[var(--text)]">{it.q}x</strong> {it.d} ({formatBRL(it.v)})
                     </span>
                   ))}
                 </div>
 
                 {/* Actions: WhatsApp / Email / Copiar / Receber (`recC`) */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#D9E0EC]/70">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[var(--line)]">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <a
                       href={formatWaUrl(sup?.phone, shareText)}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg bg-[#DCFCE7] px-2.5 py-1.5 text-[11px] font-semibold text-[#16A34A] hover:bg-[#bbf7d0]"
+                      className="inline-flex items-center gap-1 rounded-lg bg-[var(--ok-soft)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--ok)] hover:brightness-95"
                     >
                       <MessageCircle className="w-3.5 h-3.5" />
                       <span>WhatsApp</span>
@@ -318,18 +318,18 @@ export const SuppliersView: React.FC = () => {
                       href={`mailto:${encodeURIComponent(sup?.email || '')}?subject=${encodeURIComponent(
                         emailSubject
                       )}&body=${encodeURIComponent(shareText)}`}
-                      className="inline-flex items-center gap-1 rounded-lg bg-white border border-[#D9E0EC] px-2.5 py-1.5 text-[11px] font-semibold text-[#091b36] hover:bg-[#EAF2FD]"
+                      className="inline-flex items-center gap-1 rounded-lg bg-[var(--card)] border border-[var(--line)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--text)] hover:bg-[var(--accent-soft)]"
                     >
-                      <Mail className="w-3.5 h-3.5 text-[#0056ab]" />
+                      <Mail className="w-3.5 h-3.5 text-[var(--accent)]" />
                       <span>E-mail</span>
                     </a>
                     <button
                       type="button"
                       onClick={() => handleCopyPurchase(purchase)}
-                      className="inline-flex items-center gap-1 rounded-lg bg-white border border-[#D9E0EC] px-2.5 py-1.5 text-[11px] font-semibold text-[#414752] hover:bg-[#F3F6FB] cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-lg bg-[var(--card)] border border-[var(--line)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--text-soft)] hover:bg-[var(--bg-soft)] cursor-pointer"
                     >
                       {copiedId === purchase.id ? (
-                        <Check className="w-3.5 h-3.5 text-[#16A34A]" />
+                        <Check className="w-3.5 h-3.5 text-[var(--ok)]" />
                       ) : (
                         <Copy className="w-3.5 h-3.5" />
                       )}
@@ -340,8 +340,8 @@ export const SuppliersView: React.FC = () => {
                   {purchase.st === 'A caminho' && (
                     <div className="flex items-center gap-1.5">
                       {confirmReceiveId === purchase.id ? (
-                        <div className="flex flex-wrap items-center gap-1.5 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] px-2.5 py-1">
-                          <span className="text-[11px] font-semibold text-[#92400E]">
+                        <div className="flex flex-wrap items-center gap-1.5 rounded-lg bg-[var(--warn-soft)] border border-[var(--warn)]/30 px-2.5 py-1">
+                          <span className="text-[11px] font-semibold text-[var(--warn)]">
                             Atualizar estoque + custo médio e lançar saída?
                           </span>
                           <button
@@ -355,14 +355,14 @@ export const SuppliersView: React.FC = () => {
                                 );
                               }
                             }}
-                            className="rounded-md bg-[#16A34A] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#15803D] cursor-pointer"
+                            className="rounded-md bg-[var(--ok)] px-2.5 py-1 text-[11px] font-bold text-[var(--ok-fg)] hover:brightness-110 cursor-pointer"
                           >
                             Sim, Receber
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmReceiveId(null)}
-                            className="rounded-md border border-[#D9E0EC] bg-white px-2 py-1 text-[11px] text-[#414752] cursor-pointer"
+                            className="rounded-md border border-[var(--line)] bg-[var(--card)] px-2 py-1 text-[11px] text-[var(--text-soft)] cursor-pointer"
                           >
                             Cancelar
                           </button>
@@ -371,7 +371,7 @@ export const SuppliersView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setConfirmReceiveId(purchase.id)}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#16A34A] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#15803D] cursor-pointer"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--ok)] px-3 py-1.5 text-[11px] font-bold text-[var(--ok-fg)] hover:brightness-110 cursor-pointer"
                         >
                           <PackageCheck className="w-3.5 h-3.5" />
                           <span>Receber Pedido</span>
@@ -385,7 +385,7 @@ export const SuppliersView: React.FC = () => {
           })}
 
           {sortedPurchases.length === 0 && (
-            <div className="rounded-xl border border-dashed border-[#D9E0EC] bg-[#F3F6FB]/50 p-6 text-center text-xs text-[#727784]">
+            <div className="rounded-xl border border-dashed border-[var(--line)] bg-[var(--bg-soft)] p-6 text-center text-xs text-[var(--muted)]">
               Nenhum pedido de compra registrado ainda. Use <strong>Novo Pedido de Compra</strong> ou <strong>Reposição</strong> acima.
             </div>
           )}
@@ -403,8 +403,8 @@ export const SuppliersView: React.FC = () => {
             onClick={() => setTagFilter(tag)}
             className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
               tagFilter === tag
-                ? 'bg-[#0056ab] text-white'
-                : 'bg-white border border-[#D9E0EC] text-[#414752]'
+                ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
+                : 'bg-[var(--card)] border border-[var(--line)] text-[var(--text-soft)]'
             }`}
           >
             {tag}
@@ -417,21 +417,21 @@ export const SuppliersView: React.FC = () => {
         {filteredSuppliers.map((sup) => (
           <div
             key={sup.id}
-            className="rounded-2xl bg-white p-5 border border-[#D9E0EC] flex flex-col justify-between gap-4"
+            className="rounded-2xl bg-[var(--card)] p-5 border border-[var(--line)] flex flex-col justify-between gap-4"
           >
             <div className="space-y-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-xl bg-[#091b36] text-white font-bold text-sm flex items-center justify-center shrink-0">
+                  <div className="w-11 h-11 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/25 font-bold text-sm flex items-center justify-center shrink-0">
                     {sup.initials}
                   </div>
                   <div>
-                    <h2 className="text-sm font-bold text-[#091b36]">{sup.name}</h2>
-                    <span className="text-[11px] text-[#0056ab] font-semibold">{sup.categoryTag}</span>
+                    <h2 className="text-sm font-bold text-[var(--text)]">{sup.name}</h2>
+                    <span className="text-[11px] text-[var(--accent)] font-semibold">{sup.categoryTag}</span>
                   </div>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[#D97706] bg-[#FFF7E6] px-2 py-1 rounded-lg">
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[var(--warn)] bg-[var(--warn-soft)] px-2 py-1 rounded-lg tabular-nums">
                     <Star className="w-3.5 h-3.5 fill-current" />
                     {sup.rating}
                   </span>
@@ -440,7 +440,7 @@ export const SuppliersView: React.FC = () => {
                     onClick={() => openEditSupplierModal(sup)}
                     title="Editar fornecedor"
                     aria-label={`Editar ${sup.name}`}
-                    className="p-1.5 rounded-lg border border-[#D9E0EC] bg-[#F3F6FB] text-[#414752] hover:bg-[#EAF2FD] hover:text-[#0056ab] cursor-pointer"
+                    className="p-1.5 rounded-lg border border-[var(--line)] bg-[var(--bg-soft)] text-[var(--text-soft)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)] cursor-pointer"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                   </button>
@@ -451,7 +451,7 @@ export const SuppliersView: React.FC = () => {
                     }
                     title="Excluir fornecedor"
                     aria-label={`Excluir ${sup.name}`}
-                    className="p-1.5 rounded-lg border border-[#FEE2E2] bg-[#FEE2E2]/40 text-[#DC2626] hover:bg-[#FEE2E2] cursor-pointer"
+                    className="p-1.5 rounded-lg border border-[var(--err)]/30 bg-[var(--err-soft)] text-[var(--err)] hover:brightness-95 cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -459,8 +459,8 @@ export const SuppliersView: React.FC = () => {
               </div>
 
               {confirmDeleteSupId === sup.id && (
-                <div className="rounded-xl bg-[#FEE2E2]/60 border border-[#DC2626]/30 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold text-[#DC2626]">
+                <div className="rounded-xl bg-[var(--err-soft)] border border-[var(--err)]/30 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold text-[var(--err)]">
                     Remover este fornecedor?
                   </span>
                   <div className="flex items-center gap-1.5">
@@ -471,14 +471,14 @@ export const SuppliersView: React.FC = () => {
                         setConfirmDeleteSupId(null);
                         showToast(`Fornecedor "${sup.name}" excluído.`);
                       }}
-                      className="rounded-lg bg-[#DC2626] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#b91c1c] cursor-pointer"
+                      className="rounded-lg bg-[var(--err)] px-2.5 py-1 text-[11px] font-bold text-[var(--err-fg)] hover:brightness-110 cursor-pointer"
                     >
                       Confirmar
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmDeleteSupId(null)}
-                      className="rounded-lg border border-[#D9E0EC] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#414752] cursor-pointer"
+                      className="rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1 text-[11px] font-semibold text-[var(--text-soft)] cursor-pointer"
                     >
                       Cancelar
                     </button>
@@ -486,26 +486,26 @@ export const SuppliersView: React.FC = () => {
                 </div>
               )}
 
-              <p className="text-xs text-[#414752]">{sup.specialty}</p>
+              <p className="text-xs text-[var(--text-soft)]">{sup.specialty}</p>
 
-              <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#D9E0EC] text-[11px]">
+              <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[var(--line)] text-[11px]">
                 <div>
-                  <span className="text-[#727784] block">Prazo SLA</span>
-                  <strong className="text-[#091b36]">{sup.leadTime}</strong>
+                  <span className="text-[var(--muted)] block">Prazo SLA</span>
+                  <strong className="text-[var(--text)]">{sup.leadTime}</strong>
                 </div>
                 <div>
-                  <span className="text-[#727784] block">Condição</span>
-                  <strong className="text-[#091b36]">{sup.paymentTerms}</strong>
+                  <span className="text-[var(--muted)] block">Condição</span>
+                  <strong className="text-[var(--text)]">{sup.paymentTerms}</strong>
                 </div>
                 <div>
-                  <span className="text-[#727784] block">Taxa RMA</span>
-                  <strong className="text-[#16A34A]">
+                  <span className="text-[var(--muted)] block">Taxa RMA</span>
+                  <strong className="text-[var(--ok)] tabular-nums">
                     {sup.rmaRate} ({sup.rmaStatus})
                   </strong>
                 </div>
               </div>
               {sup.email && (
-                <p className="text-[11px] text-[#727784]">E-mail: {sup.email}</p>
+                <p className="text-[11px] text-[var(--muted)]">E-mail: {sup.email}</p>
               )}
             </div>
 
@@ -518,20 +518,20 @@ export const SuppliersView: React.FC = () => {
                   )}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#D9E0EC] py-2 text-xs font-semibold text-[#16A34A] hover:bg-[#DCFCE7]/50"
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--line)] py-2 text-xs font-semibold text-[var(--ok)] hover:bg-[var(--ok-soft)]"
                 >
                   <MessageCircle className="w-4 h-4" />
                   <span>WhatsApp</span>
                 </a>
               ) : (
-                <span className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#D9E0EC] py-2 text-xs font-medium text-[#727784]">
+                <span className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--line)] py-2 text-xs font-medium text-[var(--muted)]">
                   Sem WhatsApp
                 </span>
               )}
               <button
                 type="button"
                 onClick={() => handleOpenNewPurchase(sup.id)}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0056ab] py-2 text-xs font-semibold text-white hover:bg-[#1b6fd1] cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--accent)] py-2 text-xs font-semibold text-[var(--accent-fg)] hover:brightness-110 cursor-pointer"
               >
                 <ShoppingCart className="w-4 h-4" />
                 <span>Novo Pedido</span>
@@ -540,7 +540,7 @@ export const SuppliersView: React.FC = () => {
           </div>
         ))}
         {filteredSuppliers.length === 0 && (
-          <div className="col-span-full rounded-2xl bg-white p-10 border border-[#D9E0EC] text-center text-xs text-[#727784]">
+          <div className="col-span-full rounded-2xl bg-[var(--card)] p-10 border border-[var(--line)] text-center text-xs text-[var(--muted)]">
             {state.suppliers.length === 0
               ? 'Nenhum fornecedor cadastrado ainda. Clique em "Cadastrar Fornecedor" para adicionar seu primeiro parceiro.'
               : 'Nenhum fornecedor encontrado nesta categoria.'}
@@ -552,7 +552,8 @@ export const SuppliersView: React.FC = () => {
       {showAddModal && (
         <div
           data-modal-open="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#091b36]/55 backdrop-blur-xs p-4"
+          style={{ backgroundColor: 'var(--scrim)' }}
+          className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-xs p-4"
           onClick={() => {
             setShowAddModal(false);
             setEditingSupplier(null);
@@ -561,10 +562,10 @@ export const SuppliersView: React.FC = () => {
           <form
             onSubmit={handleSaveSupplier}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl border border-[#D9E0EC] space-y-3"
+            className="w-full max-w-md rounded-2xl bg-[var(--card)] p-6 shadow-xl border border-[var(--line)] space-y-3"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-[#091b36]">
+              <h3 className="text-base font-bold text-[var(--text)]">
                 {editingSupplier ? 'Editar Fornecedor' : 'Cadastrar Fornecedor'}
               </h3>
               <button
@@ -573,13 +574,13 @@ export const SuppliersView: React.FC = () => {
                   setShowAddModal(false);
                   setEditingSupplier(null);
                 }}
-                className="p-1.5 rounded-lg text-[#727784] hover:bg-[#F3F6FB] cursor-pointer"
+                className="p-1.5 rounded-lg text-[var(--muted)] hover:bg-[var(--bg-soft)] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+              <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                 Nome / Empresa *
               </label>
               <input
@@ -587,18 +588,18 @@ export const SuppliersView: React.FC = () => {
                 value={supName}
                 onChange={(e) => setSupName(e.target.value)}
                 placeholder="Ex: Distribuidora SMD Salvador"
-                className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs"
+                className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
               />
             </div>
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+                <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                   Categoria
                 </label>
                 <select
                   value={supTag}
                   onChange={(e) => setSupTag(e.target.value as Supplier['categoryTag'])}
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-2.5 py-2 text-xs"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-2.5 py-2 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                 >
                   <option value="Estoque Local">Estoque Local</option>
                   <option value="Subdistribuidor">Subdistribuidor</option>
@@ -607,57 +608,57 @@ export const SuppliersView: React.FC = () => {
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+                <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                   WhatsApp
                 </label>
                 <input
                   value={supPhone}
                   onChange={(e) => setSupPhone(e.target.value)}
                   placeholder="(71) 99999-0000"
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-[#414752] mb-1">E-mail</label>
+              <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">E-mail</label>
               <input
                 type="email"
                 value={supEmail}
                 onChange={(e) => setSupEmail(e.target.value)}
                 placeholder="pedidos@fornecedor.com"
-                className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs"
+                className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+              <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                 Especialidade
               </label>
               <input
                 value={supSpecialty}
                 onChange={(e) => setSupSpecialty(e.target.value)}
                 placeholder="Ex: Telas OLED, CIs PMIC, insumos BGA..."
-                className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs"
+                className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
               />
             </div>
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+                <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                   Prazo SLA
                 </label>
                 <input
                   value={supLeadTime}
                   onChange={(e) => setSupLeadTime(e.target.value)}
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-[#414752] mb-1">
+                <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
                   Condição Pagamento
                 </label>
                 <input
                   value={supTerms}
                   onChange={(e) => setSupTerms(e.target.value)}
-                  className="w-full rounded-xl border border-[#D9E0EC] bg-[#F3F6FB] px-3 py-2 text-xs"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
             </div>
@@ -668,13 +669,13 @@ export const SuppliersView: React.FC = () => {
                   setShowAddModal(false);
                   setEditingSupplier(null);
                 }}
-                className="flex-1 rounded-xl border border-[#D9E0EC] py-2.5 text-xs font-semibold text-[#414752] cursor-pointer"
+                className="flex-1 rounded-xl border border-[var(--line)] bg-[var(--card)] py-2.5 text-xs font-semibold text-[var(--text-soft)] cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
-                className="flex-1 rounded-xl bg-[#0056ab] py-2.5 text-xs font-semibold text-white cursor-pointer"
+                className="flex-1 rounded-xl bg-[var(--accent)] py-2.5 text-xs font-semibold text-[var(--accent-fg)] hover:brightness-110 cursor-pointer"
               >
                 {editingSupplier ? 'Atualizar Fornecedor' : 'Salvar Fornecedor'}
               </button>
