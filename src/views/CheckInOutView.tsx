@@ -3,8 +3,12 @@ import {
   Camera,
   Check,
   CheckCircle2,
+  Copy,
   Eraser,
   Laptop,
+  MessageCircle,
+  QrCode,
+  RefreshCw,
   ShieldAlert,
   ShieldCheck,
   Smartphone,
@@ -43,6 +47,7 @@ import { PreDiagnosisPanel } from '../components/PreDiagnosisPanel';
 import { ImeiTriageInsight } from '../components/ImeiTriageTools';
 import { GeminiOcrButton } from '../components/GeminiOcrButton';
 import { compressEvidenceImage } from '../services/mediaStore';
+import { buildPublicStatusUrl } from '../services/publicStatus';
 
 interface CheckInOutViewProps {
   defaultTab?: 'checkin' | 'checkout';
@@ -87,6 +92,7 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
     saveServiceOrder,
     updateOrderStatus,
     receiveOrderPayment,
+    regenerateOrderStatusCode,
     setVolatileSecret,
     getVolatileSecret,
     clearVolatileSecret,
@@ -463,6 +469,11 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
   };
 
   const createdVolatileSecret = createdOrder ? getVolatileSecret(createdOrder.id) : undefined;
+  const liveCreatedOrder = createdOrder
+    ? state.orders.find((o) => o.id === createdOrder.id) || createdOrder
+    : null;
+  const [copiedCheckInCode, setCopiedCheckInCode] = useState(false);
+  const [regenCheckInCodeBusy, setRegenCheckInCodeBusy] = useState(false);
 
   return (
     <div className="space-y-5">
@@ -498,47 +509,122 @@ export const CheckInOutView: React.FC<CheckInOutViewProps> = ({
         </div>
       </div>
 
-      {createdOrder && activeTab === 'checkin' && (
-        <div className="rounded-2xl bg-[var(--ok-soft)] border border-[var(--ok)]/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 text-[var(--ok)]">
-            <CheckCircle2 className="w-5 h-5 shrink-0" />
-            <div>
-              <p className="text-xs font-bold text-[var(--text)]">
-                OS {createdOrder.code} gerada! Campos sensíveis do formulário limpos com segurança LGPD.
-              </p>
-              <p className="text-[11px] text-[var(--text-soft)]">
-                {createdOrder.clientName} · {createdOrder.device} · Total{' '}
-                <strong className="tabular-nums">{formatBRL(calcOrderTotalAmount(createdOrder))}</strong>
-                {createdVolatileSecret && (
-                  <span className="ml-2 font-mono text-[var(--accent)]">
-                    (Credencial temporária em RAM desta aba · apagada no check-out ou F5)
-                  </span>
-                )}
-              </p>
+      {liveCreatedOrder && activeTab === 'checkin' && (
+        <div className="rounded-2xl bg-[var(--ok-soft)] border border-[var(--ok)]/30 p-4 space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 text-[var(--ok)]">
+              <CheckCircle2 className="w-5 h-5 shrink-0" />
+              <div>
+                <p className="text-xs font-bold text-[var(--text)]">
+                  OS {liveCreatedOrder.code} gerada! Campos sensíveis do formulário limpos com segurança LGPD.
+                </p>
+                <p className="text-[11px] text-[var(--text-soft)]">
+                  {liveCreatedOrder.clientName} · {liveCreatedOrder.device} · Total{' '}
+                  <strong className="tabular-nums">{formatBRL(calcOrderTotalAmount(liveCreatedOrder))}</strong>
+                  {createdVolatileSecret && (
+                    <span className="ml-2 font-mono text-[var(--accent)]">
+                      (Credencial temporária em RAM desta aba · apagada no check-out ou F5)
+                    </span>
+                  )}
+                </p>
+              </div>
             </div>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            {createdVolatileSecret && (
+            <div className="flex items-center gap-2 shrink-0">
+              {createdVolatileSecret && (
+                <button
+                  type="button"
+                  onClick={() => clearVolatileSecret(liveCreatedOrder.id)}
+                  className="inline-flex items-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-xs font-semibold text-[var(--err)] hover:bg-[var(--err-soft)] cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Limpar RAM</span>
+                </button>
+              )}
               <button
                 type="button"
-                onClick={() => clearVolatileSecret(createdOrder.id)}
-                className="inline-flex items-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-xs font-semibold text-[var(--err)] hover:bg-[var(--err-soft)] cursor-pointer"
+                onClick={() => {
+                  onSelectOrder(liveCreatedOrder.id);
+                  onNavigate('ordens-de-servico');
+                }}
+                className="rounded-xl bg-[var(--ok)] text-[var(--ok-fg)] px-3.5 py-2 text-xs font-semibold hover:brightness-110 whitespace-nowrap cursor-pointer"
               >
-                <Trash2 className="w-3.5 h-3.5" />
-                <span>Limpar RAM</span>
+                Abrir OS {liveCreatedOrder.code} →
               </button>
-            )}
-            <button
-              type="button"
-              onClick={() => {
-                onSelectOrder(createdOrder.id);
-                onNavigate('ordens-de-servico');
-              }}
-              className="rounded-xl bg-[var(--ok)] text-[var(--ok-fg)] px-3.5 py-2 text-xs font-semibold hover:brightness-110 whitespace-nowrap cursor-pointer"
-            >
-              Abrir OS {createdOrder.code} →
-            </button>
+            </div>
           </div>
+
+          {liveCreatedOrder.codigoConsulta && (
+            <div className="rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs">
+                <QrCode className="w-4 h-4 text-[var(--accent)] shrink-0" />
+                <span className="text-[var(--text-soft)]">Código de consulta (3 palavras):</span>
+                <strong className="font-mono text-[var(--text)]">
+                  {liveCreatedOrder.codigoConsulta}
+                </strong>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(liveCreatedOrder.codigoConsulta || '');
+                      setCopiedCheckInCode(true);
+                      window.setTimeout(() => setCopiedCheckInCode(false), 2000);
+                    } catch {
+                      // ignore
+                    }
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--bg-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent)] cursor-pointer"
+                >
+                  {copiedCheckInCode ? (
+                    <Check className="w-3 h-3 text-[var(--ok)]" />
+                  ) : (
+                    <Copy className="w-3 h-3" />
+                  )}
+                  <span>{copiedCheckInCode ? 'Copiado' : 'Copiar código'}</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={regenCheckInCodeBusy}
+                  onClick={async () => {
+                    setRegenCheckInCodeBusy(true);
+                    try {
+                      await regenerateOrderStatusCode(liveCreatedOrder.id);
+                    } finally {
+                      setRegenCheckInCodeBusy(false);
+                    }
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--bg-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--text)] cursor-pointer disabled:opacity-50"
+                >
+                  <RefreshCw className={`w-3 h-3 ${regenCheckInCodeBusy ? 'animate-spin' : ''}`} />
+                  <span>Gerar novo código</span>
+                </button>
+                <a
+                  href={(() => {
+                    const codigo = liveCreatedOrder.codigoConsulta || '';
+                    const url = buildPublicStatusUrl(codigo);
+                    const msg = [
+                      `Olá ${liveCreatedOrder.clientName}!`,
+                      `Acompanhe o andamento do seu aparelho (${liveCreatedOrder.device}) na *MicroLab*:`,
+                      `Código de consulta: *${codigo}*`,
+                      `Link: ${url}`,
+                    ].join('\n');
+                    const digits = (liveCreatedOrder.clientPhone || '').replace(/\D/g, '');
+                    const waDigits = digits.length <= 11 && digits.length >= 8 ? `55${digits}` : digits;
+                    return waDigits
+                      ? `https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`
+                      : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+                  })()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-lg bg-[var(--ok-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--ok)]"
+                >
+                  <MessageCircle className="w-3 h-3" />
+                  <span>Enviar no WhatsApp</span>
+                </a>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

@@ -16,6 +16,7 @@ import {
 import { buildPixPayload } from '../utils/pix';
 import { PixQrGraphic } from './PixModal';
 import { AndroidPatternMiniSvg } from './AndroidPatternLock';
+import { buildPublicStatusUrl } from '../services/publicStatus';
 
 export function runWithThermalPrintMode(
   width: '58mm' | '80mm',
@@ -292,6 +293,19 @@ export const OrderThermalReceipt: React.FC<OrderThermalReceiptProps> = ({
           </div>
           <PixQrGraphic payload={pixPayload} size={is58 ? 96 : 116} />
           <div className="text-[7.5px]">Escaneie no app do seu banco</div>
+        </div>
+      )}
+
+      {/* Public 3-word Status Consultation QR */}
+      {order.codigoConsulta && (
+        <div className="flex flex-col items-center text-center border-b border-dashed border-black pb-1.5 mb-1.5 space-y-1">
+          <div className="font-bold uppercase text-[8.5px]">ACOMPANHE ONLINE</div>
+          <PixQrGraphic
+            payload={buildPublicStatusUrl(order.codigoConsulta)}
+            size={is58 ? 72 : 84}
+          />
+          <div className="font-mono font-bold text-[8.5px]">{order.codigoConsulta}</div>
+          <div className="text-[7px]">Escaneie ou digite as 3 palavras no site</div>
         </div>
       )}
 

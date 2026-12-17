@@ -219,6 +219,7 @@ export function createDefaultLabConfig(): LabConfig {
     custoEsp: 0,
     metaMes: 0,
     garantiaDias: 90,
+    publicStatusDays: 120,
     formas: ['Pix', 'Dinheiro'],
     idle: 10,
     termoGarantia: DEFAULT_TERMO_GARANTIA,

@@ -125,6 +125,37 @@ import {
   markMediaRecordDeleted,
   putMediaRecord,
 } from '../services/mediaStore';
+import {
+  generateRandomStatusCode,
+  isValidStatusCode,
+  normalizeStatusCode,
+} from '../services/statusWords';
+import {
+  allocateUniqueStatusCode,
+  buildPublicStatusModelLabel,
+  deletePublicStatusDoc,
+  resolvePublicStatusExpiryDays,
+  syncOrderPublicStatusIfPossible,
+  upsertPublicStatusDoc,
+} from '../services/publicStatus';
+
+function pickUniqueLocalStatusCode(orders: ServiceOrder[], excludeCode?: string): string {
+  const used = new Set(
+    orders
+      .map((o) => (o.codigoConsulta ? normalizeStatusCode(o.codigoConsulta) : ''))
+      .filter(Boolean)
+  );
+  if (excludeCode) {
+    used.add(normalizeStatusCode(excludeCode));
+  }
+  for (let i = 0; i < 16; i++) {
+    const candidate = generateRandomStatusCode();
+    if (!used.has(candidate)) {
+      return candidate;
+    }
+  }
+  return generateRandomStatusCode();
+}
 
 export interface VolatileDeviceSecret {
   passcode?: string;
@@ -607,6 +638,7 @@ function hydrateLabState(
         : undefined,
     autoPrintTechSignature: rawCfg.autoPrintTechSignature !== false,
     thermalWidth: rawCfg.thermalWidth === '58mm' ? '58mm' : '80mm',
+    publicStatusDays: resolvePublicStatusExpiryDays(rawCfg.publicStatusDays),
     fonteTema:
       rawCfg.fonteTema === 'br' || rawCfg.fonteTema === ''
         ? rawCfg.fonteTema
@@ -786,6 +818,12 @@ interface LabContextValue {
     orderId: number,
     adminPin: string
   ) => Promise<{ ok: boolean; error?: string }>;
+  regenerateOrderStatusCode: (
+    orderId: number
+  ) => Promise<{ ok: boolean; codigoConsulta?: string; synced?: boolean; error?: string }>;
+  syncOrderPublicStatus: (
+    orderId: number
+  ) => Promise<{ ok: boolean; synced?: boolean; reason?: string; error?: string }>;
   attachTelemetryToOrder: (orderId: number, telemetry: TelemetryReading) => void;
   addClient: (client: Omit<Client, 'id' | 'ltv' | 'ordersCount' | 'lastVisit' | 'restrictions'>) => Client;
   updateClient: (clientId: string, partial: Partial<Omit<Client, 'id'>>) => void;
@@ -1478,10 +1516,16 @@ export const LabProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         ? baseData.snapDirectCost
         : Math.round((peca + fretePeca + cons + hours * (eff.hourlyRate + eff.indirectHourlyRate)) * 100) / 100;
 
+    const resolvedCodigoConsulta =
+      typeof baseData.codigoConsulta === 'string' && isValidStatusCode(baseData.codigoConsulta)
+        ? normalizeStatusCode(baseData.codigoConsulta)
+        : pickUniqueLocalStatusCode(stateRef.current.orders);
+
     const newOrder: ServiceOrder = {
       ...baseData,
       id: newId,
       code: `#${newId}`,
+      codigoConsulta: resolvedCodigoConsulta,
       createdAt: `Hoje · ${timeStr}`,
       createdDate: baseData.createdDate || today,
       snapDirectCost: snapCd,
@@ -1509,6 +1553,11 @@ export const LabProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           nextPurchaseNumber: prev.counters?.nextPurchaseNumber || 0,
         },
       });
+    });
+    void syncOrderPublicStatusIfPossible({
+      order: newOrder,
+      codigoConsulta: resolvedCodigoConsulta,
+      expiryDays: resolvePublicStatusExpiryDays(stateRef.current.cfg.publicStatusDays),
     });
     scheduleCloudSync(3500);
     return newOrder;
@@ -1796,6 +1845,15 @@ export const LabProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
     }
 
+    const resolvedCodigoConsulta =
+      typeof data.codigoConsulta === 'string' && isValidStatusCode(data.codigoConsulta)
+        ? normalizeStatusCode(data.codigoConsulta)
+        : o0?.codigoConsulta && isValidStatusCode(o0.codigoConsulta)
+        ? normalizeStatusCode(o0.codigoConsulta)
+        : !o0
+        ? pickUniqueLocalStatusCode(prevSnapshot.orders)
+        : undefined;
+
     const savedOrder: ServiceOrder = {
       ...(o0 || {
         id: targetId,
@@ -1821,6 +1879,7 @@ export const LabProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       ...(cleanDataInput as Partial<ServiceOrder>),
       id: targetId,
       code,
+      ...(resolvedCodigoConsulta ? { codigoConsulta: resolvedCodigoConsulta } : {}),
       clientId: data.clientId,
       clientName: data.clientName,
       device: data.device,
@@ -1958,6 +2017,26 @@ export const LabProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return reconcileDerivedFromCfg(nextState);
     });
 
+    if (resolvedCodigoConsulta) {
+      const publicFieldsChanged =
+        !o0 ||
+        o0.status !== savedOrder.status ||
+        buildPublicStatusModelLabel(o0) !== buildPublicStatusModelLabel(savedOrder) ||
+        normalizeStatusCode(o0.codigoConsulta || '') !== resolvedCodigoConsulta;
+      if (publicFieldsChanged) {
+        const previousCode =
+          o0?.codigoConsulta && normalizeStatusCode(o0.codigoConsulta) !== resolvedCodigoConsulta
+            ? normalizeStatusCode(o0.codigoConsulta)
+            : undefined;
+        void syncOrderPublicStatusIfPossible({
+          order: savedOrder,
+          codigoConsulta: resolvedCodigoConsulta,
+          previousCodigoConsulta: previousCode,
+          expiryDays: resolvePublicStatusExpiryDays(prevSnapshot.cfg.publicStatusDays),
+        });
+      }
+    }
+
     scheduleCloudSync(3500);
     return savedOrder;
   };
@@ -1966,6 +2045,7 @@ export const LabProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (status === 'Entregue' || status === 'Cancelado') {
       clearVolatileSecret(id);
     }
+    const targetBefore = stateRef.current.orders.find((o) => o.id === id);
     const today = todayIsoLocal();
     const acceptedStatuses: OrderStatus[] = [
       'Aprovado',
@@ -2031,10 +2111,17 @@ export const LabProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         ),
       });
     });
+    if (targetBefore?.codigoConsulta && targetBefore.status !== status) {
+      void syncOrderPublicStatusIfPossible({
+        order: { ...targetBefore, status },
+        expiryDays: resolvePublicStatusExpiryDays(stateRef.current.cfg.publicStatusDays),
+      });
+    }
     scheduleCloudSync(3500);
   };
 
   const markOrderPartArrived = (orderId: number) => {
+    const targetBefore = stateRef.current.orders.find((o) => o.id === orderId);
     setState((prev) =>
       reconcileDerivedFromCfg({
         ...prev,
@@ -2051,6 +2138,12 @@ export const LabProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }),
       })
     );
+    if (targetBefore?.codigoConsulta && targetBefore.status === 'Aguardando Peça') {
+      void syncOrderPublicStatusIfPossible({
+        order: { ...targetBefore, status: 'Aprovado' },
+        expiryDays: resolvePublicStatusExpiryDays(stateRef.current.cfg.publicStatusDays),
+      });
+    }
     scheduleCloudSync(3000);
   };
 
@@ -2112,6 +2205,7 @@ export const LabProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     options: { chargeDiag: boolean; refundAmount: number; markLost?: boolean }
   ) => {
     clearVolatileSecret(orderId);
+    const targetBeforeCancel = stateRef.current.orders.find((o) => o.id === orderId);
     const timeStr = nowClockStr();
     const today = todayIsoLocal();
     setState((prev) => {
@@ -2206,6 +2300,12 @@ export const LabProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       };
       return reconcileDerivedFromCfg(nextState);
     });
+    if (targetBeforeCancel?.codigoConsulta) {
+      void syncOrderPublicStatusIfPossible({
+        order: { ...targetBeforeCancel, status: 'Cancelado' },
+        expiryDays: resolvePublicStatusExpiryDays(stateRef.current.cfg.publicStatusDays),
+      });
+    }
     scheduleCloudSync(3000);
   };
 
@@ -2338,8 +2438,101 @@ export const LabProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         },
       });
     });
+    if (targetToRemove?.codigoConsulta) {
+      void deletePublicStatusDoc(targetToRemove.codigoConsulta).catch(() => {});
+    }
     scheduleCloudSync(200);
     return { ok: true };
+  };
+
+  const regenerateOrderStatusCode = async (
+    orderId: number
+  ): Promise<{ ok: boolean; codigoConsulta?: string; synced?: boolean; error?: string }> => {
+    const target = stateRef.current.orders.find((o) => o.id === orderId);
+    if (!target) {
+      return { ok: false, error: 'Ordem de Serviço não encontrada.' };
+    }
+
+    const previousCode = target.codigoConsulta ? normalizeStatusCode(target.codigoConsulta) : undefined;
+    const authState = authRef.current;
+    let nextCode = pickUniqueLocalStatusCode(stateRef.current.orders, previousCode);
+
+    if (authState.projectId && typeof navigator !== 'undefined' && navigator.onLine !== false) {
+      try {
+        const allocated = await allocateUniqueStatusCode(authState.projectId);
+        if (allocated.codigoConsulta !== previousCode) {
+          nextCode = allocated.codigoConsulta;
+        }
+      } catch {
+        // Fallback para código local único se consulta de colisão falhar
+      }
+    }
+
+    const nowTs = Math.max(Date.now(), (target.updatedAt || 0) + 1);
+    setState((prev) => ({
+      ...prev,
+      orders: prev.orders.map((o) =>
+        o.id === orderId
+          ? {
+              ...o,
+              codigoConsulta: nextCode,
+              updatedAt: nowTs,
+            }
+          : o
+      ),
+    }));
+    scheduleCloudSync(2500);
+
+    if (!authState.apiKey || !authState.projectId || !authState.refreshToken || !authState.uid) {
+      return { ok: true, codigoConsulta: nextCode, synced: false };
+    }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      return { ok: true, codigoConsulta: nextCode, synced: false };
+    }
+
+    try {
+      await upsertPublicStatusDoc({
+        order: { ...target, codigoConsulta: nextCode },
+        codigoConsulta: nextCode,
+        previousCodigoConsulta: previousCode,
+        expiryDays: resolvePublicStatusExpiryDays(stateRef.current.cfg.publicStatusDays),
+      });
+      return { ok: true, codigoConsulta: nextCode, synced: true };
+    } catch (err) {
+      return {
+        ok: true,
+        codigoConsulta: nextCode,
+        synced: false,
+        error: err instanceof Error ? err.message : 'Código salvo localmente, mas falhou ao publicar no Firestore.',
+      };
+    }
+  };
+
+  const syncOrderPublicStatus = async (
+    orderId: number
+  ): Promise<{ ok: boolean; synced?: boolean; reason?: string; error?: string }> => {
+    const target = stateRef.current.orders.find((o) => o.id === orderId);
+    if (!target) {
+      return { ok: false, error: 'Ordem de Serviço não encontrada.' };
+    }
+    if (!target.codigoConsulta || !isValidStatusCode(target.codigoConsulta)) {
+      const generated = await regenerateOrderStatusCode(orderId);
+      return {
+        ok: generated.ok,
+        synced: generated.synced,
+        error: generated.error,
+      };
+    }
+    const res = await syncOrderPublicStatusIfPossible({
+      order: target,
+      expiryDays: resolvePublicStatusExpiryDays(stateRef.current.cfg.publicStatusDays),
+    });
+    return {
+      ok: res.synced || res.reason !== 'error',
+      synced: res.synced,
+      reason: res.reason,
+      error: res.error,
+    };
   };
 
   const attachTelemetryToOrder = (orderId: number, telemetry: TelemetryReading) => {
@@ -4101,6 +4294,8 @@ export const LabProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         receiveOrderPayment,
         cancelOrderWithOptions,
         deleteOrderWithAdminPin,
+        regenerateOrderStatusCode,
+        syncOrderPublicStatus,
         attachTelemetryToOrder,
         addClient,
         updateClient,

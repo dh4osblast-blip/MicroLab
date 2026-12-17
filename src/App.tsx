@@ -20,7 +20,13 @@ import { DefectsAssistantView } from './views/DefectsAssistantView';
 import { BenchReferenceView } from './views/BenchReferenceView';
 import { SettingsView } from './views/SettingsView';
 import { PublicAcceptanceView } from './views/PublicAcceptanceView';
+import { PublicStatusView } from './views/PublicStatusView';
 import { parsePublicAcceptanceParamsFromLocation } from './services/publicAcceptance';
+import {
+  ParsedPublicStatusRoute,
+  parsePublicStatusParamsFromLocation,
+  resolvePublicFirebaseProjectId,
+} from './services/publicStatus';
 import { buildGlobalThemeCssVars, resolveSysThemeState } from './services/benchPowerTheme';
 
 function LabAppRouter() {
@@ -195,12 +201,16 @@ function LabAppRouter() {
 }
 
 export default function App() {
-  const [publicRoute, setPublicRoute] = useState<{ token: string; projectId: string } | null>(
-    () => parsePublicAcceptanceParamsFromLocation()
+  const [publicStatusRoute, setPublicStatusRoute] = useState<ParsedPublicStatusRoute | null>(() =>
+    parsePublicStatusParamsFromLocation()
+  );
+  const [publicRoute, setPublicRoute] = useState<{ token: string; projectId: string } | null>(() =>
+    parsePublicAcceptanceParamsFromLocation()
   );
 
   useEffect(() => {
     const syncPublicRoute = () => {
+      setPublicStatusRoute(parsePublicStatusParamsFromLocation());
       setPublicRoute(parsePublicAcceptanceParamsFromLocation());
     };
     window.addEventListener('hashchange', syncPublicRoute);
@@ -211,11 +221,22 @@ export default function App() {
     };
   }, []);
 
+  if (publicStatusRoute) {
+    return (
+      <PublicStatusView
+        rawCode={publicStatusRoute.rawCode}
+        normalizedCode={publicStatusRoute.normalizedCode}
+        isValidFormat={publicStatusRoute.isValidFormat}
+        projectId={publicStatusRoute.projectId}
+      />
+    );
+  }
+
   if (publicRoute) {
     return (
       <PublicAcceptanceView
         token={publicRoute.token}
-        projectId={publicRoute.projectId}
+        projectId={resolvePublicFirebaseProjectId(publicRoute.projectId)}
       />
     );
   }

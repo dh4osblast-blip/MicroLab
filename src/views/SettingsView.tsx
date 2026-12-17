@@ -1750,6 +1750,27 @@ export const SettingsView: React.FC = () => {
           </div>
           <div>
             <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
+              Validade consulta pública (dias)
+            </label>
+            <NumericField
+              min={1}
+              max={3650}
+              step="1"
+              decimals={0}
+              value={cfg.publicStatusDays ?? 120}
+              onCommit={(val) =>
+                updateLabConfig({
+                  publicStatusDays: Math.max(1, Math.min(3650, Math.round(Number(val) || 120))),
+                })
+              }
+              className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg-soft)] px-3 py-2 text-xs font-semibold text-[var(--text)] tabular-nums focus:outline-none focus:border-[var(--accent)]"
+            />
+            <span className="mt-1 block text-[10px] text-[var(--muted)]">
+              Padrão: 120 dias após Entregue/Cancelado
+            </span>
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-[var(--text-soft)] mb-1">
               Meta de faturamento mensal (R$)
             </label>
             <NumericField

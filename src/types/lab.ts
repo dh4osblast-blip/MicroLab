@@ -258,6 +258,7 @@ export interface LabConfig {
   techSignatureDataUrl?: string;
   autoPrintTechSignature?: boolean;
   thermalWidth?: '58mm' | '80mm';
+  publicStatusDays?: number;
   lastBk?: string;
   _ts?: Record<string, number>;
   updatedAt?: number;
@@ -362,6 +363,7 @@ export interface ServiceOrder {
   publicAcceptedIp?: string;
   publicAcceptedUserAgent?: string;
   publicAiSummary?: string;
+  codigoConsulta?: string;
   entryChecklist?: Record<string, boolean>;
   entryChecklist7?: Record<string, 's' | 'n' | 't'>;
   triage?: OrderTriage;

@@ -103,6 +103,10 @@ import {
 } from '../services/publicAcceptance';
 import { loadAuthState } from '../services/firebaseSync';
 import {
+  buildPublicStatusUrl,
+  mapOrderStatusToPublicStatus,
+} from '../services/publicStatus';
+import {
   analyzeBenchCopilot,
   BenchCopilotResult,
   getGeminiAvailability,
@@ -225,6 +229,8 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     appendOrderTechnicalNotes,
     updateOrderTechnicalNote,
     deleteOrderTechnicalNote,
+    regenerateOrderStatusCode,
+    syncOrderPublicStatus,
     getVolatileSecret,
   } = useLabStore();
 
@@ -245,6 +251,10 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   const [publicLinkFeedback, setPublicLinkFeedback] = useState('');
   const [publicLinkError, setPublicLinkError] = useState('');
   const [copiedPublicUrl, setCopiedPublicUrl] = useState(false);
+  const [statusCodeBusy, setStatusCodeBusy] = useState(false);
+  const [copiedStatusCode, setCopiedStatusCode] = useState(false);
+  const [statusCodeFeedback, setStatusCodeFeedback] = useState('');
+  const [statusCodeError, setStatusCodeError] = useState('');
 
   // IA de Bancada & Tradutor de Orçamento (BYOK)
   const [aiCopilotBusy, setAiCopilotBusy] = useState(false);
@@ -648,6 +658,9 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     setShowVolatileSecret(false);
     setPublicLinkError('');
     setPublicLinkFeedback('');
+    setStatusCodeError('');
+    setStatusCodeFeedback('');
+    setCopiedStatusCode(false);
   }, [activeOrder?.id]);
 
   const handlePrintOrder = (mode: 'a4' | 'thermal') => {
@@ -1286,6 +1299,73 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     return waDigits
       ? `https://wa.me/${waDigits}?text=${encodeURIComponent(message)}`
       : `https://wa.me/?text=${encodeURIComponent(message)}`;
+  };
+
+  const handleRegenerateStatusCode = async (order: ServiceOrder) => {
+    setStatusCodeBusy(true);
+    setStatusCodeError('');
+    setStatusCodeFeedback('');
+    try {
+      const res = await regenerateOrderStatusCode(order.id);
+      if (!res.ok || !res.codigoConsulta) {
+        setStatusCodeError(res.error || 'Falha ao gerar código de consulta.');
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(res.codigoConsulta);
+        setCopiedStatusCode(true);
+        window.setTimeout(() => setCopiedStatusCode(false), 2500);
+        setStatusCodeFeedback(`Novo código "${res.codigoConsulta}" gerado e copiado!`);
+      } catch {
+        setStatusCodeFeedback(`Novo código "${res.codigoConsulta}" gerado!`);
+      }
+      if (!res.synced) {
+        setStatusCodeError(
+          res.error ||
+            'Código salvo localmente. Entre na conta Firebase para publicar a consulta.'
+        );
+      }
+    } catch (err) {
+      setStatusCodeError(
+        err instanceof Error ? err.message : 'Falha ao gerar código de consulta.'
+      );
+    } finally {
+      setStatusCodeBusy(false);
+    }
+  };
+
+  const handleSyncPublicStatus = async (order: ServiceOrder) => {
+    setStatusCodeBusy(true);
+    setStatusCodeError('');
+    setStatusCodeFeedback('');
+    try {
+      const res = await syncOrderPublicStatus(order.id);
+      if (res.synced) {
+        setStatusCodeFeedback('Status público atualizado na nuvem!');
+      } else {
+        setStatusCodeError(
+          res.error ||
+            'Não foi possível sincronizar agora. Verifique login e conexão.'
+        );
+      }
+    } catch (err) {
+      setStatusCodeError(
+        err instanceof Error ? err.message : 'Erro ao sincronizar consulta pública.'
+      );
+    } finally {
+      setStatusCodeBusy(false);
+    }
+  };
+
+  const buildStatusCodeWhatsappUrl = (order: ServiceOrder, codigo: string) => {
+    const url = buildPublicStatusUrl(codigo);
+    const msg = [
+      `Olá ${order.clientName}!`,
+      `Acompanhe o andamento do seu aparelho (${order.device}) na *MicroLab*:`,
+      `Código de consulta (3 palavras): *${codigo}*`,
+      `Link direto: ${url}`,
+    ].join('\n');
+    return buildWhatsappHrefForText(order, msg);
   };
 
   const handleRunOrderCopilot = async (o: ServiceOrder) => {
@@ -2467,6 +2547,122 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                           />
                         </div>
                       )}
+
+                      {/* Consulta Pública por 3 Palavras (Somente Leitura) */}
+                      <div className="rounded-lg bg-[var(--card)] border border-[var(--line)] p-2.5 space-y-2">
+                        <div className="flex flex-wrap items-center justify-between gap-1.5">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--text)]">
+                            <QrCode className="w-3.5 h-3.5 text-[var(--accent)]" />
+                            <span>Consulta Pública (3 Palavras)</span>
+                          </span>
+                          <button
+                            type="button"
+                            disabled={statusCodeBusy}
+                            onClick={() => void handleRegenerateStatusCode(activeOrder)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--bg-soft)] px-2.5 py-1 text-[10px] font-bold text-[var(--text)] hover:bg-[var(--accent-soft)] cursor-pointer disabled:opacity-50"
+                          >
+                            <RefreshCw
+                              className={`w-3 h-3 ${statusCodeBusy ? 'animate-spin' : ''}`}
+                            />
+                            <span>
+                              {activeOrder.codigoConsulta ? 'Gerar novo código' : 'Gerar código'}
+                            </span>
+                          </button>
+                        </div>
+
+                        {activeOrder.codigoConsulta ? (
+                          <div className="space-y-1.5">
+                            <div className="flex items-center gap-1.5">
+                              <input
+                                type="text"
+                                readOnly
+                                value={activeOrder.codigoConsulta}
+                                className="flex-1 rounded-md border border-[var(--line)] bg-[var(--bg-soft)] px-2 py-1 text-[11px] font-mono font-bold text-[var(--text)] truncate"
+                              />
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  try {
+                                    await navigator.clipboard.writeText(
+                                      activeOrder.codigoConsulta || ''
+                                    );
+                                    setCopiedStatusCode(true);
+                                    window.setTimeout(() => setCopiedStatusCode(false), 2000);
+                                  } catch {
+                                    // ignore
+                                  }
+                                }}
+                                className="inline-flex items-center gap-1 rounded-md border border-[var(--line)] bg-[var(--bg-soft)] px-2 py-1 text-[10px] font-semibold text-[var(--accent)] cursor-pointer"
+                              >
+                                {copiedStatusCode ? (
+                                  <Check className="w-3 h-3 text-[var(--ok)]" />
+                                ) : (
+                                  <Copy className="w-3 h-3" />
+                                )}
+                                <span>{copiedStatusCode ? 'Copiado' : 'Copiar'}</span>
+                              </button>
+                            </div>
+
+                            <div className="text-[10px] text-[var(--muted)]">
+                              Exibe ao cliente:{' '}
+                              <strong className="text-[var(--text-soft)]">
+                                {mapOrderStatusToPublicStatus(activeOrder.status)}
+                              </strong>{' '}
+                              · Sem valores ou dados pessoais
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <a
+                                href={buildStatusCodeWhatsappUrl(
+                                  activeOrder,
+                                  activeOrder.codigoConsulta
+                                )}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 rounded-md bg-[var(--ok-soft)] px-2 py-1 text-[10px] font-bold text-[var(--ok)] hover:brightness-95"
+                              >
+                                <MessageCircle className="w-3 h-3" />
+                                <span>Enviar no WhatsApp</span>
+                              </a>
+                              <a
+                                href={buildPublicStatusUrl(activeOrder.codigoConsulta)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 rounded-md border border-[var(--line)] bg-[var(--bg-soft)] px-2 py-1 text-[10px] font-semibold text-[var(--text-soft)] hover:bg-[var(--accent-soft)]"
+                              >
+                                <ExternalLink className="w-3 h-3" />
+                                <span>Abrir Consulta</span>
+                              </a>
+                              <button
+                                type="button"
+                                disabled={statusCodeBusy}
+                                onClick={() => void handleSyncPublicStatus(activeOrder)}
+                                className="inline-flex items-center gap-1 rounded-md border border-[var(--line)] bg-[var(--bg-soft)] px-2 py-1 text-[10px] font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)] cursor-pointer disabled:opacity-50"
+                                title="Publicar ou atualizar situação pública desta OS"
+                              >
+                                <RefreshCw className="w-3 h-3" />
+                                <span>Sincronizar</span>
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="text-[10px] text-[var(--muted)]">
+                            Esta OS ainda não possui código de 3 palavras. Clique em{' '}
+                            <strong>Gerar código</strong> para criar um.
+                          </div>
+                        )}
+
+                        {statusCodeError && (
+                          <div className="rounded-md bg-[var(--err-soft)] px-2 py-1 text-[10px] font-medium text-[var(--err)]">
+                            {statusCodeError}
+                          </div>
+                        )}
+                        {statusCodeFeedback && (
+                          <div className="rounded-md bg-[var(--accent-soft)] px-2 py-1 text-[10px] font-medium text-[var(--accent)]">
+                            {statusCodeFeedback}
+                          </div>
+                        )}
+                      </div>
 
                       {/* Link Público de Acompanhamento & Aceite Digital */}
                       <div className="rounded-lg bg-[var(--card)] border border-[var(--line)] p-2.5 space-y-2">
@@ -4991,6 +5187,11 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 
           <h1 className="text-center text-xs font-extrabold uppercase border border-black py-0.5 mb-1.5">
             ORDEM DE SERVIÇO Nº {activeOrder.id} — {activeOrder.status.toUpperCase()}
+            {activeOrder.codigoConsulta && (
+              <span className="ml-2 font-mono normal-case text-[10px] font-bold">
+                · Consulta: {activeOrder.codigoConsulta}
+              </span>
+            )}
           </h1>
 
           <div className="mb-1.5 print-avoid-break">

@@ -83,6 +83,31 @@
         "createdAtMs",
         "createdServerAt"
       ]
+    },
+    "PublicStatus": {
+      "title": "PublicStatus",
+      "description": "Documento público mínimo para consulta de situação da OS por código de 3 palavras (sem PII ou valores).",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "modelo": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "situacao": {
+          "type": "string",
+          "enum": [
+            "Em orçamento",
+            "Em análise",
+            "Na fila",
+            "Aguardando peça",
+            "Em reparo",
+            "Pronto",
+            "Entregue",
+            "Cancelado"
+          ]
+        },
+        "atualizadoEm": { "type": "string", "format": "date-time" },
+        "expiraEm": { "type": ["string", "null"], "format": "date-time" }
+      },
+      "required": ["ownerUid", "modelo", "situacao", "atualizadoEm", "expiraEm"]
     }
   },
   "firestore": {
@@ -93,6 +118,10 @@
     "/public_aceites/{token}": {
       "schema": { "$ref": "#/entities/PublicAcceptance" },
       "description": "Link público de acompanhamento e aceite digital write-once por token criptográfico."
+    },
+    "/public_status/{chave}": {
+      "schema": { "$ref": "#/entities/PublicStatus" },
+      "description": "Consulta pública de status da OS por hash SHA-256 de código de 3 palavras."
     }
   }
 }

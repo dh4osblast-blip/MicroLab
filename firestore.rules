@@ -180,5 +180,56 @@ service cloud.firestore {
       );
       allow delete: if isSignedIn() && isValidPublicToken(token) && existing().ownerUid == request.auth.uid;
     }
+
+    // 3) Consulta pública de status por código de 3 palavras (somente leitura pública via SHA-256, escrita exclusiva do UID autorizado)
+    match /public_status/{chave} {
+      function isValidStatusKey() {
+        return chave is string && chave.matches('^[a-f0-9]{64}$');
+      }
+
+      function isAuthorizedStatusOwner(d) {
+        return isSignedIn()
+          && request.auth.uid == 'Gnii7EY56FeUfyE7919F3r4HHPu2'
+          && d.ownerUid == 'Gnii7EY56FeUfyE7919F3r4HHPu2';
+      }
+
+      function isValidPublicStatusData(d) {
+        return d.keys().hasAll(['ownerUid', 'modelo', 'situacao', 'atualizadoEm', 'expiraEm'])
+          && d.keys().hasOnly(['ownerUid', 'modelo', 'situacao', 'atualizadoEm', 'expiraEm'])
+          && d.ownerUid is string && d.ownerUid == 'Gnii7EY56FeUfyE7919F3r4HHPu2'
+          && d.modelo is string && d.modelo.size() >= 1 && d.modelo.size() <= 160
+          && d.situacao is string
+          && d.situacao in [
+            'Em orçamento',
+            'Em análise',
+            'Na fila',
+            'Aguardando peça',
+            'Em reparo',
+            'Pronto',
+            'Entregue',
+            'Cancelado'
+          ]
+          && d.atualizadoEm == request.time
+          && (
+            d.situacao in ['Entregue', 'Cancelado']
+              ? d.expiraEm is timestamp
+              : d.expiraEm == null
+          );
+      }
+
+      allow get: if isValidStatusKey()
+        && resource != null
+        && (resource.data.expiraEm == null || request.time < resource.data.expiraEm);
+      allow list: if false;
+      allow create: if isValidStatusKey()
+        && isAuthorizedStatusOwner(incoming())
+        && isValidPublicStatusData(incoming());
+      allow update: if isValidStatusKey()
+        && isAuthorizedStatusOwner(existing())
+        && isAuthorizedStatusOwner(incoming())
+        && isValidPublicStatusData(incoming());
+      allow delete: if isValidStatusKey()
+        && isAuthorizedStatusOwner(existing());
+    }
   }
 }
